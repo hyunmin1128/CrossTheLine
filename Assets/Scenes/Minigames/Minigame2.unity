@@ -10865,9 +10865,9 @@ Camera:
   m_NormalizedViewPortRect:
     serializedVersion: 2
     x: 0
-    y: 0
-    width: 0.999854
-    height: 0.99999994
+    y: 0.90995264
+    width: 3.014647
+    height: 3.0177727
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -33211,6 +33211,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Cana.CanaShopTestReset
   resetOnStart: 1
   startingGold: 500000
+  preserveGold: 1
+  resetStaffAndServeProgress: 1
 --- !u!114 &2016562123
 MonoBehaviour:
   m_ObjectHideFlags: 0

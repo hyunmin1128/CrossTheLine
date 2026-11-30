@@ -898,6 +898,7 @@ MonoBehaviour:
     portrait: {fileID: 0}
     speakerName: Mary
     content: Farewell, my son...
+  speechAnchor: {fileID: 0}
   bubbleOffset: {x: 0, y: 0.5, z: 0}
   floatingIcon: {fileID: 740100935}
   promptText: {fileID: 1706135543}
@@ -1076,6 +1077,7 @@ MonoBehaviour:
     portrait: {fileID: 0}
     speakerName: 
     content: See you later.
+  speechAnchor: {fileID: 0}
   bubbleOffset: {x: 0, y: 0.5, z: 0}
   floatingIcon: {fileID: 744280439}
   promptText: {fileID: 1204187086}
@@ -2456,6 +2458,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2cd5d3e993c764b65bc6a0640e6b8026, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HomeDialogueUI
+  splitSentences: 1
   panel: {fileID: 72214404}
   portraitImage: {fileID: 1228215585}
   speakerText: {fileID: 98785782}

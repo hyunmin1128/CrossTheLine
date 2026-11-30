@@ -1,0 +1,31 @@
+using UnityEngine;
+using CrossTheLine;
+using CrossTheLine.Minigames;
+
+// Completion observers keep scene routing separate from each game's rules.
+public sealed class SceneSequenceLink : MonoBehaviour
+{
+    public enum Completion { Automatic, Cutscene, Fasting }
+    public Completion condition;
+    public string nextScene;
+    public NativityCutscene cutscene;
+    public FastingTopDownGame fasting;
+    [Min(0)] public float completionDelay = 1.5f;
+    [Min(.01f)] public float fadeSeconds = .7f;
+    public bool TransitionStarted { get; private set; }
+    float elapsed;
+    void Update()
+    {
+        bool ready = condition == Completion.Automatic ||
+            condition == Completion.Cutscene && cutscene && cutscene.IsComplete ||
+            condition == Completion.Fasting && fasting && fasting.Complete;
+        if (!ready) { elapsed = 0; return; }
+        if (TransitionStarted) return;
+        elapsed += Time.unscaledDeltaTime;
+        if (elapsed < completionDelay) return;
+        if (!Application.CanStreamedLevelBeLoaded(nextScene)) { Debug.LogError("Scene sequence target is missing: " + nextScene,this); enabled=false; return; }
+        TransitionStarted = true;
+        Debug.Log("[SceneSequence] " + gameObject.scene.name + " -> " + nextScene);
+        SceneFadeTransition.Load(nextScene,fadeSeconds);
+    }
+}

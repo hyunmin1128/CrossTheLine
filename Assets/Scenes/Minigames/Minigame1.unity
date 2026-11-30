@@ -491,6 +491,56 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &302832527
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 302832529}
+  - component: {fileID: 302832528}
+  m_Layer: 0
+  m_Name: Scene Sequence Link
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &302832528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 302832527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c811f9d427bad4a1a963d3b7bdd31021, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneSequenceLink
+  condition: 2
+  nextScene: MainScene2
+  cutscene: {fileID: 0}
+  fasting: {fileID: 1922565230}
+  completionDelay: 1.5
+  fadeSeconds: 0.7
+--- !u!4 &302832529
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 302832527}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &320377252 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8001794105452475181, guid: 42e93d0320b98414d88ef8e3bf3dc810, type: 3}
@@ -3120,6 +3170,12 @@ Camera:
     y: 0
     width: 0.9988731
     height: 1
+    y: 0
+    width: 1
+    height: 1
+    y: 0.94871795
+    width: 0.7191336
+    height: 0.7182692
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -4448,3 +4504,4 @@ SceneRoots:
   - {fileID: 26863539}
   - {fileID: 1516994465012675555}
   - {fileID: 1379502913}
+  - {fileID: 302832529}

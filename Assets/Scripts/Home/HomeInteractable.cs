@@ -11,6 +11,7 @@ public class HomeInteractable : MonoBehaviour
     public string sceneName = "MainScene1";
     public HomeDialogueLine[] lines;
     public HomeDialogueLine[] afterDialogue = { new HomeDialogueLine { content = "See you later." } };
+    public Transform speechAnchor;
     public Vector3 bubbleOffset = new Vector3(0, 0.5f, 0);
     public bool DialogueCompleted { get; private set; }
     public bool CanInteract => isActiveAndEnabled && !loading && (!DialogueCompleted || (monologue && monologue.CanAdvance));
@@ -54,7 +55,7 @@ public class HomeInteractable : MonoBehaviour
         if (activeDialogue && afterDialogue != null && afterDialogue.Length > 0)
         {
             var sprite = GetComponentInChildren<SpriteRenderer>();
-            Vector3 anchor = sprite ? new Vector3(sprite.bounds.center.x, sprite.bounds.max.y, transform.position.z) : transform.position;
+            Vector3 anchor = speechAnchor ? speechAnchor.position : sprite ? new Vector3(sprite.bounds.center.x, sprite.bounds.max.y, transform.position.z) : transform.position;
             monologue = HomeSpeechBubble.Create(activeDialogue, transform, anchor + bubbleOffset);
             monologue.Begin(afterDialogue);
         }

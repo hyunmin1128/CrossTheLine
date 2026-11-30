@@ -12,6 +12,8 @@ public class HomeDialogueLine
 
 public class HomeDialogueUI : MonoBehaviour
 {
+    [Tooltip("Pause for interaction between sentences as well as dialogue entries.")]
+    public bool splitSentences = true;
     public GameObject panel;
     public UnityEngine.UI.Image portraitImage;
     public TMP_Text speakerText;
@@ -83,7 +85,19 @@ public class HomeDialogueUI : MonoBehaviour
     {
         if (dialogue == null || dialogue.Length == 0) return;
         completed = onCompleted;
-        lines = dialogue; index = 0; IsOpen = true; panel.SetActive(true); ShowLine();
+        lines = splitSentences ? SentenceLines(dialogue) : dialogue; index = 0; IsOpen = true; panel.SetActive(true); ShowLine();
+    }
+    public static HomeDialogueLine[] SentenceLines(HomeDialogueLine[] dialogue)
+    {
+        var result = new System.Collections.Generic.List<HomeDialogueLine>();
+        foreach (var line in dialogue)
+        {
+            var parts = System.Text.RegularExpressions.Regex.Split(line.content ?? "", @"(?<=[.!?])\s+(?=[A-Z""'])");
+            for (int i = 0; i < parts.Length; i++)
+                result.Add(new HomeDialogueLine { speakerName = line.speakerName, portrait = line.portrait,
+                    content = parts[i], onFinished = i == parts.Length - 1 ? line.onFinished : new UnityEngine.Events.UnityEvent() });
+        }
+        return result.ToArray();
     }
     void ShowLine()
     {

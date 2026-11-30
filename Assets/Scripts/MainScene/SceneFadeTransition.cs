@@ -6,13 +6,19 @@ public class SceneFadeTransition : MonoBehaviour
 {
     static SceneFadeTransition active;
     CanvasGroup group;
+    string destination, queuedScene;
+    float queuedDuration;
 
     public static void Load(string scene, float duration)
     {
-        if (active) return;
         if (!Application.CanStreamedLevelBeLoaded(scene))
         {
             Debug.LogError("Scene is missing from Build Settings: " + scene);
+            return;
+        }
+        if (active)
+        {
+            if (active.destination != scene) { active.queuedScene = scene; active.queuedDuration = duration; }
             return;
         }
         var root = new GameObject("SceneFadeTransition", typeof(Canvas), typeof(CanvasGroup), typeof(UnityEngine.UI.GraphicRaycaster));
@@ -27,6 +33,7 @@ public class SceneFadeTransition : MonoBehaviour
         rect.offsetMin = rect.offsetMax = Vector2.zero;
         black.GetComponent<UnityEngine.UI.Image>().color = Color.black;
         active = root.AddComponent<SceneFadeTransition>();
+        active.destination = scene;
         active.group = root.GetComponent<CanvasGroup>();
         active.group.alpha = 0;
         active.StartCoroutine(active.Transition(scene, Mathf.Max(0.01f, duration)));
@@ -41,7 +48,9 @@ public class SceneFadeTransition : MonoBehaviour
         Debug.Log("[DesertJourney] Loaded " + scene + "; fading in.");
         yield return Fade(1, 0, duration);
         Debug.Log("[DesertJourney] Fade-in complete.");
+        active = null;
         Destroy(gameObject);
+        if (!string.IsNullOrEmpty(queuedScene)) Load(queuedScene, queuedDuration);
     }
 
     IEnumerator Fade(float from, float to, float duration)

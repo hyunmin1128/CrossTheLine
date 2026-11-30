@@ -81,6 +81,7 @@ public class HomeSpeechBubble : UnityEngine.UI.MaskableGraphic
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
         var playback = root.AddComponent<HomeDialogueUI>();
+        playback.splitSentences = false;
         playback.panel = body;
         playback.dialogueText = text;
         playback.charactersPerSecond = template.charactersPerSecond;
