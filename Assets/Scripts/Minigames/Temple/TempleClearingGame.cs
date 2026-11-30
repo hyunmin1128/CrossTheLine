@@ -8,7 +8,7 @@ namespace CrossTheLine.Minigames.Temple
 {
     public sealed class TempleClearingGame : MonoBehaviour
     {
-        public enum Role { Cow, Sheep, Dove, Vendor, MoneyChanger, Scribe, Pharisee, HighPriest }
+        public enum Role { Cow, Sheep, Dove, CowOwner, MoneyChanger, Scribe, Pharisee, HighPriest, SheepOwner, DoveOwner }
         public enum Phase { Introduction, Active, Intermission, Failed, Complete }
 
         [Serializable]
@@ -31,7 +31,10 @@ namespace CrossTheLine.Minigames.Temple
         public Wave[] waves;
         public Appearance[] appearances;
         public Transform player, exit, crowdRoot;
+        public RectTransform exitMarker;
+        public Camera sceneCamera;
         public SpriteRenderer playerArt;
+        public Sprite whipSprite;
         public TempleCrowdActor actorPrefab;
         public Rect playBounds = new Rect(-7.5f,-3.6f,15,4.8f);
         public TMP_Text heading, status, message;
@@ -39,6 +42,7 @@ namespace CrossTheLine.Minigames.Temple
         [Min(.1f)] public float attackCooldown = .55f;
         [Min(0)] public float strikeDelay = .16f;
         [Min(.1f)] public float attackRange = 2;
+        [Min(.05f)] public float swingDuration = .18f;
         public Animator attackAnimator;
         public AudioSource attackAudio;
         public AudioClip attackClip;
@@ -50,10 +54,86 @@ namespace CrossTheLine.Minigames.Temple
         readonly List<Role> arrivals = new();
         readonly List<TempleCrowdActor> crowd = new();
         int spawned;
-        float transition, cooldown, untilStrike = -1;
+        float transition, cooldown, attackTime = -1;
         Vector2 facing = Vector2.right, strikeFacing;
+        SpriteRenderer whipArt;
+        RenderTexture worldTexture;
+        UnityEngine.UI.RawImage worldImage;
+        readonly HashSet<TempleCrowdActor> struck = new();
+        // Centerline of the authored rope, normalized to the imported sprite rectangle.
+        static readonly Vector2[] Rope = {
+            new(.05f,.14f), new(.28f,.39f), new(.13f,.65f), new(.48f,.93f),
+            new(.80f,.78f), new(.89f,.46f), new(.81f,.07f)
+        };
 
-        void Start() => Refresh();
+        void Start()
+        {
+            CreatePixelView();
+            if (whipSprite)
+            {
+                var visual = new GameObject("Whip Swing");
+                visual.transform.SetParent(player, false);
+                whipArt = visual.AddComponent<SpriteRenderer>();
+                whipArt.sprite = whipSprite;
+                whipArt.sharedMaterial = playerArt.sharedMaterial;
+                whipArt.sortingLayerID = playerArt.sortingLayerID;
+                whipArt.enabled = false;
+            }
+            Refresh();
+        }
+
+        void LateUpdate()
+        {
+            if (!exit || !exitMarker || !sceneCamera) return;
+            var canvas = exitMarker.GetComponentInParent<Canvas>().rootCanvas;
+            var uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            var center = exitMarker.TransformPoint(exitMarker.rect.center);
+            var screen = RectTransformUtility.WorldToScreenPoint(uiCamera, center);
+            var depth = sceneCamera.WorldToViewportPoint(exit.position).z;
+            if (worldImage && RectTransformUtility.ScreenPointToLocalPointInRectangle(worldImage.rectTransform, screen, uiCamera, out var local))
+            {
+                var rect = worldImage.rectTransform.rect;
+                var viewport = new Vector3((local.x - rect.xMin) / rect.width, (local.y - rect.yMin) / rect.height, depth);
+                exit.position = sceneCamera.ViewportToWorldPoint(viewport);
+            }
+            else
+            {
+                exit.position = sceneCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, depth));
+            }
+        }
+
+        void CreatePixelView()
+        {
+            if (!sceneCamera || !heading || !heading.canvas) return;
+            worldTexture = new RenderTexture(320, 180, 24)
+            {
+                name = "Temple World 320x180",
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            worldTexture.Create();
+            sceneCamera.allowMSAA = false;
+            sceneCamera.targetTexture = worldTexture;
+
+            var view = new GameObject("Temple Pixel View", typeof(RectTransform), typeof(UnityEngine.UI.RawImage), typeof(UnityEngine.UI.AspectRatioFitter));
+            view.transform.SetParent(heading.canvas.rootCanvas.transform, false);
+            view.transform.SetAsFirstSibling();
+            worldImage = view.GetComponent<UnityEngine.UI.RawImage>();
+            worldImage.texture = worldTexture;
+            worldImage.raycastTarget = false;
+            var fit = view.GetComponent<UnityEngine.UI.AspectRatioFitter>();
+            fit.aspectMode = UnityEngine.UI.AspectRatioFitter.AspectMode.FitInParent;
+            fit.aspectRatio = 320f / 180f;
+        }
+
+        void OnDestroy()
+        {
+            if (!worldTexture) return;
+            if (sceneCamera && sceneCamera.targetTexture == worldTexture) sceneCamera.targetTexture = null;
+            if (worldImage) Destroy(worldImage.gameObject);
+            worldTexture.Release();
+            Destroy(worldTexture);
+        }
 
         void Update()
         {
@@ -88,11 +168,13 @@ namespace CrossTheLine.Minigames.Temple
             var wave = waves[WaveIndex];
             for (int i = 0; i < wave.sets; i++)
                 arrivals.AddRange(new[]{ Role.Cow, Role.Sheep, Role.Dove });
-            for (int i = 0; i < 3; i++) arrivals.Insert(i * 2, Role.Vendor);
+            arrivals.Insert(0, Role.CowOwner);
+            arrivals.Insert(2, Role.SheepOwner);
+            arrivals.Insert(4, Role.DoveOwner);
             if (wave.additionalPeople != null) arrivals.AddRange(wave.additionalPeople);
             spawned = 0;
             WaveElapsed = cooldown = 0;
-            untilStrike = -1;
+            EndSwing();
             State = Phase.Active;
             SpawnArrivals();
             Refresh();
@@ -121,25 +203,15 @@ namespace CrossTheLine.Minigames.Temple
             player.position = position;
             playerArt.sortingOrder = Mathf.RoundToInt(-position.y * 20);
 
-            if (attack && cooldown <= 0 && untilStrike < 0)
+            if (attack && cooldown <= 0 && attackTime < 0 && whipArt)
             {
-                cooldown = Mathf.Max(attackCooldown, strikeDelay);
-                untilStrike = strikeDelay;
+                cooldown = Mathf.Max(attackCooldown, strikeDelay + swingDuration);
+                attackTime = 0;
                 strikeFacing = facing;
+                struck.Clear();
                 if (attackAnimator) attackAnimator.SetTrigger("Attack");
             }
-            if (untilStrike >= 0 && (untilStrike -= dt) <= 0)
-            {
-                untilStrike = -1;
-                if (attackAudio && attackClip) attackAudio.PlayOneShot(attackClip);
-                foreach (var actor in crowd)
-                {
-                    Vector2 offset = (Vector2)(actor.transform.position - player.position);
-                    if (offset.sqrMagnitude <= attackRange * attackRange &&
-                        (offset.sqrMagnitude < .16f || Vector2.Dot(strikeFacing, offset.normalized) >= .2f))
-                        actor.ApplyPressure();
-                }
-            }
+            AdvanceSwing(dt);
 
             for (int i = crowd.Count - 1; i >= 0; i--)
                 if (crowd[i].Advance(dt, exit.position))
@@ -154,7 +226,85 @@ namespace CrossTheLine.Minigames.Temple
                 transition = 2;
             }
             else if (WaveElapsed >= waves[WaveIndex].timeLimit) State = Phase.Failed;
+            if (State != Phase.Active) EndSwing();
             Refresh();
+        }
+
+        void EndSwing()
+        {
+            attackTime = -1;
+            if (whipArt) whipArt.enabled = false;
+        }
+
+        Vector2 RopePoint(Vector2 point)
+        {
+            var bounds = whipSprite.bounds;
+            return (Vector2)bounds.min + Vector2.Scale(point, bounds.size);
+        }
+
+        void PoseWhip(float sweep, float extension)
+        {
+            var pose = whipArt.transform;
+            float headingAngle = Vector2.SignedAngle(Vector2.up, strikeFacing);
+            pose.rotation = Quaternion.Euler(0, 0, headingAngle + sweep);
+            float scale = attackRange / (whipSprite.bounds.size.y * .79f);
+            pose.localScale = new Vector3(scale * .62f, scale * extension, 1);
+            var hand = player.position + (Vector3)(strikeFacing * .20f) + Vector3.up * .48f;
+            pose.position = hand - pose.TransformVector(RopePoint(Rope[0]));
+            whipArt.sortingOrder = playerArt.sortingOrder + 1;
+            whipArt.enabled = true;
+        }
+
+        void AdvanceSwing(float dt)
+        {
+            if (attackTime < 0) return;
+            float before = attackTime;
+            attackTime += dt;
+            if (attackTime < strikeDelay)
+            {
+                float ready = Mathf.Clamp01(attackTime / Mathf.Max(.001f, strikeDelay));
+                PoseWhip(Mathf.Lerp(-100, -50, ready), Mathf.Lerp(.35f, .85f, ready));
+                return;
+            }
+            if ((before < strikeDelay || before == 0) && attackAudio && attackClip)
+                attackAudio.PlayOneShot(attackClip);
+
+            float from = Mathf.Clamp01((before - strikeDelay) / swingDuration);
+            float to = Mathf.Clamp01((attackTime - strikeDelay) / swingDuration);
+            int steps = Mathf.Max(1, Mathf.CeilToInt((to - from) * 12));
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = Mathf.Lerp(from, to, (float)i / steps);
+                PoseWhip(Mathf.Lerp(-50, 52, t), 1f - .32f * t);
+                HitVisibleRope();
+            }
+            if (attackTime >= strikeDelay + swingDuration) EndSwing();
+        }
+
+        void HitVisibleRope()
+        {
+            var pose = whipArt.transform;
+            foreach (var actor in crowd)
+            {
+                if (!actor || struck.Contains(actor)) continue;
+                var target = actor.artwork.bounds;
+                Vector2 center = target.center;
+                float radius = Mathf.Max(.14f, Mathf.Min(target.extents.x, target.extents.y) + .12f);
+                Vector2 start = pose.TransformPoint(RopePoint(Rope[0]));
+                for (int i = 1; i < Rope.Length; i++)
+                {
+                    Vector2 end = pose.TransformPoint(RopePoint(Rope[i]));
+                    Vector2 segment = end - start;
+                    float along = Mathf.Clamp01(Vector2.Dot(center - start, segment) / Mathf.Max(.0001f, segment.sqrMagnitude));
+                    if ((center - (start + along * segment)).sqrMagnitude <= radius * radius)
+                    {
+                        struck.Add(actor);
+                        actor.ApplyPressure();
+                        break;
+                    }
+                    start = end;
+                }
+            }
         }
 
         void SpawnArrivals()

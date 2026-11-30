@@ -281,31 +281,40 @@ MonoBehaviour:
     resistance: 1
     exitSpeed: 3.4
   - sprites:
-    - {fileID: 21300000, guid: 3112a08ec2ebc8e4fafbcca36820abcc, type: 3}
-    - {fileID: 21300000, guid: 96d390844d33d1546ac5f61f19f4b7cf, type: 3}
-    - {fileID: 21300000, guid: 98047a73cd8f8204cb7b3965fa1c8c4e, type: 3}
+    - {fileID: -296063355541622464, guid: 270d6a5bb2444fe47ac0c1244b2b8db2, type: 3}
     resistance: 2
     exitSpeed: 2.2
   - sprites:
-    - {fileID: 21300000, guid: 78c169cde7582054ab8a3a609cd2a402, type: 3}
+    - {fileID: 6751317963514214263, guid: 1a56daf6ff0607a4091cc23e4849d224, type: 3}
     resistance: 3
     exitSpeed: 2
   - sprites:
-    - {fileID: -4752911754444805397, guid: d6b13f368de902a44baff48c5b936158, type: 3}
+    - {fileID: -796484867029171621, guid: d6b13f368de902a44baff48c5b936158, type: 3}
     resistance: 4
     exitSpeed: 1.9
   - sprites:
-    - {fileID: -7022282654341982759, guid: 98ce860f8bd60e644bf73b0d94dfd355, type: 3}
+    - {fileID: -225636387158287199, guid: 98ce860f8bd60e644bf73b0d94dfd355, type: 3}
     resistance: 5
     exitSpeed: 1.8
   - sprites:
-    - {fileID: -8478154292088495194, guid: 8db61532085e9aa4094f3702eda7d25e, type: 3}
+    - {fileID: 4599201522033429800, guid: 8db61532085e9aa4094f3702eda7d25e, type: 3}
     resistance: 6
     exitSpeed: 1.7
+  - sprites:
+    - {fileID: 7551257408278048223, guid: 574969a58fa72cb4c91396f0ca609b8b, type: 3}
+    resistance: 2
+    exitSpeed: 2.2
+  - sprites:
+    - {fileID: -4697265747746965626, guid: e65dcdcc049ed574dbbf29b9f9944c8e, type: 3}
+    resistance: 2
+    exitSpeed: 2.2
   player: {fileID: 1580588693}
   exit: {fileID: 1605927453}
   crowdRoot: {fileID: 1955411517}
+  exitMarker: {fileID: 796047877}
+  sceneCamera: {fileID: 2101711104}
   playerArt: {fileID: 1487356393}
+  whipSprite: {fileID: -7634886304457047279, guid: cbd454303611fd5409ca8567e442f3e5, type: 3}
   actorPrefab: {fileID: 6954052505934863097, guid: b4649d41de82a904eb0ee7a594f836b5, type: 3}
   playBounds:
     serializedVersion: 2
@@ -320,6 +329,7 @@ MonoBehaviour:
   attackCooldown: 0.55
   strikeDelay: 0.16
   attackRange: 2
+  swingDuration: 0.18
   attackAnimator: {fileID: 0}
   attackAudio: {fileID: 71075656}
   attackClip: {fileID: 0}
@@ -1362,7 +1372,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -200
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7753382618242097589, guid: c2baf7736cf1f244dbf2630b0dc41074, type: 3}
+  m_Sprite: {fileID: -2986586632309918214, guid: b2b93ba5c5e420842af1750a25be7cbb, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1382,8 +1392,8 @@ Transform:
   m_GameObject: {fileID: 1727419998}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0, y: -3.7267604, z: -0}
-  m_LocalScale: {x: 6, y: 5.070422, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 6, y: 6, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
