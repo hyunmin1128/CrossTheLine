@@ -281,19 +281,19 @@ MonoBehaviour:
     resistance: 1
     exitSpeed: 3.4
   - sprites:
-    - {fileID: -296063355541622464, guid: 270d6a5bb2444fe47ac0c1244b2b8db2, type: 3}
+    - {fileID: 4739144998949442775, guid: 582e327b71ccb944a9f5acb231c842f6, type: 3}
     resistance: 2
     exitSpeed: 2.2
   - sprites:
-    - {fileID: 6751317963514214263, guid: 1a56daf6ff0607a4091cc23e4849d224, type: 3}
+    - {fileID: 52561469621644517, guid: 0715f82159c443148896b3198d5d348f, type: 3}
     resistance: 3
     exitSpeed: 2
   - sprites:
-    - {fileID: -796484867029171621, guid: d6b13f368de902a44baff48c5b936158, type: 3}
+    - {fileID: 8480800347551208748, guid: cdcb09d158dbde242bc3762d7d059d40, type: 3}
     resistance: 4
     exitSpeed: 1.9
   - sprites:
-    - {fileID: -225636387158287199, guid: 98ce860f8bd60e644bf73b0d94dfd355, type: 3}
+    - {fileID: -3420076758452803632, guid: 9c26316063b627b4ba0b90e53458879b, type: 3}
     resistance: 5
     exitSpeed: 1.8
   - sprites:
@@ -301,11 +301,11 @@ MonoBehaviour:
     resistance: 6
     exitSpeed: 1.7
   - sprites:
-    - {fileID: 7551257408278048223, guid: 574969a58fa72cb4c91396f0ca609b8b, type: 3}
+    - {fileID: -3164893242925035463, guid: 19b963ef7c8ef5340a311f30567ee0ef, type: 3}
     resistance: 2
     exitSpeed: 2.2
   - sprites:
-    - {fileID: -4697265747746965626, guid: e65dcdcc049ed574dbbf29b9f9944c8e, type: 3}
+    - {fileID: 6434904296951492043, guid: 42cba614894be814db3d9bca69962969, type: 3}
     resistance: 2
     exitSpeed: 2.2
   player: {fileID: 1580588693}
@@ -1025,7 +1025,7 @@ GameObject:
   - component: {fileID: 1487356392}
   - component: {fileID: 1487356393}
   m_Layer: 0
-  m_Name: Jesus Placeholder
+  m_Name: Jesus Artwork
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1041,7 +1041,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.3724138, y: 0.3724138, z: 0.3724138}
+  m_LocalScale: {x: 4.5, y: 4.5, z: 4.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1580588693}
@@ -1095,7 +1095,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 8087061154848238922, guid: 18c7cb9818ef549f0bd77a318916a492, type: 3}
+  m_Sprite: {fileID: 1995505253210929892, guid: 0a9136914bffde440993d993f436b72e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

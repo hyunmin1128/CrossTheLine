@@ -57,6 +57,7 @@ namespace CrossTheLine.Minigames.Temple
         float transition, cooldown, attackTime = -1;
         Vector2 facing = Vector2.right, strikeFacing;
         SpriteRenderer whipArt;
+        const int WorldHeight = 180;
         RenderTexture worldTexture;
         UnityEngine.UI.RawImage worldImage;
         readonly HashSet<TempleCrowdActor> struck = new();
@@ -69,6 +70,8 @@ namespace CrossTheLine.Minigames.Temple
         void Start()
         {
             CreatePixelView();
+            if (sceneCamera && playerArt && playerArt.sprite)
+                playerArt.transform.localScale = Vector3.one * (playerArt.sprite.pixelsPerUnit * WorldPixelSize);
             if (whipSprite)
             {
                 var visual = new GameObject("Whip Swing");
@@ -82,9 +85,14 @@ namespace CrossTheLine.Minigames.Temple
             Refresh();
         }
 
+        float WorldPixelSize => sceneCamera.orthographicSize * 2 / WorldHeight;
+
         void LateUpdate()
         {
-            if (!exit || !exitMarker || !sceneCamera) return;
+            if (!sceneCamera) return;
+            if (playerArt) AlignArtwork(playerArt, player.position, .675f, sceneCamera.transform.position, WorldPixelSize);
+            foreach (var actor in crowd) actor.AlignPixels(sceneCamera.transform.position, WorldPixelSize);
+            if (!exit || !exitMarker) return;
             var canvas = exitMarker.GetComponentInParent<Canvas>().rootCanvas;
             var uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             var center = exitMarker.TransformPoint(exitMarker.rect.center);
@@ -102,10 +110,21 @@ namespace CrossTheLine.Minigames.Temple
             }
         }
 
+        internal static void AlignArtwork(SpriteRenderer art, Vector3 anchor, float footOffset, Vector3 gridOrigin, float pixelSize)
+        {
+            if (!art.sprite) return;
+            Bounds bounds = art.bounds;
+            float left = anchor.x - bounds.extents.x;
+            float bottom = anchor.y - footOffset;
+            left = gridOrigin.x + Mathf.Round((left - gridOrigin.x) / pixelSize) * pixelSize;
+            bottom = gridOrigin.y + Mathf.Round((bottom - gridOrigin.y) / pixelSize) * pixelSize;
+            art.transform.position += new Vector3(left - bounds.min.x, bottom - bounds.min.y);
+        }
+
         void CreatePixelView()
         {
             if (!sceneCamera || !heading || !heading.canvas) return;
-            worldTexture = new RenderTexture(320, 180, 24)
+            worldTexture = new RenderTexture(320, WorldHeight, 24)
             {
                 name = "Temple World 320x180",
                 filterMode = FilterMode.Point,
@@ -319,7 +338,7 @@ namespace CrossTheLine.Minigames.Temple
                 float y = Mathf.Lerp(playBounds.yMin + .5f, playBounds.yMax - .5f, (slot / 3) * .75f);
                 var actor = Instantiate(actorPrefab, new Vector3(x,y), Quaternion.identity, crowdRoot);
                 actor.name = role.ToString();
-                actor.Setup(appearance, spawned);
+                actor.Setup(appearance, spawned, sceneCamera ? WorldPixelSize : 0);
                 crowd.Add(actor);
                 spawned++;
             }

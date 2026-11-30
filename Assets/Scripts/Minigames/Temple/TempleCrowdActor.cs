@@ -7,9 +7,9 @@ namespace CrossTheLine.Minigames.Temple
         public SpriteRenderer artwork;
         int resistance;
         float exitSpeed, feedback;
-        Vector3 displayScale;
+        bool pixelAligned;
 
-        public void Setup(TempleClearingGame.Appearance appearance, int variant)
+        public void Setup(TempleClearingGame.Appearance appearance, int variant, float pixelSize)
         {
             resistance = appearance.resistance;
             exitSpeed = appearance.exitSpeed;
@@ -17,9 +17,15 @@ namespace CrossTheLine.Minigames.Temple
             if (artwork.sprite)
             {
                 var bounds = artwork.sprite.bounds;
-                artwork.transform.localScale = Vector3.one * (1.1f / Mathf.Max(bounds.size.x, bounds.size.y));
+                pixelAligned = pixelSize > 0 && artwork.sprite.rect.width <= 32 && artwork.sprite.rect.height <= 32;
+                float scale = pixelAligned ? pixelSize * artwork.sprite.pixelsPerUnit : 1.1f / Mathf.Max(bounds.size.x, bounds.size.y);
+                artwork.transform.localScale = Vector3.one * scale;
             }
-            displayScale = artwork.transform.localScale;
+        }
+
+        public void AlignPixels(Vector3 gridOrigin, float pixelSize)
+        {
+            if (pixelAligned) TempleClearingGame.AlignArtwork(artwork, transform.position, .55f, gridOrigin, pixelSize);
         }
 
         public void ApplyPressure()
@@ -32,7 +38,6 @@ namespace CrossTheLine.Minigames.Temple
         public bool Advance(float dt, Vector3 exit)
         {
             feedback = Mathf.Max(0, feedback - dt);
-            artwork.transform.localScale = displayScale * (feedback > 0 ? .9f : 1);
             artwork.color = resistance <= 0 ? new Color(.72f,.9f,1) : feedback > 0 ? new Color(1,.8f,.54f) : Color.white;
             if (resistance <= 0)
             {
