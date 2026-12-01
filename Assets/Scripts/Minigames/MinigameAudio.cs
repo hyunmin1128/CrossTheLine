@@ -102,6 +102,11 @@ namespace CrossTheLine.Minigames
                 if (paused) music.Pause();
                 else if (!phaseAudio || !phaseAudio.clip) music.UnPause();
             }
+            StopTransientEffects();
+        }
+
+        public void StopTransientEffects()
+        {
             if (effects) effects.Stop();
             if (cue) cue.Stop();
         }
@@ -111,8 +116,7 @@ namespace CrossTheLine.Minigames
             if (effectLoop) effectLoop.Stop();
             if (phaseAudio) { phaseAudio.Stop(); phaseAudio.clip = null; }
             if (music) music.Stop();
-            if (effects) effects.Stop();
-            if (cue) cue.Stop();
+            StopTransientEffects();
         }
 
         AudioSource CreateSource()

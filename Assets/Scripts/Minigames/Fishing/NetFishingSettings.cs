@@ -12,9 +12,10 @@ namespace CrossTheLine.Minigames.Fishing
         [Min(.1f)] public float boatSpeed=3.2f;
         public Rect boatBounds=new Rect(-7.3f,-2.6f,14.6f,5.7f);
         [Min(.1f)] public float castRadius=1.35f;
+        [Min(1)] public float spotLifetimeSeconds=15f;
         [Min(0)] public float castSeconds=1.1f;
         public Vector2 biteDelay=new Vector2(2,4);
-        [Min(.1f)] public float biteNoticeSeconds=.8f;
+        [Min(.1f)] public float biteNoticeSeconds=1.5f;
         [Header("물고기와 연타 조작")]
         [Min(1),Tooltip("그물을 던지는 순간부터 포획까지의 최대 시간. 투척·입질 대기도 포함합니다.")] public float maximumCatchSeconds=30;
         [Range(.05f,.8f)] public float catchZoneHeight=.34f;
@@ -38,6 +39,5 @@ namespace CrossTheLine.Minigames.Fishing
         [Min(0)] public float netDamagePerSecond=.035f;
         [Min(0)] public float badTapNetDamage=.012f;
         [Min(0)] public float replacementSeconds=6;
-        [Min(.1f)] public float resultSeconds=2;
     }
 }

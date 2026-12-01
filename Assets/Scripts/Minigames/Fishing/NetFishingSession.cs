@@ -46,7 +46,7 @@ namespace CrossTheLine.Minigames.Fishing
             ReachedMilestone=false;
             Casts++;LastCatch=0;CastElapsed=0;Change(Phase.Casting);return true;
         }
-        public void Step(float dt,bool tap)
+        public void Step(float dt,bool tap,bool advance=false)
         {
             if(State==Phase.Introduction||State==Phase.Complete)return;
             dt=Mathf.Clamp(dt,0,.1f);Elapsed+=dt;PhaseTime+=dt;tapClock+=dt;
@@ -62,15 +62,29 @@ namespace CrossTheLine.Minigames.Fishing
                 case Phase.Waiting:
                     if(PhaseTime>=duration)Change(Phase.Bite);break;
                 case Phase.Bite:
-                    if(PhaseTime>=settings.biteNoticeSeconds)
+                    if (PhaseTime >= settings.biteNoticeSeconds)
                     {
-                        Zone=Fish=.5f;fishTarget=Range(.15f,.85f);retarget=0;Progress=settings.startingProgress;FightTime=0;tapClock=100;Change(Phase.Fighting);
-                    }break;
+                        Escapes++;
+                        ResultMessage = "Missed the bite. The fish got away.";
+                        Change(Phase.Result);
+                    }
+                    else if (advance)
+                    {
+                        Zone=Fish=.5f;fishTarget=Range(.15f,.85f);retarget=0;Progress=settings.startingProgress;FightTime=0;tapClock=100;
+                        Change(Phase.Fighting);
+                    }
+                    break;
                 case Phase.Fighting:Fight(dt,tap);break;
                 case Phase.Result:
-                    if(PhaseTime>=settings.resultSeconds)Change(FishCaught>=settings.goalFish?Phase.Complete:Phase.Exploring);break;
+                    if (advance) Change(FishCaught >= settings.goalFish ? Phase.Complete : Phase.Exploring);
+                    break;
                 case Phase.Replacing:
-                    if(PhaseTime>=settings.replacementSeconds){Integrity=1;Change(Phase.Exploring);}break;
+                    if (PhaseTime >= settings.replacementSeconds && advance)
+                    {
+                        Integrity = 1;
+                        Change(Phase.Exploring);
+                    }
+                    break;
             }
         }
         void Fight(float dt,bool tap)
@@ -92,9 +106,9 @@ namespace CrossTheLine.Minigames.Fishing
             {
                 int low=Mathf.Max(1,settings.minimumCatch),high=Mathf.Max(low,settings.maximumCatch);
                 LastCatch=IsLegend?settings.legendCatch:Mathf.Min(random.Next(low,high+1),settings.goalFish-FishCaught);
-                int previousLeg=JourneyLeg;
-                FishCaught+=LastCatch;
-                ReachedMilestone=JourneyLeg>previousLeg&&FishCaught<settings.goalFish;
+                int previousLeg = JourneyLeg;
+                FishCaught += LastCatch;
+                ReachedMilestone = JourneyLeg > previousLeg && FishCaught < settings.goalFish;
                 ResultMessage=IsLegend?$"Legendary catch! +{LastCatch} fish":$"Catch: +{LastCatch} fish";
                 Change(Phase.Result);
             }

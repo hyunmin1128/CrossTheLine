@@ -297,7 +297,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &8373108898180941698
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1036,7 +1036,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Move: WASD / Arrow Keys\nCast Net: E / Space\nCatch: Mash Space / Click to keep the fish in the green zone (up to 38s)\nGoal: 150 fish (A torn net is replaced in 6s)\nEsc to pause"
+  m_text: "Move: WASD / Arrow Keys\nCast Net: E / Space\nBite (! or !!): Press Space\nPull: Tap Space / Click to keep the fish in the green zone\nResults: Press Space to continue\nGoal: 150 fish (A torn net is replaced in 6s)\nEsc to pause"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1836,7 +1836,7 @@ GameObject:
   - component: {fileID: 829029298378793851}
   - component: {fileID: 5960528695863242407}
   m_Layer: 0
-  m_Name: ControlPrompt
+  m_Name: SpotTimer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1859,7 +1859,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.045}
   m_AnchorMax: {x: 0.5, y: 0.045}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 920, y: 35}
+  m_SizeDelta: {x: 140, y: 35}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &829029298378793851
 CanvasRenderer:
@@ -2149,7 +2149,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7901436768244334292
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2714,8 +2714,8 @@ RectTransform:
   m_Children:
   - {fileID: 3990566036081508792}
   - {fileID: 8373108898180941698}
-  - {fileID: 8486878235168777448}
   - {fileID: 1103919948555950867}
+  - {fileID: 8486878235168777448}
   - {fileID: 53766653966125661}
   - {fileID: 2607302373023994842}
   - {fileID: 7591133151308348729}
@@ -5039,13 +5039,11 @@ MonoBehaviour:
   fishingMusic: {fileID: 8300000, guid: d0f560a647f808d4baa57ae44fbba6be, type: 3}
   bubbleSound: {fileID: 8300000, guid: f2bb5023d4167e54eadc4b0ad7b2e9d8, type: 3}
   splashSound: {fileID: 8300000, guid: d117b28fe168c6249a859e0219c50826, type: 3}
-  fishCaughtSound: {fileID: 8300000, guid: c5463d92655b95642b9909e94f0184fd, type: 3}
   normalBiteSound: {fileID: 8300000, guid: afebc926c05af5042881b5e79b4f6db0, type: 3}
   legendBiteSound: {fileID: 8300000, guid: c3047e1d3c0af9c46ae4a6c1a75131b4, type: 3}
   fishLostSound: {fileID: 8300000, guid: 4a89aa2489b9ee541ac172f7258f8503, type: 3}
   haulSound: {fileID: 8300000, guid: ab27a565ed573864bb527efb2071592c, type: 3}
   ropeSound: {fileID: 8300000, guid: 39b0fec70fee43b49b27dcc66cfcee20, type: 3}
-  effortSound: {fileID: 8300000, guid: d4a39e004c5fcb74cb9050924cf6224f, type: 3}
   castSounds:
   - {fileID: 8300000, guid: 5c0c2484cc512994c903b98ff8d9474b, type: 3}
   - {fileID: 8300000, guid: 6d6c7563ca60dbc4890c40008096d3d7, type: 3}
@@ -6555,7 +6553,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &5971571561249471823
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6938,8 +6936,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.28, y: 0.45}
   m_AnchorMax: {x: 0.28, y: 0.45}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 860, y: 484}
+  m_AnchoredPosition: {x: 0, y: -4}
+  m_SizeDelta: {x: 960, y: 540}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2496699721466063156
 CanvasRenderer:
