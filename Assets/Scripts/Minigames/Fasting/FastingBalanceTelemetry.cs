@@ -19,7 +19,7 @@ namespace CrossTheLine.Minigames
         public StageBalance CurrentBalance {get{EnsureBalance();return balanceStages[Mathf.Clamp(StageIndex,0,3)];}}
         void EnsureBalance(){if(balanceStages!=null)return;balanceStages=new StageBalance[4];for(int i=0;i<4;i++)balanceStages[i]=new StageBalance();}
         void ResetBalance(){if(Elapsed>=5)ExportBalance("restarted");balanceStages=null;EnsureBalance();}
-        void RegisterHazard(FastingTopDownHazard h){h.minimumVisibleReactionSeconds=settings.minimumVisibleReactionSeconds;hazards.Add(h);CurrentBalance.spawned[(int)h.kind]++;}
+        void RegisterHazard(FastingTopDownHazard h){h.minimumVisibleReactionSeconds=h.kind==FastingTopDownHazard.Kind.Bat?0:settings.minimumVisibleReactionSeconds;hazards.Add(h);CurrentBalance.spawned[(int)h.kind]++;}
         void RecordRejection(FastingTopDownHazard h,string reason="overlap"){var s=CurrentBalance;s.rejected[(int)h.kind]++;s.rejectedForSpace++;if(reason=="escape")s.rejectedForEscape++;else if(reason=="pickup")s.rejectedForPickups++;else s.rejectedForOverlap++;}
         [ContextMenu("테스트 통계 저장")]
         public void ExportBalanceReport()=>ExportBalance("manual");

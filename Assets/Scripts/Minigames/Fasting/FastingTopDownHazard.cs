@@ -69,6 +69,12 @@ namespace CrossTheLine.Minigames
         [HideInInspector] public int formationId,formationCount=1;
         public Sprite[] animationFrames;
         public float framesPerSecond=8;
+        [Min(0)] public float riseTriggerDistance;
+        [Min(0)] public float riseStartDepth;
+        [Min(0)] public int firstHarmfulRiseFrame = 2;
+        bool riseStarted;
+        public bool RiseHitConsumed { get; private set; }
+        public void ConsumeRiseHit() => RiseHitConsumed = true;
         float phase;Vector3 baseBodyScale,bodyLaneOffset,secondLaneOffset;bool visualReady;SpriteRenderer secondBody;
         FastingReaperSweep reaperSweep;
         void Awake(){reaperSweep=GetComponent<FastingReaperSweep>();}
@@ -92,6 +98,55 @@ namespace CrossTheLine.Minigames
             bodyLaneOffset*=factor;secondLaneOffset*=factor;
             size=baseSize=Vector2.Scale(baseSize,new Vector2(preserveSweepWidth?1:factor,factor));visualReady=false;
         }
+        Sprite mazeArtwork;
+        float wallBreakRemaining;
+        SpriteRenderer[] wallFragments;
+        public bool WallBreaking => wallBreakRemaining > 0;
+
+        public void ConfigureMazeArtwork(Texture2D texture, Rect pixels, float unitsPerPixel)
+        {
+            mazeArtwork = Sprite.Create(texture, pixels, new Vector2(.5f,.5f), 1 / unitsPerPixel, 0, SpriteMeshType.FullRect);
+            body.sprite = mazeArtwork;
+            body.transform.localPosition = Vector3.zero;
+            body.transform.localScale = baseBodyScale = Vector3.one;
+            body.transform.localRotation = Quaternion.identity;
+            artworkCenter = bodyLaneOffset = Vector2.zero;
+            var bounds = mazeArtwork.bounds;
+            float footprintHeight = pixels.width > 8 ? Mathf.Min(bounds.size.y, 13 * unitsPerPixel) : bounds.size.y;
+            size = baseSize = new Vector2(bounds.size.x, footprintHeight);
+            collisionOffset = Vector2.down * ((bounds.size.y - footprintHeight) * .5f);
+            kind = Kind.Wall;
+            velocity = Vector2.zero;
+            scrollOnly = visualReady = true;
+            lifetime = 40;
+        }
+
+        public void BreakWall()
+        {
+            wallBreakRemaining = .24f;
+            if (!mazeArtwork || mazeArtwork.rect.width < 3) return;
+            wallFragments = new SpriteRenderer[3];
+            Rect rect = mazeArtwork.rect;
+            for (int i = 0; i < wallFragments.Length; i++)
+            {
+                var fragment = new GameObject("Wall Fragment").AddComponent<SpriteRenderer>();
+                fragment.transform.SetParent(transform, false);
+                float width = rect.width / wallFragments.Length;
+                fragment.sprite = Sprite.Create(mazeArtwork.texture, new Rect(rect.x+i*width,rect.y,width,rect.height),
+                    new Vector2(.5f,.5f),mazeArtwork.pixelsPerUnit,0,SpriteMeshType.FullRect);
+                fragment.sharedMaterial = body.sharedMaterial;
+                fragment.sortingLayerID = body.sortingLayerID;
+                fragment.sortingOrder = body.sortingOrder;
+                wallFragments[i] = fragment;
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (wallFragments != null) foreach (var fragment in wallFragments) if (fragment) Destroy(fragment.sprite);
+            if (mazeArtwork) Destroy(mazeArtwork);
+        }
+
         public void ConfigureWallSegment(bool vertical,float length,float thicknessMultiplier=1,float floorThickness=0)
         {
             verticalWall=vertical;
@@ -139,6 +194,30 @@ namespace CrossTheLine.Minigames
         public bool Advance(float dt,Vector2 from,Vector2 to,out float time)
         {
             time=0;if(spent)return false;
+            if (WallBreaking)
+            {
+                wallBreakRemaining = Mathf.Max(0, wallBreakRemaining - dt);
+                float remaining = wallBreakRemaining / .24f;
+                body.transform.localScale = baseBodyScale * Mathf.Lerp(.65f, 1, remaining);
+                var color = body.color;
+                color.a = remaining;
+                body.color = color;
+                if (wallFragments != null)
+                {
+                    body.enabled = false;
+                    float t = 1 - remaining;
+                    for (int i = 0; i < wallFragments.Length; i++)
+                    {
+                        var part = wallFragments[i];
+                        float side = i - 1;
+                        part.transform.localPosition = new Vector3(side*(part.sprite.bounds.size.x+t*.45f), -.32f*t*t);
+                        part.transform.localRotation = Quaternion.Euler(0,0,side*t*26);
+                        part.color = color;
+                    }
+                }
+                if (wallBreakRemaining <= 0) { spent = true; gameObject.SetActive(false); }
+                return false;
+            }
             if(reaperSweep&&reaperSweep.Choreographed)
             {
                 float fullStep=dt;
@@ -146,12 +225,22 @@ namespace CrossTheLine.Minigames
                 from=Vector2.Lerp(from,to,fullStep>0?Mathf.Clamp01(1-dt/fullStep):0);
             }
             else if(warning>0){float before=warning;warning-=dt;body.enabled=true;if(secondBody)secondBody.enabled=true;if(warning>0)return false;from=Vector2.Lerp(from,to,Mathf.Clamp01(before/dt));dt=Mathf.Max(0,dt-before);}
-            phase+=dt;lifetime-=dt;
+            if (riseTriggerDistance > 0 && !riseStarted)
+                riseStarted = CollisionCenter.y - to.y <= riseTriggerDistance;
+            if (riseTriggerDistance <= 0 || riseStarted) phase += dt;
+            lifetime -= dt;
             if(reaperSweep)reaperSweep.AdvanceVisual(phase);
-            if(animationFrames!=null&&animationFrames.Length>0){body.sprite=animationFrames[Mathf.FloorToInt(phase*framesPerSecond)%animationFrames.Length];if(secondBody){secondBody.sprite=body.sprite;secondBody.flipX=body.flipX;}}
+            if(animationFrames!=null&&animationFrames.Length>0){int frame=Mathf.FloorToInt(phase*framesPerSecond);if(riseTriggerDistance>0)frame=Mathf.Min(frame,animationFrames.Length-1);else frame%=animationFrames.Length;body.sprite=animationFrames[frame];if(secondBody){secondBody.sprite=body.sprite;secondBody.flipX=body.flipX;}}
+            if (riseTriggerDistance > 0 && animationFrames != null && animationFrames.Length > 1)
+            {
+                float progress = Mathf.Clamp01(phase * framesPerSecond / (animationFrames.Length - 1));
+                Vector3 rest = bodyLaneOffset - Vector3.Scale(artworkCenter, body.transform.localScale);
+                body.transform.localPosition = rest + Vector3.down * (riseStartDepth * (1-progress));
+            }
             if(lifetime<=0){spent=true;gameObject.SetActive(false);return false;}
             bool damageWindowClosed=(kind==Kind.Pillar||kind==Kind.Crack)&&phase%2>1.1f;
             body.enabled=true;if(secondBody)secondBody.enabled=true;if(damageWindowClosed)return false;
+            if (riseTriggerDistance > 0 && (RiseHitConsumed || !riseStarted || phase * framesPerSecond < firstHarmfulRiseFrame)) return false;
             if(kind==Kind.Rock&&rotateRollingRock)body.transform.localRotation=Quaternion.Euler(0,0,(Mathf.FloorToInt(phase*10)%4)*90);
             // Speed surges stay on the authored path, preserving the reserved escape lane.
             float surge=!scrollOnly&&(kind==Kind.Rock||kind==Kind.Sand)?1+.18f*Mathf.Sin(phase*5+transform.position.x*.2f):1;

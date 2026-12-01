@@ -6,23 +6,29 @@ namespace CrossTheLine.Minigames
         void BlockRuinsWalls(Vector2 from)
         {
             if(StageIndex!=2)return;
-            Vector2 to=player.position;bool blocked=false;
+            Vector2 to=player.position;
+            FastingTopDownHazard crushingWall = null;
+            float bottom = playArea ? playArea.RootArea.yMin : Mathf.Max(0,cameraY-3.8f);
             foreach(var h in hazards){
-                if(!h||h.spent||h.kind!=FastingTopDownHazard.Kind.Wall)continue;
+                if(!h||h.spent||h.WallBreaking||h.kind!=FastingTopDownHazard.Kind.Wall)continue;
                 var r=new Rect(h.CollisionCenter-h.size*.5f-new Vector2(.28f,.2f),h.size+new Vector2(.56f,.4f));
                 if(from.y>=r.yMin&&from.y<=r.yMax){
-                    if(from.x<=r.xMin&&to.x>=r.xMin){to.x=r.xMin-.001f;blocked=true;}
-                    else if(from.x>=r.xMax&&to.x<=r.xMax){to.x=r.xMax+.001f;blocked=true;}
+                    if(from.x<=r.xMin&&to.x>=r.xMin){to.x=r.xMin-.001f;}
+                    else if(from.x>=r.xMax&&to.x<=r.xMax){to.x=r.xMax+.001f;}
                 }
                 if(to.x>=r.xMin&&to.x<=r.xMax){
-                    if(from.y<=r.yMin&&to.y>=r.yMin){to.y=r.yMin-.001f;blocked=true;}
-                    else if(from.y>=r.yMax&&to.y<=r.yMax){to.y=r.yMax+.001f;blocked=true;}
+                    if(from.y<=r.yMin&&to.y>=r.yMin){to.y=r.yMin-.001f;if(to.y<=bottom)crushingWall=h;}
+                    else if(from.y>=r.yMax&&to.y<=r.yMax){to.y=r.yMax+.001f;}
                 }
-                if(r.Contains(to)){to=from;blocked=true;}
+                if(r.Contains(to)){to=from;}
             }
             player.position=to;
-            // Do not let the camera's bottom clamp push a stopped player through a wall.
-            if(blocked&&playArea){float overlap=playArea.RootArea.yMin-player.position.y;if(overlap>0){cameraY-=overlap;Follow();}}
+            if (crushingWall)
+            {
+                crushingWall.BreakWall();
+                if (TryDamage(nameof(FastingTopDownHazard.Kind.Wall),crushingWall))
+                    ApplyEffect(FastingTopDownHazard.Kind.Wall);
+            }
         }
         void SpawnRuinsFormation(FastingTopDownHazard.Kind kind,int lane,float offset)
         {

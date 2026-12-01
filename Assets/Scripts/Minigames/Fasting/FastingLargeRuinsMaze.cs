@@ -5,9 +5,60 @@ namespace CrossTheLine.Minigames
     public sealed partial class FastingTopDownGame
     {
         bool mazeMirror;
+        int nextMazePage;
         float WallFloorThickness {get{var sprite=ConfiguredObstacle(FastingTopDownHazard.Kind.Wall,ruinsArt.verticalWall,true).body.sprite;return Mathf.Clamp(sprite.bounds.size.x/sprite.bounds.size.y*(settings.laneSpacing+.16f)*ruinsArt.wallThicknessScale*settings.laterStageObstacleScale,.3f,.8f);}}
+        bool SpawnAuthoredRuinsMaze(float offset)
+        {
+            var pages = ruinsArt.mazePages;
+            if (pages == null || pages.Length == 0) return false;
+            foreach (var h in hazards)
+            {
+                if (h && !h.spent && h.kind == FastingTopDownHazard.Kind.Wall &&
+                    h.transform.position.y > gameCamera.transform.position.y-gameCamera.orthographicSize)
+                {
+                    CurrentBalance.suppressedGroups++;
+                    return true;
+                }
+            }
+
+            var page = pages[nextMazePage % pages.Length];
+            if (page == null || !page.image || page.walls == null || page.walls.Length == 0) return false;
+            nextMazePage++;
+            int id = ++nextFormationId;
+            Vector2 road = SpawnRoadRange;
+            const float sourceLeft = 45, sourceWidth = 238;
+            float unitsPerPixel = (road.y - road.x - .1f) / sourceWidth;
+            float bottom = gameCamera.transform.position.y + gameCamera.orthographicSize + 1 + offset;
+            var pending = new List<FastingTopDownHazard>();
+            foreach (var wall in page.walls)
+            {
+                // A wide row breaks a tile at a time. The pieces still share the original image alignment.
+                int count = wall.width > wall.height ? Mathf.CeilToInt(wall.width / 31f) : 1;
+                for (int i = 0; i < count; i++)
+                {
+                    int x = wall.x + wall.width * i / count;
+                    int right = wall.x + wall.width * (i+1) / count;
+                    var pixels = new Rect(x, page.image.height - wall.yMax, right-x, wall.height);
+                    var prefab = ConfiguredObstacle(FastingTopDownHazard.Kind.Wall, ruinsArt.wall);
+                    var hazard = Instantiate(prefab,hazardRoot);
+                    hazard.name = $"MazePage{(nextMazePage-1)%pages.Length+1}_Wall";
+                    hazard.formationId = id;
+                    hazard.ConfigureMazeArtwork(page.image, pixels, unitsPerPixel);
+                    hazard.transform.position = new Vector3(road.x + .05f + (pixels.center.x-sourceLeft)*unitsPerPixel, bottom + pixels.center.y*unitsPerPixel);
+                    pending.Add(hazard);
+                }
+            }
+            foreach (var wall in pending)
+            {
+                wall.formationCount = pending.Count;
+                RegisterHazard(wall);
+            }
+            return true;
+        }
+
         void SpawnLargeRuinsMaze(float offset)
         {
+            if (SpawnAuthoredRuinsMaze(offset)) return;
             foreach(var h in hazards)if(h&&!h.spent&&h.kind==FastingTopDownHazard.Kind.Wall&&h.transform.position.y>player.position.y-2){CurrentBalance.suppressedGroups++;return;}
             var pending=new List<FastingTopDownHazard>();int id=++nextFormationId;
             float length=settings.laneSpacing,y=cameraY+gameCamera.orthographicSize+5+offset;

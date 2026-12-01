@@ -12,7 +12,7 @@ namespace CrossTheLine.Minigames
         public float liftHeight = .65f, sinkDepth = .32f;
         public float sandAirSeconds=1.35f,sandAirHeight=2.4f;
         public float quicksandSinkSeconds=2;
-        public float batAirSeconds=1.1f,batAirHeight=1.8f;
+
         public float pillarAirSeconds=1.5f,pillarAirHeight=3,pillarProtectionSeconds=3;
         public float crackFallSeconds=.9f,crackBlinkSeconds=.8f,crackFallDepth=1.2f;
         public Sprite crackGroundSprite;
@@ -32,8 +32,11 @@ namespace CrossTheLine.Minigames
         FastingTopDownHazard.Kind kind;
         const int Count = 20;
         SpriteRenderer[] particles;
+        [Min(.1f)] public float stalagmiteAirSeconds = .7f;
+        [Min(0)] public float stalagmiteAirHeight = 1.5f;
+        bool stalagmiteLaunch;
         public bool Active => remaining > 0;
-        float EffectDuration=>kind==FastingTopDownHazard.Kind.Pillar?pillarAirSeconds:kind==FastingTopDownHazard.Kind.Sand?sandAirSeconds:kind==FastingTopDownHazard.Kind.Bat?batAirSeconds:kind==FastingTopDownHazard.Kind.Quicksand?quicksandSinkSeconds:kind==FastingTopDownHazard.Kind.Crack?crackFallSeconds+crackBlinkSeconds:duration;
+        float EffectDuration=>stalagmiteLaunch?stalagmiteAirSeconds:kind==FastingTopDownHazard.Kind.Pillar?pillarAirSeconds:kind==FastingTopDownHazard.Kind.Sand?sandAirSeconds:kind==FastingTopDownHazard.Kind.Quicksand?quicksandSinkSeconds:kind==FastingTopDownHazard.Kind.Crack?crackFallSeconds+crackBlinkSeconds:duration;
         public bool TryGetRestPose(out Vector3 position,out Vector3 scale){position=basePosition;scale=baseScale;return artworkPoseCaptured;}
         void Awake()
         {
@@ -48,9 +51,9 @@ namespace CrossTheLine.Minigames
             for(int n=0;n<Count;n++){int v=n*4,t=n*6;triangles[t]=v;triangles[t+1]=v+1;triangles[t+2]=v+2;triangles[t+3]=v;triangles[t+4]=v+2;triangles[t+5]=v+3;}
             if(effectSprites){particles=new SpriteRenderer[Count];for(int n=0;n<Count;n++){var child=new GameObject("IllustratedParticle"+n);child.transform.SetParent(transform,false);var renderer=child.AddComponent<SpriteRenderer>();renderer.sharedMaterial=material;renderer.sortingLayerID=meshRenderer.sortingLayerID;renderer.sortingOrder=sortingOrder;renderer.enabled=false;particles[n]=renderer;}}
         }
-        public void Play(FastingTopDownHazard.Kind cause)
+        public void Play(FastingTopDownHazard.Kind cause, bool launchFromStalagmite = false)
         {
-            Clear();kind=cause;remaining=EffectDuration;meshRenderer.enabled=true;Draw(0);
+            Clear();kind=cause;stalagmiteLaunch=launchFromStalagmite;remaining=EffectDuration;meshRenderer.enabled=true;Draw(0);
             if(cause==FastingTopDownHazard.Kind.Crack&&crackGroundSprite&&artwork)
             {
                 if(!crackOpening){crackOpening=new GameObject("CrackGroundOpening_VisualOnly").AddComponent<SpriteRenderer>();crackOpening.sharedMaterial=material;crackOpening.sortingLayerID=artwork.sortingLayerID;crackOpening.sortingOrder=artwork.sortingOrder-2;}
@@ -74,8 +77,8 @@ namespace CrossTheLine.Minigames
             if(artwork)
             {
                 float arc=Mathf.Sin(t*Mathf.PI);
-                float dy=kind==FastingTopDownHazard.Kind.Sand?sandAirHeight*arc:kind==FastingTopDownHazard.Kind.Bat?batAirHeight*arc:kind==FastingTopDownHazard.Kind.Quicksand?-sinkDepth*arc:0;
-                if(kind==FastingTopDownHazard.Kind.Pillar)dy=pillarAirHeight*arc;
+                float dy=kind==FastingTopDownHazard.Kind.Sand?sandAirHeight*arc:kind==FastingTopDownHazard.Kind.Quicksand?-sinkDepth*arc:0;
+                if(stalagmiteLaunch)dy=stalagmiteAirHeight*arc;else if(kind==FastingTopDownHazard.Kind.Pillar)dy=pillarAirHeight*arc;
                 float shake=kind==FastingTopDownHazard.Kind.Rock?Mathf.Sin(t*38)*.10f*(1-t):0;
                 if(kind==FastingTopDownHazard.Kind.Crack)
                 {

@@ -7,6 +7,8 @@ namespace CrossTheLine.Minigames
         public float maximumHealth=5, damage=1, moveSpeed=2.5f, stageLength=24;
         public float cactusDamage=2,quicksandStunSeconds=2;
         public float crackDamage=2,batSlowSeconds=1.8f,batVisionSeconds=1.4f;
+        [Min(1)] public float batSpeedMultiplier=2f;
+        [Min(.1f)] public float batDragSeconds=.42f;
         public float poisonDamage=2,poisonReverseSeconds=3,tombPrayerBlockSeconds=3;
         public float pillarDamage=2,burnPrayerBlockSeconds=3,thornSlowSeconds=1.5f,thornMoveMultiplier=.75f;
         [Range(1,1.5f)] public float laterStageObstacleScale=1.2f;

@@ -8,6 +8,7 @@ namespace CrossTheLine.Minigames
         AudioSource music;
         AudioSource effects;
         AudioSource cue;
+        double cueEnd;
         AudioSource phaseAudio;
         AudioSource effectLoop;
 
@@ -58,16 +59,18 @@ namespace CrossTheLine.Minigames
             effects.PlayOneShot(clip, volume);
         }
 
-        public void PlayCue(AudioClip clip, float maximumSeconds)
+        public void PlayCue(AudioClip clip, float maximumSeconds, float volume = .65f, bool replace = true)
         {
             if (!clip) return;
+            if (!replace && AudioSettings.dspTime < cueEnd) return;
             if (!cue) cue = CreateSource();
             cue.Stop();
             cue.clip = clip;
-            cue.volume = .65f;
+            cue.volume = volume;
             double start = AudioSettings.dspTime + .05;
+            cueEnd = start + Mathf.Min(clip.length, maximumSeconds);
             cue.PlayScheduled(start);
-            if (clip.length > maximumSeconds) cue.SetScheduledEndTime(start + maximumSeconds);
+            if (clip.length > maximumSeconds) cue.SetScheduledEndTime(cueEnd);
         }
 
         public void SetPhaseAudio(AudioClip clip)
@@ -109,6 +112,7 @@ namespace CrossTheLine.Minigames
         {
             if (effects) effects.Stop();
             if (cue) cue.Stop();
+            cueEnd = 0;
         }
 
         public void Stop()

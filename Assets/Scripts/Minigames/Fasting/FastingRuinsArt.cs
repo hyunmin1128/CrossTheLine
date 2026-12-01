@@ -4,6 +4,15 @@ namespace CrossTheLine.Minigames
     [CreateAssetMenu(menuName="CrossTheLine/Fasting Ruins Art")]
     public sealed class FastingRuinsArt : ScriptableObject
     {
+        [System.Serializable]
+        public sealed class MazePage
+        {
+            public Texture2D image;
+            [Tooltip("Wall rectangles in source pixels, measured from the image top left.")]
+            public RectInt[] walls;
+        }
+
+        public MazePage[] mazePages;
         public Sprite background;
         public FastingTopDownHazard rubble,wall,tomb,poisonWell;
         public FastingTopDownHazard verticalWall;
