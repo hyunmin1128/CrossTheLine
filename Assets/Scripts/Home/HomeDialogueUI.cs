@@ -19,6 +19,7 @@ public class HomeDialogueUI : MonoBehaviour
     public TMP_Text speakerText;
     public TMP_Text dialogueText;
     public RectTransform continueArrow;
+    [Min(1)] public int pointerScaleAt540p = 3;
     public HomeDialogueLine preview = new HomeDialogueLine();
     [Header("Portrait layout")]
     [Min(0)] public float noPortraitTextShift = 640;
@@ -157,9 +158,27 @@ public class HomeDialogueUI : MonoBehaviour
             while (lastIndex > 0 && !dialogueText.textInfo.characterInfo[lastIndex].isVisible) lastIndex--;
             var last = dialogueText.textInfo.characterInfo[lastIndex];
             var worldEnd = dialogueText.transform.TransformPoint(new Vector3(last.topRight.x, (last.ascender + last.descender) / 2, 0));
+            var pointerImage = continueArrow.GetComponent<UnityEngine.UI.Image>();
+            var canvas = dialogueText.canvas;
+            if (pointerImage && pointerImage.sprite && canvas && canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay)
+            {
+                var scale = continueArrow.lossyScale;
+                int pixelScale = Mathf.Max(1, Mathf.RoundToInt(pointerScaleAt540p * Screen.height / 540f));
+                var size = pointerImage.sprite.rect.size * pixelScale;
+                continueArrow.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, size.x / Mathf.Max(.001f, Mathf.Abs(scale.x)));
+                continueArrow.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, size.y / Mathf.Max(.001f, Mathf.Abs(scale.y)));
+            }
             var localEnd = continueArrow.parent.InverseTransformPoint(worldEnd);
             localEnd.x += arrowTextGap + continueArrow.rect.width * continueArrow.pivot.x * Mathf.Abs(continueArrow.localScale.x);
             continueArrow.localPosition = localEnd;
+            if (canvas && canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay)
+            {
+                var min = continueArrow.TransformPoint(continueArrow.rect.min);
+                var max = continueArrow.TransformPoint(continueArrow.rect.max);
+                var aligned = new Vector2(Mathf.Round(Mathf.Clamp(min.x, 0, Mathf.Max(0, Screen.width - (max.x - min.x)))),
+                    Mathf.Round(Mathf.Clamp(min.y, 0, Mathf.Max(0, Screen.height - (max.y - min.y)))));
+                continueArrow.position += (Vector3)(aligned - (Vector2)min);
+            }
         }
     }
 }

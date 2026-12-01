@@ -34,7 +34,11 @@ namespace CrossTheLine
             vh.Clear();
             if (!source || progress <= 0 || progress >= 1) return;
             var info = source.textInfo;
-            const int columns = 12, rows = 16;
+            var blastCenter = (Vector2)rectTransform.InverseTransformPoint(source.transform.TransformPoint(source.textBounds.center));
+            float travel = 1 - Mathf.Pow(1 - progress, 3.5f);
+            float flash = 1 - Mathf.Clamp01(progress / .16f);
+            Color hot = Color.Lerp(tint, new Color(1f, .96f, .78f), flash);
+            const int columns = 9, rows = 12;
             for (int ch = 0; ch < info.characterCount; ch++)
             {
                 var character = info.characterInfo[ch];
@@ -49,15 +53,18 @@ namespace CrossTheLine
                 for (int y = 0; y < rows; y++) for (int x = 0; x < columns; x++)
                 {
                     int seed = 1 + ch * 1000 + y * columns + x;
-                    float delay = Noise(seed) * .4f;
-                    float t = Mathf.Clamp01((progress - delay) / (1 - delay));
-                    float ease = t * t * (3 - 2 * t);
-                    Vector2 drift = new Vector2((Noise(seed + 71) - .35f) * 1.7f, .2f + Noise(seed + 173));
-                    Vector2 center = (Vector2)bottomLeft + Vector2.Scale(new Vector2(x + .5f, y + .5f), cell) + drift * distance * ease;
-                    Vector2 half = cell * (.5f * Mathf.Lerp(1, .15f, ease));
-                    float angle = (Noise(seed + 293) - .5f) * ease * 2;
+                    Vector2 start = (Vector2)bottomLeft + Vector2.Scale(new Vector2(x + .5f, y + .5f), cell);
+                    float direction = Noise(seed + 71) * Mathf.PI * 2;
+                    Vector2 spray = new Vector2(Mathf.Cos(direction), Mathf.Sin(direction));
+                    Vector2 outward = ((start - blastCenter).normalized + spray * .95f).normalized;
+                    float reach = Mathf.Lerp(.24f, 1.35f, Noise(seed + 173)) * distance;
+                    Vector2 center = start + outward * (reach * travel) + Vector2.down * (distance * .35f * progress * progress);
+                    float life = Mathf.Lerp(.45f, 1f, Noise(seed + 114));
+                    float fade = Mathf.InverseLerp(life * .28f, life, progress);
+                    Vector2 half = Vector2.Scale(cell, new Vector2(.5f * Mathf.Lerp(1, 2.4f, flash), .5f)) * Mathf.Lerp(1, .24f, fade);
+                    float angle = (Noise(seed + 293) - .5f) * travel * 9;
                     float cos = Mathf.Cos(angle), sin = Mathf.Sin(angle);
-                    Color32 color = new Color(tint.r, tint.g, tint.b, tint.a * (1 - ease));
+                    Color32 color = new Color(hot.r, hot.g, hot.b, tint.a * (1 - fade));
                     int index = vh.currentVertCount;
                     Add(vh, center, new Vector2(-half.x, -half.y), cos, sin, color, uvMin, uvMax, x / (float)columns, y / (float)rows);
                     Add(vh, center, new Vector2(-half.x, half.y), cos, sin, color, uvMin, uvMax, x / (float)columns, (y + 1f) / rows);

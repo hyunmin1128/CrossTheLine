@@ -8,14 +8,21 @@ public class BaptismSequence : MonoBehaviour
     public Animator yohanAnimator;
     public Transform baptismSpot;
     public Sprite baptismSprite;
+    public bool alignBaptismContact;
+    public Vector2 johnHandInParent;
+    public Vector2 jesusHeadInSprite;
     public ParticleSystem holyLight;
     public BaptismDove dove;
     [Min(0.5f)] public float duration = 3f;
+    [Range(.1f, 1f)] public float armRaiseSpeed = .45f;
     public bool IsPlaying { get; private set; }
     Sprite originalSprite;
     Vector3 originalSpritePosition;
     bool originalAnimatorEnabled;
     bool originalFlip;
+    int johnOrder; SpriteRenderer johnImage;
+    float originalJohnSpeed;
+    bool holdingBaptismPose;
 
     public void Play()
     {
@@ -44,6 +51,18 @@ public class BaptismSequence : MonoBehaviour
         float foot = originalSpritePosition.y + originalSprite.bounds.min.y;
         var pos = originalSpritePosition; pos.y = foot - baptismSprite.bounds.min.y;
         player.characterSprite.transform.localPosition = pos;
+        johnImage = yohanAnimator.GetComponent<SpriteRenderer>();
+        if(johnImage) { johnOrder=johnImage.sortingOrder; johnImage.sortingOrder=player.characterSprite.sortingOrder+2; }
+        if (alignBaptismContact)
+        {
+            var johnParent = yohanAnimator.transform.parent;
+            Vector3 hand = johnParent ? johnParent.TransformPoint(johnHandInParent) : (Vector3)johnHandInParent;
+            var visual = player.characterSprite.transform;
+            Vector3 head = visual.TransformPoint(jesusHeadInSprite);
+            visual.position += new Vector3(hand.x - head.x, hand.y - head.y, 0);
+        }
+        originalJohnSpeed = yohanAnimator.speed;
+        yohanAnimator.speed = armRaiseSpeed;
         yohanAnimator.Play("YohanBaptism", 0, 0);
         if (holyLight) holyLight.Play();
         float began = Time.time;
@@ -53,9 +72,26 @@ public class BaptismSequence : MonoBehaviour
         Restore();
         dialogue.ResumeAfterEvent();
     }
+    void LateUpdate()
+    {
+        if (!IsPlaying || !johnImage || holdingBaptismPose) return;
+        var state = yohanAnimator.GetCurrentAnimatorStateInfo(0);
+        if (!state.IsName("YohanBaptism") || state.normalizedTime < 1) return;
+        yohanAnimator.Play(state.fullPathHash, 0, .9999f);
+        yohanAnimator.Update(0);
+        yohanAnimator.speed = 0;
+        holdingBaptismPose = true;
+    }
     void Restore()
     {
         if (!IsPlaying) return;
+        if(johnImage)
+        {
+            johnImage.sortingOrder = johnOrder;
+            yohanAnimator.speed = originalJohnSpeed;
+            johnImage = null;
+            holdingBaptismPose = false;
+        }
         player.ScriptedMove = 0;
         player.characterSprite.sprite = originalSprite ? originalSprite : player.characterSprite.sprite;
         player.characterSprite.transform.localPosition = originalSpritePosition;

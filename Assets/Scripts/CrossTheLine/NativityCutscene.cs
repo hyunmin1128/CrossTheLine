@@ -28,6 +28,13 @@ namespace CrossTheLine
         [Min(0f)] public float nameFocusHold = 1.5f;
         [Min(.1f)] public float nameDissolveSeconds = 1.8f;
         [Min(0f)] public float nameScatterDistance = 140f;
+        [Header("Cutscene audio")]
+        public AudioSource nightMusic, soundEffects;
+        public AudioClip babySound, cutSound;
+        [Min(.01f)] public float musicFadeSeconds = 1.4f;
+        [Range(0, 1)] public float babyVolume = .48f;
+        [Range(0, 1)] public float cutVolume = .375f;
+        [Min(0)] public float cutLeadSeconds = 4.02f;
         [Header("Caption timing (seconds)")]
         [Min(0f)] public float openingCaptionInterval = 2f;
         [Min(0f)] public float statementInterval = 2f;
@@ -75,10 +82,12 @@ namespace CrossTheLine
         public float Duration => FinalStart + Mathf.Max(0, finalCaptionInterval) + Fade + Hold;
         float Fade => Mathf.Max(0.1f, fadeSeconds);
         bool playing;
+        float nightVolume;
         Vector2 horseSize, angelSize, doctorsSize;
 
         void Awake()
         {
+            if (nightMusic) nightVolume = nightMusic.volume;
             if (!sceneCamera || !horse || !angel || !doctors || !subtitle || !night ||
                 !oneDay || !village || !angelCaption || !doctorsCaption || !sonOfGod ||
                 !savior || !famousHuman || !jesusName || !ageThirty || !storyBegins ||
@@ -93,8 +102,33 @@ namespace CrossTheLine
             doctorsSize = doctors.sprite.bounds.size;
         }
         void OnEnable() { if (enabled && sceneCamera && horse && angel && doctors && subtitle && night) Replay(); }
-        public void Replay() { Elapsed = 0; playing = true; Apply(); }
-        public void PreviewAt(float seconds) { Elapsed = Mathf.Clamp(seconds, 0, Duration); playing = false; Apply(); }
+        public void Replay()
+        {
+            Elapsed = 0;
+            playing = true;
+            if (Application.isPlaying)
+            {
+                if (soundEffects) soundEffects.Stop();
+                if (nightMusic)
+                {
+                    nightMusic.volume = nightVolume;
+                    nightMusic.Stop();
+                    nightMusic.Play();
+                }
+            }
+            Apply();
+        }
+        public void PreviewAt(float seconds)
+        {
+            Elapsed = Mathf.Clamp(seconds, 0, Duration);
+            playing = false;
+            if (Application.isPlaying)
+            {
+                if (nightMusic) nightMusic.Stop();
+                if (soundEffects) soundEffects.Stop();
+            }
+            Apply();
+        }
         [ContextMenu("Preview/1 - Night captions")]
         void PreviewNight() => PreviewAt(NightEnd - Fade);
         [ContextMenu("Preview/2 - Horse caption")]
@@ -117,8 +151,28 @@ namespace CrossTheLine
         void HidePreview() => PreviewAt(0);
         void LateUpdate()
         {
-            if (playing) Elapsed = Mathf.Min(Duration, Elapsed + Time.unscaledDeltaTime);
+            if (playing)
+            {
+                float before = Elapsed;
+                Elapsed = Mathf.Min(Duration, Elapsed + Time.unscaledDeltaTime);
+                UpdateAudio(before);
+            }
             Apply();
+        }
+        void UpdateAudio(float before)
+        {
+            if (soundEffects)
+            {
+                if (babySound && before < HorseStart && Elapsed >= HorseStart)
+                    soundEffects.PlayOneShot(babySound, babyVolume);
+                float cutStart = Mathf.Max(.01f, DissolveStart - cutLeadSeconds);
+                if (cutSound && before < cutStart && Elapsed >= cutStart)
+                    soundEffects.PlayOneShot(cutSound, cutVolume);
+            }
+            if (!nightMusic || Elapsed < StatementStart || !nightMusic.isPlaying) return;
+            float fade = Mathf.Clamp01((Elapsed - StatementStart) / Mathf.Max(.01f, musicFadeSeconds));
+            nightMusic.volume = nightVolume * (1 - Smooth(fade));
+            if (fade >= 1) nightMusic.Stop();
         }
         static float Smooth(float t) => Mathf.SmoothStep(0, 1, Mathf.Clamp01(t));
         static void Alpha(SpriteRenderer renderer, float alpha)
