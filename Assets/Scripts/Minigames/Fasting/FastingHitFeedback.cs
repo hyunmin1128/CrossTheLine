@@ -10,10 +10,10 @@ namespace CrossTheLine.Minigames
         public Material effectMaterial;
         [Range(.2f, 1.2f)] public float duration = .65f;
         public float liftHeight = .65f, sinkDepth = .32f;
-        public float sandAirSeconds=1.35f,sandAirHeight=2.4f;
+        public float sandAirSeconds=1.35f,sandAirHeight=3.6f;
         public float quicksandSinkSeconds=2;
 
-        public float pillarAirSeconds=1.5f,pillarAirHeight=3,pillarProtectionSeconds=3;
+        public float pillarAirSeconds=1.5f,pillarAirHeight=4.3f,pillarProtectionSeconds=3;
         public float crackFallSeconds=.9f,crackBlinkSeconds=.8f,crackFallDepth=1.2f;
         public Sprite crackGroundSprite;
         public float crackOpeningWidth=4;
@@ -33,7 +33,7 @@ namespace CrossTheLine.Minigames
         const int Count = 20;
         SpriteRenderer[] particles;
         [Min(.1f)] public float stalagmiteAirSeconds = .7f;
-        [Min(0)] public float stalagmiteAirHeight = 1.5f;
+        [Min(0)] public float stalagmiteAirHeight = 2.4f;
         bool stalagmiteLaunch;
         public bool Active => remaining > 0;
         float EffectDuration=>stalagmiteLaunch?stalagmiteAirSeconds:kind==FastingTopDownHazard.Kind.Pillar?pillarAirSeconds:kind==FastingTopDownHazard.Kind.Sand?sandAirSeconds:kind==FastingTopDownHazard.Kind.Quicksand?quicksandSinkSeconds:kind==FastingTopDownHazard.Kind.Crack?crackFallSeconds+crackBlinkSeconds:duration;

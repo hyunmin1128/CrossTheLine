@@ -102,19 +102,19 @@ namespace CrossTheLine.Minigames
         float wallBreakRemaining;
         SpriteRenderer[] wallFragments;
         public bool WallBreaking => wallBreakRemaining > 0;
+        public bool IsAuthoredMazeWall => mazeArtwork;
 
-        public void ConfigureMazeArtwork(Texture2D texture, Rect pixels, float unitsPerPixel)
+        public void ConfigureMazeArtwork(Texture2D texture, Rect pixels, float unitsPerPixel, float heightPerPixel)
         {
             mazeArtwork = Sprite.Create(texture, pixels, new Vector2(.5f,.5f), 1 / unitsPerPixel, 0, SpriteMeshType.FullRect);
             body.sprite = mazeArtwork;
             body.transform.localPosition = Vector3.zero;
-            body.transform.localScale = baseBodyScale = Vector3.one;
+            body.transform.localScale = baseBodyScale = new Vector3(1, heightPerPixel / unitsPerPixel, 1);
             body.transform.localRotation = Quaternion.identity;
             artworkCenter = bodyLaneOffset = Vector2.zero;
             var bounds = mazeArtwork.bounds;
-            float footprintHeight = pixels.width > 8 ? Mathf.Min(bounds.size.y, 13 * unitsPerPixel) : bounds.size.y;
-            size = baseSize = new Vector2(bounds.size.x, footprintHeight);
-            collisionOffset = Vector2.down * ((bounds.size.y - footprintHeight) * .5f);
+            size = baseSize = Vector3.Scale(bounds.size, baseBodyScale);
+            collisionOffset = Vector2.zero;
             kind = Kind.Wall;
             velocity = Vector2.zero;
             scrollOnly = visualReady = true;

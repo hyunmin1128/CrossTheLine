@@ -195,7 +195,7 @@ public static class CompareFastingBalance
     static void Choose(int policy,out Vector2 direction,out bool prayer)
     {
         direction=Vector2.zero;prayer=true;float best=float.PositiveInfinity;
-        bool obscured=game.VisionRemaining>0||game.DarknessProtecting;
+        bool obscured=game.VisionRemaining>0||(game.caveVisionMask&&game.caveVisionMask.ObscuresGameplay);
         var player=(Vector2)game.player.position;float cameraY=game.gameCamera.transform.position.y;
         var visible=game.Hazards.Where(h=>h&&!h.spent&&h.body.enabled&&h.transform.position.y<cameraY+game.gameCamera.orthographicSize+1&&(!obscured||(Mathf.Abs(h.CollisionCenter.x-player.x)<3.2f&&Mathf.Abs(h.CollisionCenter.y-player.y)<3.6f))).ToArray();
         for(int p=0;p<(policy==0?1:2);p++)for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)

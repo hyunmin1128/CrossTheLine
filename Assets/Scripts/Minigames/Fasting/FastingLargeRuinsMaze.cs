@@ -5,8 +5,17 @@ namespace CrossTheLine.Minigames
     public sealed partial class FastingTopDownGame
     {
         bool mazeMirror;
-        int nextMazePage;
+        int lastMazePage = -1;
         float WallFloorThickness {get{var sprite=ConfiguredObstacle(FastingTopDownHazard.Kind.Wall,ruinsArt.verticalWall,true).body.sprite;return Mathf.Clamp(sprite.bounds.size.x/sprite.bounds.size.y*(settings.laneSpacing+.16f)*ruinsArt.wallThicknessScale*settings.laterStageObstacleScale,.3f,.8f);}}
+        bool AuthoredMazeActive()
+        {
+            float bottom = gameCamera.transform.position.y - gameCamera.orthographicSize;
+            foreach (var h in hazards)
+                if (h && !h.spent && h.IsAuthoredMazeWall && h.body.bounds.max.y >= bottom)
+                    return true;
+            return false;
+        }
+
         bool SpawnAuthoredRuinsMaze(float offset)
         {
             var pages = ruinsArt.mazePages;
@@ -21,14 +30,28 @@ namespace CrossTheLine.Minigames
                 }
             }
 
-            var page = pages[nextMazePage % pages.Length];
+            bool excludeLast = pages.Length > 1 && lastMazePage >= 0 && lastMazePage < pages.Length;
+            int pageIndex = Random.Range(0, pages.Length - (excludeLast ? 1 : 0));
+            if (excludeLast && pageIndex >= lastMazePage) pageIndex++;
+            var page = pages[pageIndex];
             if (page == null || !page.image || page.walls == null || page.walls.Length == 0) return false;
-            nextMazePage++;
-            int id = ++nextFormationId;
-            Vector2 road = SpawnRoadRange;
-            const float sourceLeft = 45, sourceWidth = 238;
-            float unitsPerPixel = (road.y - road.x - .1f) / sourceWidth;
+            var background = System.Array.Find(backgrounds, bg => bg);
+            if (!background) return false;
+            Bounds bounds = background.bounds;
+            float unitsPerPixel = bounds.size.x / page.image.width;
+            float heightPerPixel = bounds.size.y / page.image.height;
             float bottom = gameCamera.transform.position.y + gameCamera.orthographicSize + 1 + offset;
+            foreach (var existing in hazards)
+            {
+                if (!existing || existing.spent || existing.kind == FastingTopDownHazard.Kind.Wall) continue;
+                if (existing.body.bounds.max.y >= bottom - .75f)
+                {
+                    CurrentBalance.suppressedGroups++;
+                    return true;
+                }
+            }
+            lastMazePage = pageIndex;
+            int id = ++nextFormationId;
             var pending = new List<FastingTopDownHazard>();
             foreach (var wall in page.walls)
             {
@@ -41,10 +64,10 @@ namespace CrossTheLine.Minigames
                     var pixels = new Rect(x, page.image.height - wall.yMax, right-x, wall.height);
                     var prefab = ConfiguredObstacle(FastingTopDownHazard.Kind.Wall, ruinsArt.wall);
                     var hazard = Instantiate(prefab,hazardRoot);
-                    hazard.name = $"MazePage{(nextMazePage-1)%pages.Length+1}_Wall";
+                    hazard.name = $"MazePage{pageIndex+1}_Wall";
                     hazard.formationId = id;
-                    hazard.ConfigureMazeArtwork(page.image, pixels, unitsPerPixel);
-                    hazard.transform.position = new Vector3(road.x + .05f + (pixels.center.x-sourceLeft)*unitsPerPixel, bottom + pixels.center.y*unitsPerPixel);
+                    hazard.ConfigureMazeArtwork(page.image, pixels, unitsPerPixel, heightPerPixel);
+                    hazard.transform.position = new Vector3(bounds.min.x + pixels.center.x*unitsPerPixel, bottom + pixels.center.y*heightPerPixel);
                     pending.Add(hazard);
                 }
             }

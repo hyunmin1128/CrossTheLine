@@ -5,31 +5,74 @@ namespace CrossTheLine.Minigames
     {
         void BlockRuinsWalls(Vector2 from)
         {
-            if(StageIndex!=2)return;
-            Vector2 to=player.position;
-            FastingTopDownHazard crushingWall = null;
-            float bottom = playArea ? playArea.RootArea.yMin : Mathf.Max(0,cameraY-3.8f);
-            foreach(var h in hazards){
-                if(!h||h.spent||h.WallBreaking||h.kind!=FastingTopDownHazard.Kind.Wall)continue;
-                var r=new Rect(h.CollisionCenter-h.size*.5f-new Vector2(.28f,.2f),h.size+new Vector2(.56f,.4f));
-                if(from.y>=r.yMin&&from.y<=r.yMax){
-                    if(from.x<=r.xMin&&to.x>=r.xMin){to.x=r.xMin-.001f;}
-                    else if(from.x>=r.xMax&&to.x<=r.xMax){to.x=r.xMax+.001f;}
-                }
-                if(to.x>=r.xMin&&to.x<=r.xMax){
-                    if(from.y<=r.yMin&&to.y>=r.yMin){to.y=r.yMin-.001f;if(to.y<=bottom)crushingWall=h;}
-                    else if(from.y>=r.yMax&&to.y<=r.yMax){to.y=r.yMax+.001f;}
-                }
-                if(r.Contains(to)){to=from;}
-            }
-            player.position=to;
-            if (crushingWall)
+            if (StageIndex != 2) return;
+
+            Vector2 target = player.position;
+            foreach (var wall in hazards)
             {
-                crushingWall.BreakWall();
-                if (TryDamage(nameof(FastingTopDownHazard.Kind.Wall),crushingWall))
+                if (!IsBlockingRuinsWall(wall)) continue;
+                Rect bounds = RuinsWallBounds(wall);
+                if (from.y <= bounds.yMin || from.y >= bounds.yMax) continue;
+                if (from.x <= bounds.xMin && target.x >= bounds.xMin) target.x = bounds.xMin - .001f;
+                else if (from.x >= bounds.xMax && target.x <= bounds.xMax) target.x = bounds.xMax + .001f;
+            }
+
+            FastingTopDownHazard blockingWall = null;
+            foreach (var wall in hazards)
+            {
+                if (!IsBlockingRuinsWall(wall)) continue;
+                Rect bounds = RuinsWallBounds(wall);
+                if (target.x <= bounds.xMin || target.x >= bounds.xMax) continue;
+                if (from.y <= bounds.yMin && target.y >= bounds.yMin)
+                {
+                    target.y = bounds.yMin - .001f;
+                    blockingWall = wall;
+                }
+                else if (from.y >= bounds.yMax && target.y <= bounds.yMax)
+                {
+                    target.y = bounds.yMax + .001f;
+                }
+                else if (bounds.Contains(target))
+                {
+                    // Recover if the player starts inside a wall, for example after a camera clamp.
+                    float down = target.y - bounds.yMin;
+                    float up = bounds.yMax - target.y;
+                    if (down <= up)
+                    {
+                        target.y = bounds.yMin - .001f;
+                        blockingWall = wall;
+                    }
+                    else target.y = bounds.yMax + .001f;
+                }
+            }
+
+            player.position = target;
+            float bottom = playArea ? playArea.RootArea.yMin : Mathf.Max(0,cameraY-3.8f);
+            if (blockingWall && target.y <= bottom)
+            {
+                // Adjacent tiles share a padded seam. Break every tile that pins the player there.
+                foreach (var wall in hazards)
+                {
+                    if (!IsBlockingRuinsWall(wall)) continue;
+                    Rect bounds = RuinsWallBounds(wall);
+                    if (target.x > bounds.xMin && target.x < bounds.xMax &&
+                        bounds.yMin <= bottom + .001f && bounds.yMax >= bottom)
+                        wall.BreakWall();
+                }
+                if (TryDamage(nameof(FastingTopDownHazard.Kind.Wall),blockingWall))
                     ApplyEffect(FastingTopDownHazard.Kind.Wall);
             }
         }
+
+        static bool IsBlockingRuinsWall(FastingTopDownHazard wall) =>
+            wall && !wall.spent && !wall.WallBreaking && wall.kind == FastingTopDownHazard.Kind.Wall;
+
+        static Rect RuinsWallBounds(FastingTopDownHazard wall)
+        {
+            var padding = new Vector2(.28f,.2f);
+            return new Rect(wall.CollisionCenter-wall.size*.5f-padding,wall.size+padding*2);
+        }
+
         void SpawnRuinsFormation(FastingTopDownHazard.Kind kind,int lane,float offset)
         {
             if(kind==FastingTopDownHazard.Kind.Wall){SpawnRuinsWall(lane,offset);return;}

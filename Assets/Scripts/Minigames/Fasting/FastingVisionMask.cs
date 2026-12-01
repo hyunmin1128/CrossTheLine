@@ -8,7 +8,6 @@ namespace CrossTheLine.Minigames
         [Range(.01f,.3f)] public float edgeSoftness=.12f;
         public Color obscuredColor=Color.black;
         public float fadeInSeconds=1.6f,blackoutSeconds=.2f,fadeOutSeconds=.8f;
-        public float recoveryGrace=.9f;
         float opacity,elapsed;bool active,requested;Vector2 center,uvRadius;
         public bool ObscuresGameplay=>active&&opacity>.55f;
         public void Clear(){active=requested=false;opacity=0;elapsed=0;SetVerticesDirty();}

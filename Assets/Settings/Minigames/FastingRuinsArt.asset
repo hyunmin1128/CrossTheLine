@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1650f6ceee8ff45499693f0ae24c5b09, type: 3}
   m_Name: FastingRuinsArt
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.FastingRuinsArt
-  background: {fileID: -2122560057111828611, guid: 73ba97625015e1e4e9c5086d7c12c2d4, type: 3}
+  background: {fileID: 4353851675971765194, guid: 6beeac2a1bb1a944a8539f1efb9c6d8a, type: 3}
   rubble: {fileID: 662274860870048653, guid: e124b34488ef041498c3f43e4ef0624c, type: 3}
   wall: {fileID: 5152944785000004698, guid: a627157d99f718844823f01a83d7ea7e, type: 3}
   tomb: {fileID: 5825460111293098403, guid: a2037cf5a0259e448975621600109b69, type: 3}
@@ -22,107 +22,107 @@ MonoBehaviour:
   - image: {fileID: 2800000, guid: cd5cb7132a90ff74e8d55a4f1336f3bb, type: 3}
     walls:
     - serializedVersion: 2
-      x: 69
-      y: 31
-      width: 5
-      height: 79
+      x: 47
+      y: 43
+      width: 184
+      height: 45
     - serializedVersion: 2
-      x: 69
+      x: 47
       y: 109
-      width: 213
+      width: 64
+      height: 45
+    - serializedVersion: 2
+      x: 141
+      y: 109
+      width: 124
       height: 45
   - image: {fileID: 2800000, guid: b236244ee6ad32949b7bb7b7f0650e28, type: 3}
     walls:
     - serializedVersion: 2
       x: 45
-      y: 109
-      width: 65
-      height: 45
-    - serializedVersion: 2
-      x: 106
-      y: 29
-      width: 5
-      height: 80
-    - serializedVersion: 2
-      x: 135
-      y: 29
-      width: 5
-      height: 80
-    - serializedVersion: 2
-      x: 135
-      y: 109
-      width: 147
-      height: 45
-  - image: {fileID: 2800000, guid: a342deb634eafcd4e832e12512a10b88, type: 3}
-    walls:
-    - serializedVersion: 2
-      x: 46
-      y: 43
-      width: 184
-      height: 46
-    - serializedVersion: 2
-      x: 45
-      y: 109
-      width: 34
-      height: 46
-    - serializedVersion: 2
-      x: 141
-      y: 109
-      width: 123
-      height: 46
-  - image: {fileID: 2800000, guid: 13ae6e76365bce141ace33ea1061421f, type: 3}
-    walls:
-    - serializedVersion: 2
-      x: 48
-      y: 0
-      width: 33
-      height: 45
-    - serializedVersion: 2
-      x: 103
-      y: 0
-      width: 154
-      height: 45
-    - serializedVersion: 2
-      x: 46
-      y: 58
-      width: 123
-      height: 45
-    - serializedVersion: 2
-      x: 197
-      y: 58
-      width: 65
-      height: 45
-    - serializedVersion: 2
-      x: 45
-      y: 115
-      width: 65
-      height: 44
-    - serializedVersion: 2
-      x: 139
-      y: 115
-      width: 123
-      height: 45
-  - image: {fileID: 2800000, guid: 28d22b11bbd44124ea46652f14aca6e4, type: 3}
-    walls:
-    - serializedVersion: 2
-      x: 45
       y: 0
       width: 184
       height: 44
     - serializedVersion: 2
-      x: 76
-      y: 52
+      x: 77
+      y: 53
       width: 184
-      height: 46
+      height: 45
     - serializedVersion: 2
-      x: 45
+      x: 47
       y: 109
-      width: 185
+      width: 184
       height: 45
     - serializedVersion: 2
       x: 250
       y: 109
-      width: 33
+      width: 34
+      height: 45
+  - image: {fileID: 2800000, guid: a342deb634eafcd4e832e12512a10b88, type: 3}
+    walls:
+    - serializedVersion: 2
+      x: 49
+      y: 0
+      width: 34
+      height: 45
+    - serializedVersion: 2
+      x: 104
+      y: 0
+      width: 154
+      height: 45
+    - serializedVersion: 2
+      x: 47
+      y: 58
+      width: 123
+      height: 45
+    - serializedVersion: 2
+      x: 198
+      y: 58
+      width: 64
+      height: 45
+    - serializedVersion: 2
+      x: 47
+      y: 115
+      width: 64
+      height: 45
+    - serializedVersion: 2
+      x: 139
+      y: 115
+      width: 124
+      height: 45
+  - image: {fileID: 2800000, guid: 13ae6e76365bce141ace33ea1061421f, type: 3}
+    walls:
+    - serializedVersion: 2
+      x: 107
+      y: 31
+      width: 4
+      height: 78
+    - serializedVersion: 2
+      x: 135
+      y: 33
+      width: 4
+      height: 76
+    - serializedVersion: 2
+      x: 47
+      y: 109
+      width: 64
+      height: 45
+    - serializedVersion: 2
+      x: 135
+      y: 109
+      width: 148
+      height: 45
+  - image: {fileID: 2800000, guid: 28d22b11bbd44124ea46652f14aca6e4, type: 3}
+    walls:
+    - serializedVersion: 2
+      x: 69
+      y: 32
+      width: 4
+      height: 77
+    - serializedVersion: 2
+      x: 69
+      y: 109
+      width: 214
       height: 45
   largeMazeWalls: 1
   obstacleScale: 1.3
