@@ -345,7 +345,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Peter and Andrew: Pull together!"
+  m_text: 'Peter and Andrew: Pull together!'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1036,7 +1036,19 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Move: WASD / Arrow Keys\nCast Net: E / Space\nBite (! or !!): Press Space\nPull: Tap Space / Click to keep the fish in the green zone\nResults: Press Space to continue\nGoal: 150 fish (A torn net is replaced in 6s)\nEsc to pause"
+  m_text: 'Move: WASD / Arrow Keys
+
+    Cast Net: E / Space
+
+    Bite (! or !!): Press Space
+
+    Pull: Tap Space / Click to keep the fish in the green zone
+
+    Results: Press Space to continue
+
+    Goal: 150 fish (A torn net is replaced in 6s)
+
+    Esc to pause'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1307,11 +1319,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 6643970229425221242}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 244, y: 10}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 3, y: 3}
+  m_SizeDelta: {x: 288, y: 27}
+  m_Pivot: {x: 0, y: 0}
 --- !u!222 &3432993583744283462
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1333,14 +1345,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.79607844, g: 0.6431373, b: 0.34901962, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 8633583929551563087, guid: 0eb0700781fced74580b867af9e420ba, type: 2}
+  m_Sprite: {fileID: 2308801394992433773, guid: 3d44706bfe68acf4eacec3122a3e6714, type: 3}
   m_Type: 3
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1415,7 +1427,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Time Left: 38s"
+  m_text: 'Time Left: 38s'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1647,7 +1659,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 44, y: 32}
+  m_SizeDelta: {x: 81, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6107214714551176304
 CanvasRenderer:
@@ -2197,7 +2209,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Keep the fish inside to protect the net."
+  m_text: Keep the fish inside to protect the net.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2518,7 +2530,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Start Fishing [Enter]"
+  m_text: 'Start Fishing [Enter]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3139,7 +3151,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Catch Progress"
+  m_text: Catch Progress
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3641,10 +3653,10 @@ RectTransform:
   - {fileID: 8955331334727504026}
   m_Father: {fileID: 6638452456242495804}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.75, y: 0.52}
-  m_AnchorMax: {x: 0.75, y: 0.52}
+  m_AnchorMin: {x: 0.8, y: 0.51111114}
+  m_AnchorMax: {x: 0.8, y: 0.51111114}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 76, y: 314}
+  m_SizeDelta: {x: 108, y: 348}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2524713700311630324
 CanvasRenderer:
@@ -3667,14 +3679,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08235294, g: 0.18431373, b: 0.2509804, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 3602428479999794781, guid: 561b7a13043b07a45a8fa8260000ddfa, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3749,7 +3761,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Net Durability"
+  m_text: Net Durability
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -4023,7 +4035,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Fish Caught: 0 / 150"
+  m_text: 'Fish Caught: 0 / 150'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5036,18 +5048,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 436283cf310848c4990c182ec044332b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.Fishing.NetFishingGame
-  fishingMusic: {fileID: 8300000, guid: d0f560a647f808d4baa57ae44fbba6be, type: 3}
-  bubbleSound: {fileID: 8300000, guid: f2bb5023d4167e54eadc4b0ad7b2e9d8, type: 3}
-  splashSound: {fileID: 8300000, guid: d117b28fe168c6249a859e0219c50826, type: 3}
-  normalBiteSound: {fileID: 8300000, guid: afebc926c05af5042881b5e79b4f6db0, type: 3}
-  legendBiteSound: {fileID: 8300000, guid: c3047e1d3c0af9c46ae4a6c1a75131b4, type: 3}
-  fishLostSound: {fileID: 8300000, guid: 4a89aa2489b9ee541ac172f7258f8503, type: 3}
-  haulSound: {fileID: 8300000, guid: ab27a565ed573864bb527efb2071592c, type: 3}
-  ropeSound: {fileID: 8300000, guid: 39b0fec70fee43b49b27dcc66cfcee20, type: 3}
-  castSounds:
-  - {fileID: 8300000, guid: 5c0c2484cc512994c903b98ff8d9474b, type: 3}
-  - {fileID: 8300000, guid: 6d6c7563ca60dbc4890c40008096d3d7, type: 3}
-  - {fileID: 8300000, guid: 49f4ffa706cd75d44989fc2bec5e58a7, type: 3}
   settings: {fileID: 11400000, guid: 8d024b45f5667764bae5c37d3ecce44c, type: 2}
   randomSeed: 0
   boat: {fileID: 2219752390092435459}
@@ -5097,6 +5097,15 @@ MonoBehaviour:
   timerText: {fileID: 8107458496878592064}
   catchFill: {fileID: 4051383189978175411}
   netFill: {fileID: 4959172320195207072}
+  netGaugeStages:
+  - {fileID: 2308801394992433773, guid: 3d44706bfe68acf4eacec3122a3e6714, type: 3}
+  - {fileID: 8521797968182210808, guid: 3d44706bfe68acf4eacec3122a3e6714, type: 3}
+  - {fileID: -3771539800236675414, guid: 3d44706bfe68acf4eacec3122a3e6714, type: 3}
+  - {fileID: 6403167532086292730, guid: 3d44706bfe68acf4eacec3122a3e6714, type: 3}
+  - {fileID: 3557863442870940256, guid: 3d44706bfe68acf4eacec3122a3e6714, type: 3}
+  - {fileID: -2617750773452484649, guid: 3d44706bfe68acf4eacec3122a3e6714, type: 3}
+  - {fileID: -4219624036075187423, guid: 3d44706bfe68acf4eacec3122a3e6714, type: 3}
+  gaugeCanvasUnitsPerPixel: 3
   zoneRect: {fileID: 6471959451096188448}
   fishRect: {fileID: 8955331334727504026}
   fishVariants:
@@ -5121,6 +5130,18 @@ MonoBehaviour:
   tearRight: {fileID: 8348816508309672454}
   startButton: {fileID: 7607629530104193029}
   retryButton: {fileID: 1811830750609369269}
+  fishingMusic: {fileID: 8300000, guid: d0f560a647f808d4baa57ae44fbba6be, type: 3}
+  bubbleSound: {fileID: 8300000, guid: f2bb5023d4167e54eadc4b0ad7b2e9d8, type: 3}
+  splashSound: {fileID: 8300000, guid: d117b28fe168c6249a859e0219c50826, type: 3}
+  castSounds:
+  - {fileID: 8300000, guid: 5c0c2484cc512994c903b98ff8d9474b, type: 3}
+  - {fileID: 8300000, guid: 6d6c7563ca60dbc4890c40008096d3d7, type: 3}
+  - {fileID: 8300000, guid: 49f4ffa706cd75d44989fc2bec5e58a7, type: 3}
+  normalBiteSound: {fileID: 8300000, guid: afebc926c05af5042881b5e79b4f6db0, type: 3}
+  legendBiteSound: {fileID: 8300000, guid: c3047e1d3c0af9c46ae4a6c1a75131b4, type: 3}
+  fishLostSound: {fileID: 8300000, guid: 4a89aa2489b9ee541ac172f7258f8503, type: 3}
+  haulSound: {fileID: 8300000, guid: ab27a565ed573864bb527efb2071592c, type: 3}
+  ropeSound: {fileID: 8300000, guid: 39b0fec70fee43b49b27dcc66cfcee20, type: 3}
 --- !u!1 &6373494305044517381
 GameObject:
   m_ObjectHideFlags: 0
@@ -5810,7 +5831,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 66, y: 100}
+  m_SizeDelta: {x: 102, y: 102}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7633521722414685471
 CanvasRenderer:
@@ -5833,14 +5854,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.4509804, g: 0.7411765, b: 0.54901963, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -379362589276795940, guid: 8dcbb0aa322ea3c408eaee09bd1e219d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -5883,10 +5904,10 @@ RectTransform:
   - {fileID: 7124377180825084661}
   m_Father: {fileID: 6638452456242495804}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.85, y: 0.52}
-  m_AnchorMax: {x: 0.85, y: 0.52}
+  m_AnchorMin: {x: 0.9125, y: 0.51111114}
+  m_AnchorMax: {x: 0.9125, y: 0.51111114}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 24, y: 314}
+  m_SizeDelta: {x: 36, y: 348}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7788776819055928301
 CanvasRenderer:
@@ -5909,14 +5930,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08235294, g: 0.18039216, b: 0.2627451, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -4447134210642165914, guid: f58294eb6611fb44ab632c8822562930, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -6102,11 +6123,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1009110733157735684}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 18, y: 308}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 3, y: 3}
+  m_SizeDelta: {x: 30, y: 342}
+  m_Pivot: {x: 0, y: 0}
 --- !u!222 &7801138237946853865
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6128,14 +6149,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.88235295, g: 0.77254903, b: 0.42352942, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 8633583929551563087, guid: 0eb0700781fced74580b867af9e420ba, type: 2}
+  m_Sprite: {fileID: 1610310902827967954, guid: e382afdd66b7e6f459c96bce0df7241c, type: 3}
   m_Type: 3
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -6601,7 +6622,11 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Tap to raise the green zone.\nStop tapping to let it drop.\nKeep the fish inside to fill the catch meter."
+  m_text: 'Tap to raise the green zone.
+
+    Stop tapping to let it drop.
+
+    Keep the fish inside to fill the catch meter.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -6738,7 +6763,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Fish Again"
+  m_text: Fish Again
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -7160,10 +7185,10 @@ RectTransform:
   - {fileID: 5253993373694379902}
   m_Father: {fileID: 2534055553819105739}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.82, y: 0.94}
-  m_AnchorMax: {x: 0.82, y: 0.94}
+  m_AnchorMin: {x: 0.846875, y: 0.9361111}
+  m_AnchorMax: {x: 0.846875, y: 0.9361111}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 250, y: 16}
+  m_SizeDelta: {x: 294, y: 33}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2668973982328551832
 CanvasRenderer:
@@ -7186,14 +7211,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08235294, g: 0.18039216, b: 0.2627451, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -2406906457399303079, guid: 94caa27f4264eaa4494b206771f6908d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7268,7 +7293,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Paused\nEsc to resume"
+  m_text: 'Paused
+
+    Esc to resume'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

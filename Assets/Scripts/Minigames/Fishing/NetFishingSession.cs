@@ -32,7 +32,7 @@ namespace CrossTheLine.Minigames.Fishing
         public float ProgressRequired=>IsLegend?settings.legendProgressRequired:settings.normalProgressRequired;
         public bool Inside=>Mathf.Abs(Fish-Zone)<=ZoneHeight*.5f;
         public string ResultMessage { get; private set; }="";
-        float duration,fishTarget,retarget,tapClock=100;
+        float duration,fishTarget,retarget,tapClock=100,pendingZoneLift;
         public NetFishingSession(NetFishingSettings configuration,int seed){settings=configuration;random=new System.Random(seed);}
         float Range(float low,float high)=>low+(high-low)*(float)random.NextDouble();
         void Change(Phase phase){State=phase;PhaseTime=0;}
@@ -70,7 +70,7 @@ namespace CrossTheLine.Minigames.Fishing
                     }
                     else if (advance)
                     {
-                        Zone=Fish=.5f;fishTarget=Range(.15f,.85f);retarget=0;Progress=settings.startingProgress;FightTime=0;tapClock=100;
+                        Zone=Fish=.5f;fishTarget=Range(.15f,.85f);retarget=0;Progress=settings.startingProgress;FightTime=0;tapClock=100;pendingZoneLift=0;
                         Change(Phase.Fighting);
                     }
                     break;
@@ -92,10 +92,18 @@ namespace CrossTheLine.Minigames.Fishing
             FightTime+=dt;
             UpdateFish(dt);
             float halfZone=ZoneHeight*.5f;
-            Zone=Mathf.Clamp(Zone-settings.zoneFallSpeed*dt,halfZone,1-halfZone);
-            if(tap&&tapClock>=settings.minimumTapInterval)
+            bool acceptedTap=tap&&tapClock>=settings.minimumTapInterval;
+            if(acceptedTap)
             {
-                tapClock=0;Zone=Mathf.Min(1-halfZone,Zone+settings.tapLift);
+                tapClock=0;
+                pendingZoneLift=Mathf.Min(pendingZoneLift+settings.tapLift,1-halfZone-Zone);
+            }
+            float lift=Mathf.Min(pendingZoneLift,settings.tapLift*dt/settings.tapSlideSeconds);
+            pendingZoneLift-=lift;
+            float fall=lift>0?0:settings.zoneFallSpeed*dt;
+            Zone=Mathf.Clamp(Zone+lift-fall,halfZone,1-halfZone);
+            if(acceptedTap)
+            {
                 if(Inside)Progress+=settings.progressPerGoodTap;
                 else{Progress-=settings.badTapProgressLoss;Integrity-=settings.badTapNetDamage;}
             }

@@ -24,6 +24,9 @@ namespace CrossTheLine.Minigames.Fishing
         public GameObject introduction,fightPanel,resultPanel,completePanel,pausePanel;
         public TMP_Text countText,promptText,biteText,resultText,completeText,timerText;
         public UnityEngine.UI.Image catchFill,netFill;
+        [Tooltip("그물 내구도 그림을 가득 찬 상태부터 낮은 상태 순으로 배치합니다.")]
+        public Sprite[] netGaugeStages;
+        [Min(0)] public float gaugeCanvasUnitsPerPixel;
         public RectTransform zoneRect,fishRect;
         [Header("무작위 물고기")]
         [Tooltip("한 번 던질 때마다 같은 확률로 하나를 선택합니다. 비어 있는 항목은 제외합니다.")]
@@ -136,6 +139,8 @@ namespace CrossTheLine.Minigames.Fishing
             if(!CurrentFish)return;
             var icon=fishRect.GetComponent<UnityEngine.UI.Image>();
             icon.sprite=CurrentFish;icon.preserveAspect=true;
+            if (gaugeCanvasUnitsPerPixel > 0)
+                fishRect.sizeDelta = CurrentFish.rect.size * gaugeCanvasUnitsPerPixel;
             if(resultFishImage){resultFishImage.sprite=CurrentFish;resultFishImage.preserveAspect=true;}
         }
         public void Tick(float dt,Vector2 direction,bool cast,bool tap,bool advance=false)
@@ -198,7 +203,7 @@ namespace CrossTheLine.Minigames.Fishing
                 }
                 previous=Session.State;
             }
-            Refresh();
+            Refresh(dt);
         }
         void ResetSpotTimer() => SpotSecondsRemaining = Mathf.Max(1f, settings.spotLifetimeSeconds);
 
@@ -217,7 +222,9 @@ namespace CrossTheLine.Minigames.Fishing
             ActiveSpot=next;
             ResetSpotTimer();
         }
-        public void Refresh()
+        public void Refresh() => Refresh(0);
+
+        void Refresh(float dt)
         {
             if(Session==null)return;
             var state=Session.State;bool fighting=state==NetFishingSession.Phase.Fighting;
@@ -243,19 +250,44 @@ namespace CrossTheLine.Minigames.Fishing
                 }
             }
             introduction.SetActive(state==NetFishingSession.Phase.Introduction);
+            bool animateFills = fighting && fightPanel.activeSelf;
             fightPanel.SetActive(fighting);resultPanel.SetActive(state==NetFishingSession.Phase.Result||state==NetFishingSession.Phase.Replacing);
             completePanel.SetActive(state==NetFishingSession.Phase.Complete);pausePanel.SetActive(Paused);
             countText.text=$"Fish Caught: {Session.FishCaught} / {settings.goalFish}";
-            netFill.fillAmount=Session.Integrity;catchFill.fillAmount=Session.Progress/Session.ProgressRequired;
-            netFill.color=Session.Integrity<.3f?new Color(.88f,.35f,.25f):new Color(.8f,.64f,.35f);
+            float catchAmount = Session.Progress / Session.ProgressRequired;
+            float fillStep = 1 - Mathf.Exp(-dt / .06f);
+            netFill.fillAmount = animateFills ? Mathf.Lerp(netFill.fillAmount, Session.Integrity, fillStep) : Session.Integrity;
+            catchFill.fillAmount = animateFills ? Mathf.Lerp(catchFill.fillAmount, catchAmount, fillStep) : catchAmount;
+            if (netGaugeStages != null && netGaugeStages.Length > 0)
+            {
+                int stage = Mathf.Clamp(Mathf.FloorToInt((1f - netFill.fillAmount) * netGaugeStages.Length), 0, netGaugeStages.Length - 1);
+                netFill.sprite = netGaugeStages[stage];
+                netFill.color = Color.white;
+            }
+            else netFill.color=Session.Integrity<.3f?new Color(.88f,.35f,.25f):new Color(.8f,.64f,.35f);
             var track = (RectTransform)fishRect.parent;
             float inset = Mathf.Clamp((fishRect.rect.height * .5f + 2) / Mathf.Max(1, track.rect.height), 0, .45f);
+            var zone = zoneRect.GetComponent<UnityEngine.UI.Image>();
+            if (gaugeCanvasUnitsPerPixel > 0 && zone.sprite)
+            {
+                inset = gaugeCanvasUnitsPerPixel / track.rect.height;
+            }
             float zoneBottom = Mathf.Lerp(inset, 1-inset, Session.Zone-Session.ZoneHeight*.5f);
             float zoneTop = Mathf.Lerp(inset, 1-inset, Session.Zone+Session.ZoneHeight*.5f);
-            zoneRect.anchorMin = new Vector2(.08f, zoneBottom);
-            zoneRect.anchorMax = new Vector2(.92f, zoneTop);
+            float sideInset = gaugeCanvasUnitsPerPixel > 0 && zone.sprite
+                ? (1 - zone.sprite.rect.width * gaugeCanvasUnitsPerPixel / track.rect.width) * .5f
+                : .08f;
+            zoneRect.anchorMin = new Vector2(sideInset, zoneBottom);
+            zoneRect.anchorMax = new Vector2(1 - sideInset, zoneTop);
             zoneRect.offsetMin = zoneRect.offsetMax = Vector2.zero;
-            zoneRect.GetComponent<UnityEngine.UI.Image>().color=Session.Inside?new Color(.35f,.77f,.58f,.9f):new Color(.45f,.68f,.61f,.65f);
+            if (gaugeCanvasUnitsPerPixel > 0)
+            {
+                zoneRect.offsetMin = new Vector2(0, -gaugeCanvasUnitsPerPixel);
+                zoneRect.offsetMax = new Vector2(0, gaugeCanvasUnitsPerPixel);
+            }
+            zone.color = netGaugeStages != null && netGaugeStages.Length > 0
+                ? new Color(1, 1, 1, Session.Inside ? 1f : .78f)
+                : Session.Inside ? new Color(.35f,.77f,.58f,.9f) : new Color(.45f,.68f,.61f,.65f);
             fishRect.anchorMin=fishRect.anchorMax=new Vector2(.5f,Mathf.Lerp(inset,1-inset,Session.Fish));fishRect.anchoredPosition=Vector2.zero;
             bool danger=fighting&&Session.Integrity<=.33f;
             if(fishWarningText)

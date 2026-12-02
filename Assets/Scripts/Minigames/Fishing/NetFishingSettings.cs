@@ -20,6 +20,7 @@ namespace CrossTheLine.Minigames.Fishing
         [Min(1),Tooltip("그물을 던지는 순간부터 포획까지의 최대 시간. 투척·입질 대기도 포함합니다.")] public float maximumCatchSeconds=30;
         [Range(.05f,.8f)] public float catchZoneHeight=.34f;
         [Min(.01f)] public float tapLift=.2f;
+        [Min(.01f)] public float tapSlideSeconds=.10f;
         [Min(.01f)] public float zoneFallSpeed=.52f;
         [Min(.03f)] public float minimumTapInterval=.1f;
         [Range(.01f,.9f)] public float startingProgress=.28f;

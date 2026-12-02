@@ -1336,6 +1336,14 @@ PrefabInstance:
       propertyPath: m_sharedMaterial
       value: 
       objectReference: {fileID: 7217155759149098191, guid: b6111c28c66934b97aee73d8a058aae7, type: 2}
+    - target: {fileID: 9014561761952508533, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 25.815002
+      objectReference: {fileID: 0}
+    - target: {fileID: 9014561761952508533, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 2.2999878
+      objectReference: {fileID: 0}
     - target: {fileID: 9201774696845117169, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
       value: 25
