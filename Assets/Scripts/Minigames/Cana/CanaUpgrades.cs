@@ -9,7 +9,7 @@ namespace CrossTheLine.Cana
         public CanaPlayer player;
         public CanaWallet wallet;
         public CanaShop shop;
-        public int[] prices = { 0, 10000, 30000, 0, 8000, 25000 };
+        public int[] prices = { 0, 8000, 15000, 0, 5000, 15000 };
         [SerializeField] private int bottleLevel;
         [SerializeField] private int equipmentLevel;
         public int BottleLevel => bottleLevel;
@@ -23,6 +23,7 @@ namespace CrossTheLine.Cana
         [SerializeField] private int ownedUpgradeMask = (1 << 0) | (1 << 3);
         private bool Owns(int index) => index >= 0 && index < 6 && (ownedUpgradeMask & (1 << index)) != 0;
         private readonly bool[] forcedUnlocked = new bool[6];
+        internal bool TestUnlocks { get; set; }
 
         public void ForceUnlock(int index) { if (!shop.PricesDoubled) forcedUnlocked[index] = true; }
         public bool CanSteal(int index) => !shop.PricesDoubled && forcedUnlocked[index] && Status(index) == CanaUpgradeStatus.Available;
@@ -45,6 +46,7 @@ namespace CrossTheLine.Cana
         {
             if (index < 0 || index >= 6) return CanaUpgradeStatus.Locked;
             if (Owns(index)) return CanaUpgradeStatus.Owned;
+            if (TestUnlocks) return CanaUpgradeStatus.Available;
             bool forced = forcedUnlocked[index] && !shop.PricesDoubled;
             bool normal = Owns(index - 1) && MeetsRequirement(index);
             return forced || normal ? CanaUpgradeStatus.Available : CanaUpgradeStatus.Locked;

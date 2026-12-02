@@ -9,7 +9,21 @@ namespace CrossTheLine.Cana
     {
         [Header("Shop testing")]
         public bool openAtStart;
-        public bool enableTestTabShortcut = true;
+        internal const string SeenUnlocksKey = "Cana.Shop.SeenUnlocks";
+        int seenUnlocks;
+        internal const string StolenUpgradeKey = "Cana.Shop.StolenUpgrade";
+        public CanaShopFlow flow;
+        public bool TutorialActive => tutorialIndex >= 0;
+        public string TutorialLine => TutorialActive ? firstVisitLines[tutorialIndex] : "";
+        [SerializeField] string[] firstVisitLines =
+        {
+            "Well, hello there, friend.",
+            "Things aren't going your way, huh?",
+            "A little gold, and I might be able to help you out.",
+            "Go on, have a look around."
+        };
+        int tutorialIndex = -1;
+        const string TutorialKey = "Cana.Shop.TutorialSeen";
         public GameObject visuals;
         public CanaPlayer player;
         public SpriteRenderer tabSelect;
@@ -22,7 +36,9 @@ namespace CrossTheLine.Cana
         public string lockedItemDialogue = "That item is locked, my friend.";
         public string goldLockDialogue = "Not a chance this time!";
         public bool PricesDoubled { get; private set; }
-        public int TrainingPrice(int index) => prices[index] * (PricesDoubled ? 2 : 1);
+        private int BaseTrainingPrice(int index) =>
+            trainingLevels[index] >= maxTrainingLevel - 1 ? finalTrainingPrice : trainingPriceStep * (trainingLevels[index] + 1);
+        public int TrainingPrice(int index) => BaseTrainingPrice(index) * (PricesDoubled ? 2 : 1);
         public int ItemPrice(int index) => itemPrices[index] * (PricesDoubled ? 2 : 1);
         public int UpgradePrice(int index) => upgrades.CanSteal(index) ? 0 : upgrades.prices[index] * (PricesDoubled ? 2 : 1);
 
@@ -38,6 +54,8 @@ namespace CrossTheLine.Cana
         public void OnUpgradeStolen(int index)
         {
             PricesDoubled = true;
+            PlayerPrefs.SetInt(StolenUpgradeKey, 1);
+            PlayerPrefs.Save();
             foreach (var unlock in upgradeUnlocks)
                 if (unlock && upgrades.Status(unlock.upgradeIndex) == CanaUpgradeStatus.Locked) unlock.Reinforce();
             judas.PlaySurprise();
@@ -61,7 +79,7 @@ namespace CrossTheLine.Cana
         public GameObject speechBubble;
         public SpriteRenderer itemSelect;
         public TextMeshPro[] itemPriceLabels;
-        public int[] itemPrices = { 1500, 2500, 2000, 3000, 2000 };
+        public int[] itemPrices = { 1500, 2500, 2000, 2000, 2000 };
         public string[] itemDescriptions = {
             "Clear every dirty seat.",
             "Earn 50% more gold for 60 seconds.",
@@ -102,22 +120,14 @@ namespace CrossTheLine.Cana
         public CanaWallet wallet;
         public TextMeshPro balanceLabel;
         public TextMeshPro[] priceLabels;
-        public int[] prices = { 500, 500, 500, 500 };
+        [Min(0)] public int trainingPriceStep = 200;
+        [Min(0)] public int finalTrainingPrice = 2000;
         public string[] descriptions = {
             "Movement speed +10%.",
             "Cleaning speed +10%.",
             "Less slowdown with a full bag.",
             "Water filling speed +10%."
         };
-        public string[] finalTrainingDescriptions = {
-            "Final: double movement speed.",
-            "Final: clean in 0.1 seconds.",
-            "Final: only 1% load slowdown.",
-            "Final: fill any bag in 0.1s."
-        };
-        private string TrainingDescription(int index) => TrainingLevel(index) >= maxTrainingLevel - 1 ?
-            finalTrainingDescriptions[index] : index == 2 ?
-            "Full bag slowdown: -" + Mathf.RoundToInt((0.5f - (TrainingLevel(index) + 1) * 0.05f) * 100) + "%." : descriptions[index];
         public SpriteRenderer[] trainingGauges;
         public int maxTrainingLevel = 8;
         public GameObject confirmation;
@@ -142,6 +152,8 @@ namespace CrossTheLine.Cana
 
         private void Start()
         {
+            PricesDoubled = PlayerPrefs.GetInt(StolenUpgradeKey) != 0;
+            seenUnlocks = PlayerPrefs.GetInt(SeenUnlocksKey);
             for (int i = 0; i < 4; i++)
                 trainingLevels[i] = Mathf.Clamp(PlayerPrefs.GetInt("Cana.Shop.Train." + i, 0), 0, maxTrainingLevel);
             for (int i = 0; i < 6; i++)
@@ -170,6 +182,26 @@ namespace CrossTheLine.Cana
             confirmation.SetActive(false);
             judasAnimator.updateMode = AnimatorUpdateMode.UnscaledTime;
             visuals.SetActive(true);
+            if (PricesDoubled) judas.RestoreAnger();
+            Refresh();
+        }
+
+        public void ShowFirstVisit()
+        {
+            if (PlayerPrefs.GetInt(TutorialKey) != 0 || firstVisitLines.Length == 0) return;
+            tutorialIndex = 0;
+            Refresh();
+        }
+
+        public void AdvanceTutorial()
+        {
+            if (!TutorialActive) return;
+            if (++tutorialIndex >= firstVisitLines.Length)
+            {
+                tutorialIndex = -1;
+                PlayerPrefs.SetInt(TutorialKey, 1);
+                PlayerPrefs.Save();
+            }
             Refresh();
         }
 
@@ -187,13 +219,17 @@ namespace CrossTheLine.Cana
         private void Update()
         {
             var keyboard = Keyboard.current;
-            if (enableTestTabShortcut && keyboard != null && keyboard.tabKey.wasPressedThisFrame)
+            if (!IsOpen || (flow && flow.IsTransitioning)) return;
+            if (TutorialActive)
             {
-                if (IsOpen) CloseShop();
-                else OpenShop();
+                if (InteractionInput.ConfirmPressed(keyboard)) AdvanceTutorial();
                 return;
             }
-            if (!IsOpen) return;
+            if (flow && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            {
+                flow.RestartRound();
+                return;
+            }
             if (judas.IsSurprised) { Refresh(); return; }
             if (keyboard != null)
             {
@@ -204,7 +240,7 @@ namespace CrossTheLine.Cana
                 if (Confirming)
                 {
                     if (left || right) { ConfirmYes = !ConfirmYes; CanaAudio.Play(CanaSound.Pop); }
-                    if (keyboard.spaceKey.wasPressedThisFrame) ResolvePurchase();
+                    if (InteractionInput.ConfirmPressed(keyboard)) ResolvePurchase();
                     Refresh();
                     return;
                 }
@@ -223,7 +259,7 @@ namespace CrossTheLine.Cana
                     else TabIndex = (TabIndex + delta + 4) % 4;
                     if (right) InTrainList = true;
                 }
-                if (keyboard.spaceKey.wasPressedThisFrame)
+                if (InteractionInput.ConfirmPressed(keyboard))
                 {
                     if (!InTrainList) { CanaAudio.Play(CanaSound.Bubble); InTrainList = true; }
                     else if (InTrainList)
@@ -374,7 +410,7 @@ namespace CrossTheLine.Cana
             balanceLabel.text = wallet.Gold.ToString();
             for (int i = 0; i < 4; i++)
             {
-                priceLabels[i].text = PriceText(prices[i], TrainingPrice(i));
+                priceLabels[i].text = trainingLevels[i] >= maxTrainingLevel ? "MAX" : PriceText(BaseTrainingPrice(i), TrainingPrice(i));
                 for (int slot = 0; slot < maxTrainingLevel; slot++)
                     trainingGauges[i * maxTrainingLevel + slot].enabled = slot < trainingLevels[i];
             }
@@ -389,12 +425,18 @@ namespace CrossTheLine.Cana
                 statusMessage = null;
             speechBubble.SetActive(showSpeech);
             speech.gameObject.SetActive(showSpeech);
-            speech.text = InTrainList ? statusMessage ?? (TabIndex == 0 ? TrainingDescription(TrainIndex) :
+            speech.text = InTrainList ? statusMessage ?? (TabIndex == 0 ? descriptions[TrainIndex] :
                 TabIndex == 1 ? itemDescriptions[ItemIndex] : TabIndex == 2 ? upgradeDescriptions[UpgradeIndex] : staffDescriptions[PartTimeIndex]) : "Hello.";
             if (TabIndex == 2 && InTrainList && upgrades.Status(UpgradeIndex) == CanaUpgradeStatus.Locked)
                 speech.text = statusMessage ?? upgrades.RequirementText(UpgradeIndex);
             bool lockReply = TabIndex == 2 && InTrainList && upgrades.Status(UpgradeIndex) == CanaUpgradeStatus.Locked && statusMessage != null;
             if (judas.IsSurprised && !lockReply) speech.text = surprisedDialogue;
+            if (TutorialActive)
+            {
+                speechBubble.SetActive(true);
+                speech.gameObject.SetActive(true);
+                speech.text = TutorialLine;
+            }
             staffContent.SetActive(TabIndex == 3);
             staffSelect.enabled = TabIndex == 3 && InTrainList;
             staffSelect.transform.localPosition = Vector3.down * (PartTimeIndex * 40f / 16);
@@ -415,9 +457,12 @@ namespace CrossTheLine.Cana
                 if (state == CanaUpgradeStatus.Available && previousUpgradeStates[i] == CanaUpgradeStatus.Locked)
                     pendingNormalUnlocks[i] = true;
                 if (state != CanaUpgradeStatus.Available) pendingNormalUnlocks[i] = false;
-                if (TabIndex == 2 && pendingNormalUnlocks[i] && unlock && !upgrades.CanSteal(i))
+                if (TabIndex == 2 && pendingNormalUnlocks[i] && unlock && !upgrades.CanSteal(i) && !upgrades.TestUnlocks && (seenUnlocks & (1 << i)) == 0)
                 {
                     pendingNormalUnlocks[i] = false;
+                    seenUnlocks |= 1 << i;
+                    PlayerPrefs.SetInt(SeenUnlocksKey, seenUnlocks);
+                    PlayerPrefs.Save();
                     unlock.Play();
                 }
                 previousUpgradeStates[i] = state;

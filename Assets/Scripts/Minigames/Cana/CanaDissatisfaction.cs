@@ -14,6 +14,13 @@ namespace CrossTheLine.Cana
         public bool IsGameOver => gameOver;
         public int Capacity => frames.Length;
 
+        internal void FailForTesting()
+        {
+            if (gameOver) return;
+            complaints = Capacity;
+            AddOne();
+        }
+
         private void Awake()
         {
             gauge.enabled = complaints > 0;

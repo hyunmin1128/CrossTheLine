@@ -39,6 +39,7 @@ namespace CrossTheLine.Cana
         private readonly float[] activeUntil = new float[3];
         public CanaInventorySlot[] slots = { new CanaInventorySlot(), new CanaInventorySlot(), new CanaInventorySlot() };
         public float beautyDuration = 60, immunityDuration = 30, wineDuration = 30, soldOutDuration = 30;
+        [Min(1)] public float beautyGoldMultiplier = 2;
         private float beautyUntil, immunityUntil, wineUntil, soldOutUntil;
         public bool GoldBoosted => Time.time < beautyUntil;
         public bool ComplaintsBlocked => Time.time < immunityUntil;
@@ -69,10 +70,31 @@ namespace CrossTheLine.Cana
         {
             int index = FindSlot(item);
             if (index < 0 || !wallet.TrySpend(price)) return false;
+            AddToSlot(index, item);
+            return true;
+        }
+
+        internal bool TryAddCleaningReward(CanaItemType item)
+        {
+            int index = FindSlot(item);
+            if (index < 0) return false;
+            AddToSlot(index, item);
+            CanaAudio.Play(CanaSound.Item);
+            return true;
+        }
+
+        void AddToSlot(int index, CanaItemType item)
+        {
             slots[index].item = item;
             slots[index].count = 1;
             Save();
-            return true;
+        }
+
+        internal void ClearRoundEffects()
+        {
+            beautyUntil = immunityUntil = wineUntil = soldOutUntil = 0;
+            for (int i = 0; i < activeUntil.Length; i++) activeUntil[i] = 0;
+            if (effects) effects.ClearRoundEffects();
         }
 
         public bool Use(int index)
@@ -115,7 +137,7 @@ namespace CrossTheLine.Cana
         private void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard == null) return;
+            if (keyboard == null || CanaRunStats.Current.PausedForPreview) return;
             if (keyboard.digit1Key.wasPressedThisFrame) Use(0);
             if (keyboard.digit2Key.wasPressedThisFrame) Use(1);
             if (keyboard.digit3Key.wasPressedThisFrame) Use(2);

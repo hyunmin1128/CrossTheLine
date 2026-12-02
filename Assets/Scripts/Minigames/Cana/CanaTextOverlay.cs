@@ -15,6 +15,7 @@ namespace CrossTheLine.Cana
         public int pixelsPerUnit = 16;
         public Vector2Int referenceResolution = new Vector2Int(320, 180);
         public SpriteRenderer[] pixelGraphics;
+        public SpriteRenderer liquidGauge;
         public static CanaTextOverlay Instance { get; private set; }
         private readonly List<CanaOverlayText> labels = new List<CanaOverlayText>();
         private readonly List<CanaOverlaySprite> graphics = new List<CanaOverlaySprite>();
@@ -27,6 +28,7 @@ namespace CrossTheLine.Cana
                 if (label.gameObject.scene == gameObject.scene) Register(label);
             foreach (var source in pixelGraphics)
                 if (source) graphics.Add(new CanaOverlaySprite(source, transform));
+            if (liquidGauge) graphics.Add(new CanaOverlaySprite(liquidGauge, transform, useNativePixels: true));
         }
 
         public void Register(CanaOverlayText label)

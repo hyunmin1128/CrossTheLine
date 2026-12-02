@@ -3,10 +3,11 @@ using UnityEngine;
 
 namespace CrossTheLine.Cana
 {
-    // Rasterize only shop art onto the original pixel grid, then composite it with native text.
+    // Composite world-positioned pixel art with native text.
     internal sealed class CanaOverlaySprite
     {
         private readonly SpriteRenderer source;
+        private readonly bool useNativePixels;
         public readonly UnityEngine.UI.RawImage Target;
         public int Order => source ? source.sortingOrder : 0;
         private Texture2D raster;
@@ -17,9 +18,10 @@ namespace CrossTheLine.Cana
         private Vector2 lastOrigin;
         private readonly Dictionary<Texture, Texture2D> readable = new Dictionary<Texture, Texture2D>();
 
-        public CanaOverlaySprite(SpriteRenderer source, Transform parent)
+        public CanaOverlaySprite(SpriteRenderer source, Transform parent, bool useNativePixels = false)
         {
             this.source = source;
+            this.useNativePixels = useNativePixels;
             var go = new GameObject(source.name + " Pixels", typeof(RectTransform));
             go.transform.SetParent(parent, false);
             Target = go.AddComponent<UnityEngine.UI.RawImage>();
@@ -36,6 +38,11 @@ namespace CrossTheLine.Cana
             if (!visible) return;
             float ppu = overlay.pixelsPerUnit;
             Vector2 origin = (Vector2)overlay.gameCamera.transform.position - (Vector2)overlay.referenceResolution / (2 * ppu);
+            if (useNativePixels)
+            {
+                SyncNativePixels(overlay, origin);
+                return;
+            }
             var bounds = source.bounds;
             int x0 = Mathf.Clamp(Mathf.FloorToInt((bounds.min.x - origin.x) * ppu), 0, overlay.referenceResolution.x);
             int y0 = Mathf.Clamp(Mathf.FloorToInt((bounds.min.y - origin.y) * ppu), 0, overlay.referenceResolution.y);
@@ -57,6 +64,33 @@ namespace CrossTheLine.Cana
             Target.rectTransform.sizeDelta = screenMax - screenMin;
             Target.color = source.color;
         }
+
+        void SyncNativePixels(CanaTextOverlay overlay, Vector2 origin)
+        {
+            var sprite = source.sprite;
+            var texture = sprite.texture;
+            var spriteRect = sprite.rect;
+            var position = Vector2Int.RoundToInt(((Vector2)source.bounds.min - origin) * overlay.pixelsPerUnit);
+            var start = Vector2Int.Max(position, Vector2Int.zero);
+            var end = Vector2Int.Min(position + Vector2Int.RoundToInt(spriteRect.size), overlay.referenceResolution);
+            var size = end - start;
+            if (size.x <= 0 || size.y <= 0)
+            {
+                Target.gameObject.SetActive(false);
+                return;
+            }
+
+            int scale = Mathf.Max(1, Mathf.RoundToInt(overlay.ScreenScale / overlay.pixelsPerUnit));
+            var screenOrigin = Vector2Int.RoundToInt(overlay.ScreenPoint(origin));
+            var textureStart = spriteRect.min + (Vector2)(start - position);
+            Target.texture = texture;
+            Target.uvRect = new Rect(textureStart.x / texture.width, textureStart.y / texture.height,
+                (float)size.x / texture.width, (float)size.y / texture.height);
+            Target.rectTransform.anchoredPosition = screenOrigin + start * scale;
+            Target.rectTransform.sizeDelta = size * scale;
+            Target.color = source.color;
+        }
+
         private void Rasterize(RectInt rect, Vector2 origin, float ppu)
         {
             var sprite = source.sprite;

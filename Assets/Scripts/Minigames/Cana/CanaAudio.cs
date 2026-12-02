@@ -4,13 +4,14 @@ using UnityEngine.Audio;
 
 namespace CrossTheLine.Cana
 {
-    public enum CanaSound { Pop, Bubble, Money, Item, Serve, Pray, Doorbell, Coin, Mop, WaterBomb, WaterPour, LockOn, Error, Dash1, Dash2, Dash3, Dash4, Teleport, Love, Good, Fail, RobotChange, Vacuum, Wow }
+    public enum CanaSound { Pop, Bubble, Money, Item, Serve, Pray, Doorbell, Coin, Mop, WaterBomb, WaterPour, LockOn, Error, Dash1, Dash2, Dash3, Dash4, Teleport, Love, Good, Fail, RobotChange, Vacuum, Wow, GameOver, StoreOpen, Clear }
     [Serializable]
     public sealed class CanaSoundSetting
     {
         public CanaSound sound;
         public AudioClip clip;
         [Range(0, 1)] public float volume = .35f;
+        [Min(0)] public float startSeconds;
     }
 
     [DefaultExecutionOrder(-1000)]
@@ -47,7 +48,7 @@ namespace CrossTheLine.Cana
             public float age, fadeElapsed, fadeDuration, endAt;
         }
         Voice[] voices;
-        static bool IsUI(CanaSound sound) => sound == CanaSound.Pop || sound == CanaSound.Bubble || sound == CanaSound.Money || sound == CanaSound.LockOn || sound == CanaSound.Error || sound == CanaSound.Wow;
+        static bool IsUI(CanaSound sound) => sound == CanaSound.Pop || sound == CanaSound.Bubble || sound == CanaSound.Money || sound == CanaSound.LockOn || sound == CanaSound.Error || sound == CanaSound.Wow || sound == CanaSound.GameOver || sound == CanaSound.StoreOpen;
         void Awake()
         {
             Instance = this;
@@ -82,6 +83,31 @@ namespace CrossTheLine.Cana
             }
         }
         public static void Play(CanaSound sound) { if (Instance) Instance.PlaySound(sound); }
+
+        public void PlayAcrossScene(CanaSound sound)
+        {
+            var setting = Array.Find(sounds, s => s.sound == sound);
+            if (setting == null || !setting.clip) return;
+            var tail = new GameObject("Cana " + sound + " Transition Audio");
+            DontDestroyOnLoad(tail);
+            var source = tail.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.clip = setting.clip;
+            source.volume = masterVolume * uiVolume * setting.volume;
+            source.outputAudioMixerGroup = outputGroup;
+            PlayFromCueStart(source, setting);
+            PlayedCounts[(int)sound]++;
+            LastPitch = source.pitch;
+            LastPlayFrame = Time.frameCount;
+            SoundPlayed?.Invoke(sound);
+            Destroy(tail, setting.clip.length - source.time + .1f);
+        }
+
+        static void PlayFromCueStart(AudioSource source, CanaSoundSetting setting)
+        {
+            source.timeSamples = Mathf.Clamp(Mathf.RoundToInt(setting.startSeconds * setting.clip.frequency), 0, setting.clip.samples - 1);
+            source.Play();
+        }
         public void PlaySound(CanaSound sound)
         {
             if (sound == CanaSound.Teleport)
@@ -140,7 +166,7 @@ namespace CrossTheLine.Cana
             voice.source.pitch = Mathf.Clamp(pitch, .1f, 3);
             LastPitch = voice.source.pitch;
             voice.source.volume = Gain(voice);
-            voice.source.Play();
+            PlayFromCueStart(voice.source, setting);
             PlayedCounts[(int)sound]++;
             LastPlayFrame = Time.frameCount;
             SoundPlayed?.Invoke(sound);

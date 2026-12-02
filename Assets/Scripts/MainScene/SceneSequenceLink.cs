@@ -13,7 +13,21 @@ public sealed class SceneSequenceLink : MonoBehaviour
     [Min(0)] public float completionDelay = 1.5f;
     [Min(.01f)] public float fadeSeconds = .7f;
     public bool TransitionStarted { get; private set; }
+    static string skipAutomaticScene;
     float elapsed;
+
+    public static void SkipAutomaticOnNextArrival(string scene) => skipAutomaticScene = scene;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ClearArrivalOverride() => skipAutomaticScene = null;
+
+    void Awake()
+    {
+        if (condition != Completion.Automatic || gameObject.scene.name != skipAutomaticScene) return;
+        skipAutomaticScene = null;
+        enabled = false;
+    }
+
     void Update()
     {
         bool ready = condition == Completion.Automatic ||

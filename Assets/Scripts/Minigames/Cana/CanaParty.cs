@@ -57,6 +57,7 @@ namespace CrossTheLine.Cana
         {
             CanaAudio.Play(CanaSound.Serve);
             Served++;
+            CanaRunStats.Current.Servings++;
             foreach (var member in members) member.SetRequest(4 - Served);
             if (Served == 4)
             {

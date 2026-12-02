@@ -40,9 +40,11 @@ namespace CrossTheLine.Cana
         public void DepositGold(int amount)
         {
             if (amount <= 0) return;
-            float multiplier = (inventory && inventory.GoldBoosted ? 1.5f : 1) * (staff && staff.ServerHired ? 1.25f : 1);
+            float multiplier = (inventory && inventory.GoldBoosted ? inventory.beautyGoldMultiplier : 1) *
+                (staff && staff.ServerHired ? 1.25f : 1);
             amount = Mathf.RoundToInt(amount * multiplier);
             gold += amount;
+            CanaRunStats.Current.GoldEarned += amount;
             Save();
             CanaAudio.Play(CanaSound.Coin);
             var position = new Vector3(moneyBin.bounds.center.x + Random.Range(-popupRandomRange.x, popupRandomRange.x),

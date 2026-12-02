@@ -16,7 +16,7 @@ namespace CrossTheLine.Cana
   public CanaCustomer customerPrefab;
   public CanaCustomer[] normalPrefabs;
   public CanaCustomer gluttonPrefab, impatientPrefab, troublemakerPrefab, groupPrefab;
-  public CanaCustomer[] troublemakerPrefabs;
+  public CanaCustomer[] troublemakerPrefabs, impatientPrefabs;
   [Header("NPC animation speeds")]
   [Min(0)] public float moveAnimationSpeed=1, idleAnimationSpeed=1;
   [Min(0.01f)] public float drinkAnimationSpeed=1;
@@ -31,7 +31,10 @@ namespace CrossTheLine.Cana
   public bool spawnOnStart=true;
   public bool simulateEverySeat;
   [Min(0.1f)] public float spawnInterval=5;
+  [Min(1)] public float waveInterval=120;
+  [Min(0)] public float groupTableLeadSeconds=20;
   [Range(0,0.25f)] public float specialChance=0.15f;
+  [Range(0,1)] public float cleaningRewardChance=.01f;
   [Min(0.1f)] public float groupSpawnGap=0.4f, troubleTrashInterval=3;
   public SpriteRenderer[] placementPreviews;
   public CanaCustomer ActiveCustomer { get; private set; }
@@ -59,9 +62,10 @@ namespace CrossTheLine.Cana
   private void Update()
   {
    if(round.Finished || (inventory && inventory.ArrivalsPaused))return;
-   if(round.Elapsed>=160 && introduced<3 && reservedTable<0)
+   float groupArrival = (int)CanaCustomerKind.Group * waveInterval;
+   if(round.Elapsed>=groupArrival-groupTableLeadSeconds && introduced<3 && reservedTable<0)
     reservedTable=Enumerable.Range(0,6).OrderBy(t=>Enumerable.Range(0,seats.Length).Count(i=>seats[i].table==t && (occupants[i] || seats[i].dirty))).First();
-   while(introduced<4 && round.Elapsed>=(introduced+1)*60)
+   while(introduced<4 && round.Elapsed>=(introduced+1)*waveInterval)
    {introduced++;guaranteed.Enqueue((CanaCustomerKind)introduced);nextSpawnTime=Time.time;}
    if(spawningParty)
    {
@@ -119,7 +123,7 @@ namespace CrossTheLine.Cana
   {
    rejected=null;
    if(Random.value>=DirtySeatRatio)return false;
-   var prefab=kind==CanaCustomerKind.Glutton?gluttonPrefab:kind==CanaCustomerKind.Impatient?impatientPrefab:
+   var prefab=kind==CanaCustomerKind.Glutton?gluttonPrefab:kind==CanaCustomerKind.Impatient?ChooseImpatient():
     kind==CanaCustomerKind.Troublemaker?ChooseTroublemaker():normalPrefabs[Random.Range(0,normalPrefabs.Length)];
    rejected=Instantiate(prefab,spawnPoint.position,Quaternion.identity);
    rejected.name=kind+" - Dirty Restaurant Rejection";
@@ -134,7 +138,7 @@ namespace CrossTheLine.Cana
    if(round.Finished || (inventory && inventory.ArrivalsPaused) || index<0 || index>=seats.Length || occupants[index] || seats[index].dirty)return null;
    if(reserved[index] && !party)return null;
    if(!navigation.TryRoute(spawnPoint.position,seats[index].point.position,out var path))return null;
-   var prefab=kind==CanaCustomerKind.Glutton?gluttonPrefab:kind==CanaCustomerKind.Impatient?impatientPrefab:
+   var prefab=kind==CanaCustomerKind.Glutton?gluttonPrefab:kind==CanaCustomerKind.Impatient?ChooseImpatient():
     kind==CanaCustomerKind.Troublemaker?ChooseTroublemaker():kind==CanaCustomerKind.Group?groupPrefab:normalPrefabs[Random.Range(0,normalPrefabs.Length)];
    var npc=Instantiate(prefab,path[0],Quaternion.identity);
    if(kind==CanaCustomerKind.Group)
@@ -150,6 +154,8 @@ namespace CrossTheLine.Cana
    CanaAudio.Play(CanaSound.Doorbell);
    return npc;
   }
+  private CanaCustomer ChooseImpatient() => impatientPrefabs != null && impatientPrefabs.Length > 0
+   ? impatientPrefabs[Random.Range(0,impatientPrefabs.Length)] : impatientPrefab;
   private CanaCustomer ChooseTroublemaker() => troublemakerPrefabs != null && troublemakerPrefabs.Length > 0
    ? troublemakerPrefabs[Random.Range(0,troublemakerPrefabs.Length)] : troublemakerPrefab;
 
@@ -192,6 +198,22 @@ namespace CrossTheLine.Cana
    cleaners[index]=null;
    seats[index].dirty=false;
    seats[index].dirtyMarker.gameObject.SetActive(false);
+   if(inventory && Random.value<cleaningRewardChance)
+    inventory.TryAddCleaningReward((CanaItemType)Random.Range((int)CanaItemType.CleanBomb,(int)CanaItemType.SoldOut+1));
+  }
+
+  internal void ClearForShop()
+  {
+   foreach(var customer in FindObjectsByType<CanaCustomer>())
+    if(customer.gameObject.scene==gameObject.scene && customer.State!=CanaCustomerState.NotSpawned)
+    {
+     customer.gameObject.SetActive(false);
+     Destroy(customer.gameObject);
+    }
+   foreach(var party in FindObjectsByType<CanaParty>())
+    if(party.gameObject.scene==gameObject.scene) Destroy(party.gameObject);
+   ActiveCustomer=null;
+   ClearAllDirt();
   }
   public void AbandonCleaning(int index,CanaPlayer player)
   {

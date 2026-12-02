@@ -12,6 +12,9 @@ public sealed class WildernessTransition : MonoBehaviour
     public string nextScene = "Minigame1";
     public CanvasGroup black;
     public TMP_Text firstCaption, secondCaption;
+    public Sprite[] collapseFrames;
+    [Min(.01f)] public float collapseFrameSeconds = .1f;
+    [Min(0)] public float collapseHoldSeconds = .4f;
     [Min(.01f)] public float fadeSeconds = 1.2f;
     [Min(.01f)] public float captionFadeSeconds = .7f;
     [Min(0)] public float secondCaptionDelay = 1.2f;
@@ -40,6 +43,22 @@ public sealed class WildernessTransition : MonoBehaviour
     }
     IEnumerator Perform()
     {
+        if (collapseFrames != null && collapseFrames.Length > 0 && player.characterSprite)
+        {
+            Phase = "Collapsing";
+            var sprite = player.characterSprite;
+            float footY = sprite.bounds.min.y;
+            if (player.animator) player.animator.enabled = false;
+            foreach (var frame in collapseFrames)
+            {
+                if (!frame) continue;
+                sprite.sprite = frame;
+                sprite.transform.position += Vector3.up * (footY - sprite.bounds.min.y);
+                yield return new WaitForSecondsRealtime(collapseFrameSeconds);
+            }
+            if (collapseHoldSeconds > 0)
+                yield return new WaitForSecondsRealtime(collapseHoldSeconds);
+        }
         black.gameObject.SetActive(true);
         Phase = "FadingOut";
         Debug.Log("[WildernessTransition] Crossing reached; fading out.");

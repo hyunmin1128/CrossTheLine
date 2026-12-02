@@ -13,7 +13,7 @@ namespace CrossTheLine.Cana
         public CanaCustomerSpawner spawner;
         public CanaPartTimer[] workers;
         public Transform winePickup;
-        public int[] prices = { 15000, 15000, 40000 };
+        public int[] prices = { 15000, 15000, 25000 };
         private readonly bool[] hired = new bool[3];
         private readonly Dictionary<CanaCustomer, CanaPartTimer> serviceClaims = new();
         private readonly Dictionary<int, CanaPartTimer> cleanClaims = new();

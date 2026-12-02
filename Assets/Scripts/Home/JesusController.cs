@@ -45,7 +45,7 @@ public class JesusController : MonoBehaviour
             float distance = (item.transform.position - transform.position).sqrMagnitude;
             if (distance < closest) { closest = distance; target = item; }
         }
-        if (!MovementLocked && keyboard != null && keyboard[interactionKey].wasPressedThisFrame)
+        if (!MovementLocked && keyboard != null && (keyboard[interactionKey].wasPressedThisFrame || InteractionInput.ConfirmPressed(keyboard)))
         {
             if (talking) dialogueUI.Advance(); else if (target) target.Interact(dialogueUI);
         }

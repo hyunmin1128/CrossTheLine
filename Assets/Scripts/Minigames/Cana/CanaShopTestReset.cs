@@ -9,9 +9,19 @@ namespace CrossTheLine.Cana
         public int startingGold = 500000;
         public bool preserveGold = true;
         public bool resetStaffAndServeProgress = true;
+        internal static bool PreserveNextRound;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ClearRetryFlag() => PreserveNextRound = false;
 
         private void Awake()
         {
+            CanaRunStats.StartAttempt(PreserveNextRound);
+            if (PreserveNextRound)
+            {
+                PreserveNextRound = false;
+                return;
+            }
             if (!resetOnStart) return;
             ResetProgress();
         }
@@ -30,6 +40,8 @@ namespace CrossTheLine.Cana
             PlayerPrefs.DeleteKey("Cana.Upgrade.Equipment");
             PlayerPrefs.DeleteKey("Cana.Upgrade.SelectedBottle");
             PlayerPrefs.DeleteKey("Cana.Upgrade.SelectedEquipment");
+            PlayerPrefs.DeleteKey(CanaShop.StolenUpgradeKey);
+            PlayerPrefs.DeleteKey(CanaShop.SeenUnlocksKey);
             if (resetStaffAndServeProgress)
             {
                 for (int i = 0; i < 3; i++) PlayerPrefs.DeleteKey("Cana.Staff.Hired." + i);

@@ -19,7 +19,7 @@ namespace CrossTheLine.Cana
         [Min(0.01f)] public float drinkAnimationSpeed = 1;
         [Min(0)] public float idleAnimationSpeed = 1;
         private CanaReaction servedReaction;
-        private bool successRecorded;
+        private bool successRecorded, missRecorded;
         public bool sourceFacesLeft = true;
         public CanaCustomerKind Kind { get; private set; }
         public CanaParty Party { get; private set; }
@@ -29,7 +29,12 @@ namespace CrossTheLine.Cana
         private bool drinkingReported;
         private float nextTrash;
         public bool RoundFinished => owner && owner.round && owner.round.Finished;
-        public float EffectiveSecondsPerGauge => Kind == CanaCustomerKind.Impatient && owner && owner.staff && owner.staff.CleanerHired ? secondsPerGauge * 2 : secondsPerGauge;
+        public float EffectiveSecondsPerGauge => Kind switch
+        {
+            CanaCustomerKind.Glutton => secondsPerGauge * 1.2f,
+            CanaCustomerKind.Impatient when owner && owner.staff && owner.staff.CleanerHired => secondsPerGauge * 2,
+            _ => secondsPerGauge
+        };
         public float WaitDuration => gaugeFrames.Length * EffectiveSecondsPerGauge;
         public bool IsAwaitingService => !RoundFinished && state == CanaCustomerState.WaitingForOrder && (!Party || Party.Ordering && !Party.Resolved);
         public int RequiredPortions => Kind == CanaCustomerKind.Glutton ? 2 : 1;
@@ -164,8 +169,8 @@ namespace CrossTheLine.Cana
             {
                 if (!VisitedMoneyBin && owner.wallet)
                 {
-                    if (Kind == CanaCustomerKind.Glutton) owner.wallet.DepositGold(500);
-                    else if (Party) { if (PartyLeader) owner.wallet.DepositGold(700); }
+                    if (Kind == CanaCustomerKind.Glutton) owner.wallet.DepositGold(800);
+                    else if (Party) { if (PartyLeader) owner.wallet.DepositGold(1000); }
                     else owner.wallet.Deposit(Reaction);
                 }
                 VisitedMoneyBin = true;
@@ -203,6 +208,11 @@ namespace CrossTheLine.Cana
 
         public void React(CanaReaction reaction)
         {
+            if (!missRecorded && owner && reaction == CanaReaction.Angry)
+            {
+                missRecorded = true;
+                CanaRunStats.Current.RecordMiss(this);
+            }
             if (!successRecorded && !RejectedAtDoor && owner &&
                 (reaction == CanaReaction.Heart || reaction == CanaReaction.Smile))
             {
@@ -293,6 +303,7 @@ namespace CrossTheLine.Cana
 
         public void StartDrinking(CanaReaction reaction)
         {
+            if (!Party) CanaRunStats.Current.Servings++;
             servedReaction = reaction;
             state = CanaCustomerState.Drinking;
             drinkingReported = false;

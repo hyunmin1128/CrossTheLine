@@ -23,6 +23,12 @@ namespace CrossTheLine.Cana
         public int BombFrame { get; private set; }
         public Vector3 FootPosition { get; private set; }
 
+        internal void ClearRoundEffects()
+        {
+            BombPlaying = false;
+            bomb.enabled = beauty.enabled = moses.enabled = soldOut.enabled = false;
+        }
+
         public void Play(CanaItemType item)
         {
             if (item == CanaItemType.CleanBomb)

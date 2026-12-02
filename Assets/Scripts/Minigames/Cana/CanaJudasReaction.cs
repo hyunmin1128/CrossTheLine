@@ -35,6 +35,12 @@ namespace CrossTheLine.Cana
 
         public void PlayBuy() => SetMood(CanaJudasMood.Buy);
 
+        public void RestoreAnger()
+        {
+            Angered = true;
+            SetMood(CanaJudasMood.Angry);
+        }
+
         public void PlaySurprise()
         {
             if (!IsSurprised) CanaAudio.Play(CanaSound.Wow);

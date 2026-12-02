@@ -102,12 +102,13 @@ namespace CrossTheLine.Cana
         private int TrainLevel(int index) => shop ? Mathf.Clamp(shop.TrainingLevel(index), 0, shop.maxTrainingLevel) : 0;
         private bool FinalTraining(int index) => shop && TrainLevel(index) >= shop.maxTrainingLevel;
         public float TrainingMoveMultiplier => FinalTraining(0) ? 2 : 1 + 0.1f * TrainLevel(0);
-        public float CurrentCleaningDuration => FinalTraining(1) ? 0.1f : cleaningDuration / (1 + 0.1f * TrainLevel(1));
-        public float MaximumLoadSlowdown => FinalTraining(2) ? 0.01f : Mathf.Max(0.01f, 0.5f - 0.05f * TrainLevel(2));
+        public float CurrentCleaningDuration => Mathf.Max(.1f, cleaningDuration - .2f * TrainLevel(1));
+        public float MaximumLoadSlowdown => FinalTraining(2) ? 0.01f : Mathf.Max(0.01f, 0.5f - 0.06f * TrainLevel(2));
         public float CurrentFillInterval => FinalTraining(3) ? 0.1f / Capacity : fillInterval / (1 + 0.1f * TrainLevel(3));
         public float FullFillDuration => InfiniteWine ? 0 : CurrentFillInterval * Capacity;
         public float MovementSpeedMultiplier => bottleTier == BottleTier.SpecialJar ? 1 : 1 - MaximumLoadSlowdown * Mathf.Clamp01(liquidAmount / Capacity);
         public float CurrentMoveSpeed => moveSpeed * TrainingMoveMultiplier * MovementSpeedMultiplier;
+        public float WalkAnimationMultiplier => Mathf.Lerp(.5f, 1.5f, Mathf.Clamp01(TrainingMoveMultiplier * MovementSpeedMultiplier * .5f));
         public DrinkContents Contents => InfiniteWine ? DrinkContents.Wine : contents;
         public int Amount => InfiniteWine ? int.MaxValue : Mathf.FloorToInt(liquidAmount + 0.0001f);
         public bool IsPraying { get; private set; }
@@ -130,6 +131,7 @@ namespace CrossTheLine.Cana
         {
             liquidAmount = Mathf.Clamp(liquidAmount, 0, Capacity);
             isMoving = false;
+            if (CanaRunStats.Current.PausedForPreview) return;
             if ((round && round.Finished) || (dissatisfaction && dissatisfaction.IsGameOver)) { if (animator) animator.speed = 0; return; }
             if (IsCleaning)
             {
@@ -177,8 +179,8 @@ namespace CrossTheLine.Cana
                 }
             }
             RefreshAnimation();
-            bool pressed = keyboard.eKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame;
-            bool held = keyboard.eKey.isPressed || keyboard.spaceKey.isPressed;
+            bool pressed = InteractionInput.ConfirmPressed(keyboard);
+            bool held = InteractionInput.ConfirmHeld(keyboard);
             if (pressed) Interact();
             if (held && waterJar && waterJar.IsInRange(this))
                 FillWater(Time.deltaTime);
@@ -213,8 +215,16 @@ namespace CrossTheLine.Cana
             {
                 if (!TryTeleport(input)) return false;
             }
-            if (movementEquipment == MovementEquipment.TeleportDevice) CanaAudio.Play(CanaSound.Teleport);
-            else CanaAudio.PlayDash();
+            if (movementEquipment == MovementEquipment.TeleportDevice)
+            {
+                CanaRunStats.Current.Teleports++;
+                CanaAudio.Play(CanaSound.Teleport);
+            }
+            else
+            {
+                CanaRunStats.Current.Dashes++;
+                CanaAudio.PlayDash();
+            }
             if (movementEquipment == MovementEquipment.TeleportDevice) nextTeleportTime = Time.time + teleportCooldown;
             else nextSkillTime = Time.time + skillCooldown;
             return true;
@@ -327,6 +337,19 @@ namespace CrossTheLine.Cana
             return true;
         }
 
+        public void ClearForShop()
+        {
+            if (cleaningOwner && IsCleaning) cleaningOwner.AbandonCleaning(cleaningSeat, this);
+            cleaningRemaining = 0;
+            cleaningSeat = -1;
+            cleaningOwner = null;
+            CanaAudio.EndMop(this);
+            liquidAmount = 0;
+            contents = DrinkContents.Empty;
+            isMoving = false;
+            RefreshAnimation();
+        }
+
         public void Interact()
         {
             if (IsCleaning || IsPraying || ((round && round.Finished) || (dissatisfaction && dissatisfaction.IsGameOver))) return;
@@ -334,12 +357,12 @@ namespace CrossTheLine.Cana
             float nearestDistance = 1.25f;
             foreach (var customer in FindObjectsByType<CanaCustomer>())
             {
-                if (customer.State != CanaCustomerState.WaitingForOrder) continue;
+                if (!customer.IsAwaitingService || Contents != DrinkContents.Wine || Amount < customer.RequiredPortions) continue;
                 float distance = Vector2.Distance(transform.position, customer.transform.position);
                 if (distance < nearestDistance) { nearest = customer; nearestDistance = distance; }
             }
+            if (nearest && nearest.TryServe(this)) return;
             if (customerSpawner && customerSpawner.TryClean(this)) return;
-            if (nearest) { nearest.TryServe(this); return; }
             if (waterJar && waterJar.IsInRange(this)) return;
             else if (jesus && jesus.IsInRange(this))
                 jesus.TryPray(this);
@@ -459,7 +482,7 @@ namespace CrossTheLine.Cana
             if (!controller) controller = (InfiniteWine || liquidAmount > 0) ? carryingAnimation : emptyHandAnimation;
             if (animator.runtimeAnimatorController != controller)
                 animator.runtimeAnimatorController = controller;
-            animator.speed = isMoving ? animationSpeed : idleAnimationSpeed;
+            animator.speed = isMoving ? animationSpeed * WalkAnimationMultiplier : idleAnimationSpeed;
         }
 
         private void OnDestroy()

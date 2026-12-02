@@ -2097,6 +2097,9 @@ MonoBehaviour:
   babySound: {fileID: 8300000, guid: c5a3cdaa0e85f4ec386b0953cb8a8b45, type: 3}
   cutSound: {fileID: 8300000, guid: b9f743b65d1084952bf040c4096be594, type: 3}
   musicFadeSeconds: 1.4
+  babyVolume: 0.48
+  cutVolume: 0.375
+  cutLeadSeconds: 4.02
   openingCaptionInterval: 2
   statementInterval: 2
   jesusNameDelay: 2
