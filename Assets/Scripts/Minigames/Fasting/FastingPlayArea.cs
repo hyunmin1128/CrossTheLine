@@ -37,11 +37,13 @@ namespace CrossTheLine.Minigames
             get
             {
                 var camera=game.gameCamera;float halfHeight=camera.orthographicSize,halfWidth=halfHeight*camera.aspect;var center=camera.transform.position;
-                if(useFullCameraArea)return Rect.MinMaxRect(center.x-halfWidth,center.y-halfHeight,center.x+halfWidth,center.y+halfHeight);
+                var road=game.SpawnRoadRange;
+                float left=Mathf.Max(center.x-halfWidth,road.x),right=Mathf.Min(center.x+halfWidth,road.y);
+                if(useFullCameraArea)return Rect.MinMaxRect(left,center.y-halfHeight,right,center.y+halfHeight);
                 // Use the authored orthographic size rather than transient render-time projection matrices.
-                Vector3 low=new Vector3(center.x-halfWidth,center.y-halfHeight+2*halfHeight*UIEdge(statusPanel,true,.18f),0),high=new Vector3(center.x+halfWidth,center.y-halfHeight+2*halfHeight*UIEdge(header,false,.9f),0);
-                if(background){var b=background.bounds;low.x=Mathf.Max(low.x,Mathf.Lerp(b.min.x,b.max.x,horizontalPixelEdges.x/backgroundPixelWidth));high.x=Mathf.Min(high.x,Mathf.Lerp(b.min.x,b.max.x,horizontalPixelEdges.y/backgroundPixelWidth));}
-                return Rect.MinMaxRect(low.x,low.y,high.x,high.y);
+                float bottom=center.y-halfHeight+2*halfHeight*UIEdge(statusPanel,true,.18f);
+                float top=center.y-halfHeight+2*halfHeight*UIEdge(header,false,.9f);
+                return Rect.MinMaxRect(left,bottom,right,top);
             }
         }
         public Rect RootArea

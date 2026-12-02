@@ -42,7 +42,7 @@ namespace CrossTheLine.Minigames
         public void BeginTracking(FastingTopDownGame owner,int escapeLane)
         {
             game=owner;var road=game.SpawnRoadRange;float half=hazard.size.x*.5f;
-            minX=road.x+half+.03f;maxX=road.y-half-.03f;
+            minX=road.x;maxX=road.y;
             // Keep the reserved escape lane clear even while tracking changes the attack's X.
             float escape=game.SpawnLaneX(escapeLane);
             if(escape<transform.position.x)minX=Mathf.Max(minX,escape+half+.6f);

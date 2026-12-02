@@ -11,8 +11,8 @@ namespace CrossTheLine.Minigames
         public bool editableAuraSprites;
         public Sprite[] prayerAura;
         public Sprite orbitShield;
-        [Range(0,1),Tooltip("예수님 뒤에서 표시되는 보호막의 선명도입니다. 원본 파일은 바꾸지 않습니다.")] public float shieldBubbleOpacity=.72f;
-        [Range(0,1)] public float prayerAuraOpacity=.52f;
+        [Range(0,1),Tooltip("실드 버블 스프라이트에 적용되는 불투명도입니다.")] public float shieldBubbleOpacity=.95f;
+        [Range(0,1)] public float prayerAuraOpacity=.88f;
         public static Sprite Frame(Sprite[] frames,int index)=>frames!=null&&frames.Length>0?frames[Mathf.Clamp(index,0,frames.Length-1)]:null;
         public Sprite Particle(FastingTopDownHazard.Kind kind,int index)
         {

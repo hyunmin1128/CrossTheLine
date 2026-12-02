@@ -5,6 +5,17 @@ namespace CrossTheLine.Minigames
     /// <summary>Pooled visual-only sprites. Gameplay timers remain owned by the existing game/aura.</summary>
     public sealed class FastingIllustratedAura : MonoBehaviour
     {
+        internal const int ShieldBubbleOrderOffset = 9;
+        internal const int ShieldOrderOffset = 12;
+        internal const int PrayerBubbleOrderOffset = 15;
+        internal const int PrayerLightOrderOffset = 16;
+        internal static int PlayerOrder(SpriteRenderer body)
+        {
+            // SpriteRenderer stores sorting orders in a signed 16-bit range.
+            int order = Mathf.Min(body.sortingOrder, short.MaxValue - PrayerLightOrderOffset);
+            if (body.sortingOrder != order) body.sortingOrder = order;
+            return order;
+        }
         FastingPlayerAura aura;FastingTopDownGame game;SpriteRenderer artwork;
         SpriteRenderer bubble,prayer,prayerAura;
         readonly SpriteRenderer[] water=new SpriteRenderer[6],sparks=new SpriteRenderer[8];
@@ -17,8 +28,9 @@ namespace CrossTheLine.Minigames
         }
         public void Initialize(FastingPlayerAura owner,FastingTopDownGame target,SpriteRenderer body,Material material)
         {
-            aura=owner;game=target;artwork=body;bubble=Create("IllustratedShieldMembrane",material,-1);prayer=Create("IllustratedPrayerLight",material,14);
-            prayerAura=Create("EditablePrayerAura",material,-3);
+            aura=owner;game=target;artwork=body;PlayerOrder(artwork);
+            bubble=Create("IllustratedShieldMembrane",material,ShieldBubbleOrderOffset);prayer=Create("IllustratedPrayerLight",material,PrayerLightOrderOffset);
+            prayerAura=Create("EditablePrayerAura",material,PrayerBubbleOrderOffset);
             for(int i=0;i<water.Length;i++)water[i]=Create("IllustratedWaterTrail"+i,material,-1);
             for(int i=0;i<sparks.Length;i++)sparks[i]=Create("IllustratedAcquireSpark"+i,material,11);
         }
@@ -37,6 +49,11 @@ namespace CrossTheLine.Minigames
         public void Draw(float dt)
         {
             clock+=Mathf.Max(0,dt);var art=game.effectSprites;if(!art){Clear();return;}
+            int order=PlayerOrder(artwork);
+            bubble.sortingLayerID=prayer.sortingLayerID=prayerAura.sortingLayerID=artwork.sortingLayerID;
+            bubble.sortingOrder=order+ShieldBubbleOrderOffset;
+            prayer.sortingOrder=order+PrayerLightOrderOffset;
+            prayerAura.sortingOrder=order+PrayerBubbleOrderOffset;
             Vector3 center=artwork.bounds.center;Vector2 radius=aura.MembraneRadii;float breaking=aura.BreakProgress;
             var bubbleFrame=aura.Breaking?FastingEffectSprites.Frame(art.bubble,art.bubble.Length-1):Loop(art.bubble,clock,4,Mathf.Max(1,art.bubble.Length-1));
             var bubbleSize=new Vector2(radius.x*2*64/53,radius.y*2*64/40)*(aura.Breaking?1+breaking*.7f:1);

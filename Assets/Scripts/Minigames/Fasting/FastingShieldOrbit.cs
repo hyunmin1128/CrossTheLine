@@ -70,7 +70,7 @@ namespace CrossTheLine.Minigames
                 shield.transform.position-=Vector3.Scale(sprite.bounds.center,shield.transform.lossyScale);
                 shield.transform.rotation=Quaternion.identity;
                 shield.color=depth>0?new Color(.78f,.87f,1,.9f):Color.white;
-                if(game.playerBody){shield.sortingLayerID=game.playerBody.sortingLayerID;shield.sortingOrder=game.playerBody.sortingOrder+(depth>0?-2:12);}
+                if(game.playerBody){shield.sortingLayerID=game.playerBody.sortingLayerID;shield.sortingOrder=FastingIllustratedAura.PlayerOrder(game.playerBody)+FastingIllustratedAura.ShieldOrderOffset;}
             }
         }
         public void Break(int index)

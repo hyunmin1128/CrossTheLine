@@ -65,7 +65,7 @@ namespace CrossTheLine.Minigames
             for(int attempt=0;attempt<(side||keepLane?1:SpawnLaneCount+1-h.occupiedLanes);attempt++)
             {
                 if(!side){int lane=(first+attempt)%(SpawnLaneCount+1-h.occupiedLanes);h.transform.position=new Vector3(SpawnLaneX(lane+(h.occupiedLanes-1)*.5f),h.transform.position.y,0);}
-                if(!side&&!FitsSpawnRoad(h)){rejectedReason="decoration";continue;}
+                if(!FitsSpawnRoad(h)){rejectedReason="decoration";continue;}
                 if(encounterDirector&&!encounterDirector.LeavesLaneOpen(h))continue;
                 rejectedReason="pickup";
                 bool allClear=true;
