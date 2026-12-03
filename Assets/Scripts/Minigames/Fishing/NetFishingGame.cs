@@ -16,6 +16,7 @@ namespace CrossTheLine.Minigames.Fishing
         public GameObject worldRoot;
         public SpriteRenderer crewBody;
         public Sprite crewIdle,crewThrow;
+        public Vector2 throwingCrewOffsetPixels;
         public Sprite[] throwingFrames,bubbleFrames;
         public Sprite submergedNet,legendFish;
         public TMP_Text fishWarningText;
@@ -46,7 +47,7 @@ namespace CrossTheLine.Minigames.Fishing
         public int ActiveSpot { get; private set; }
         public float SpotSecondsRemaining { get; private set; }
         public float LastTapTime { get; private set; }=-100;
-        Vector3 boatRest,pullRest,netRest;
+        Vector3 boatRest,pullRest,netRest,crewRest;
         UnityEngine.UI.Image pullingCrewImage;
         System.Random fishRandom;
         NetFishingSession.Phase previous;
@@ -65,6 +66,7 @@ namespace CrossTheLine.Minigames.Fishing
         {
             boatRest=boat.position;pullRest=pullingCrew.anchoredPosition;netRest=pullingNet.anchoredPosition;
             pullingCrewImage=pullingCrew.GetComponent<UnityEngine.UI.Image>();
+            if(crewBody)crewRest=crewBody.transform.localPosition;
             startButton.onClick.AddListener(StartGame);retryButton.onClick.AddListener(Restart);
             Restart();
         }
@@ -248,6 +250,10 @@ namespace CrossTheLine.Minigames.Fishing
                     }
                     else if(Session.PhaseTime<.35f)crewBody.sprite=crewThrow;
                 }
+                var pose=crewBody.sprite;
+                crewBody.transform.localPosition=crewRest;
+                if(pose&&pose!=crewIdle)
+                    crewBody.transform.localPosition+=(Vector3)(throwingCrewOffsetPixels/pose.pixelsPerUnit);
             }
             introduction.SetActive(state==NetFishingSession.Phase.Introduction);
             bool animateFills = fighting && fightPanel.activeSelf;
