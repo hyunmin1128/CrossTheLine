@@ -1,7 +1,5 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -31,11 +29,12 @@ namespace CrossTheLine.Minigames.Jigsaw
         [SerializeField] PieceDefinition[] pieces;
         [SerializeField] AudioClip pick;
         [SerializeField] AudioClip place;
+        [SerializeField, Min(0)] float pickStartSeconds = .045f;
+        [SerializeField, Min(0)] float placeStartSeconds = .068f;
         [SerializeField] AudioClip[] falls;
         [SerializeField, Min(.01f)] float trayRattleDuration = .15f;
-        [SerializeField] TextMeshPro clearLabel;
-        [SerializeField] string clearScene = "MainScene5";
-        [SerializeField, Min(.1f)] float clearHoldSeconds = 1.6f;
+        [SerializeField] PuzzleCompletion completion;
+        [SerializeField] Sprite completedArtwork;
 
         sealed class Piece
         {
@@ -78,6 +77,7 @@ namespace CrossTheLine.Minigames.Jigsaw
             }
 
             audioPlayback = new MinigameAudio(gameObject);
+            audioPlayback.PrepareResponsiveEffects(4, pick, place);
             var texturePixels = new Dictionary<Texture2D, Color32[]>();
             for (int index = 0; index < pieces.Length; index++)
             {
@@ -130,6 +130,11 @@ namespace CrossTheLine.Minigames.Jigsaw
         {
             UpdateTrayRattles();
             if (cleared) return;
+            if (PuzzleCompletion.ClearPressed)
+            {
+                ShowClear();
+                return;
+            }
             Mouse mouse = Mouse.current;
             if (mouse == null) return;
 
@@ -217,7 +222,7 @@ namespace CrossTheLine.Minigames.Jigsaw
             drawOrder.RemoveAt(selected);
             drawOrder.Add(held);
             UpdateSorting();
-            audioPlayback.PlayEffect(pick);
+            audioPlayback.PlayResponsiveEffect(pick, .65f, startSeconds: pickStartSeconds);
         }
 
         void DropAt(Vector2Int pixel)
@@ -250,17 +255,15 @@ namespace CrossTheLine.Minigames.Jigsaw
             UpdatePositions(group);
             UpdateSorting();
             if (validPlacement)
-                audioPlayback.PlayEffect(place);
+                audioPlayback.PlayResponsiveEffect(place, .65f, startSeconds: placeStartSeconds);
             if (inSolutionPosition && group.pieces.Count == PieceCount)
-                StartCoroutine(ShowClear());
+                ShowClear();
         }
 
-        IEnumerator ShowClear()
+        void ShowClear()
         {
             cleared = true;
-            clearLabel.gameObject.SetActive(true);
-            yield return new WaitForSecondsRealtime(clearHoldSeconds);
-            SceneFadeTransition.Load(clearScene, .55f);
+            completion.Show(completedArtwork);
         }
 
         bool RattleTrayOnContact(Group dropped)

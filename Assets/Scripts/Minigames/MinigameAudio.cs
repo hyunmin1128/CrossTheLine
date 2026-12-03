@@ -7,6 +7,8 @@ namespace CrossTheLine.Minigames
         readonly GameObject owner;
         AudioSource music;
         AudioSource effects;
+        AudioSource[] responsiveEffects;
+        int nextResponsiveEffect;
         AudioSource cue;
         double cueEnd;
         AudioSource phaseAudio;
@@ -57,6 +59,34 @@ namespace CrossTheLine.Minigames
             if (!clip) return;
             if (!effects) effects = CreateSource();
             effects.PlayOneShot(clip, volume);
+        }
+
+        public void PrepareResponsiveEffects(int voiceCount, params AudioClip[] clips)
+        {
+            responsiveEffects = new AudioSource[voiceCount];
+            for (int i = 0; i < voiceCount; i++)
+                responsiveEffects[i] = CreateSource();
+
+            foreach (AudioClip clip in clips)
+                if (clip && clip.loadState == AudioDataLoadState.Unloaded)
+                    clip.LoadAudioData();
+        }
+
+        public void PlayResponsiveEffect(AudioClip clip, float volume, float pitch = 1,
+            float startSeconds = 0, double scheduledTime = 0)
+        {
+            if (!clip) return;
+            AudioSource source = responsiveEffects[nextResponsiveEffect];
+            nextResponsiveEffect = (nextResponsiveEffect + 1) % responsiveEffects.Length;
+            source.Stop();
+            source.clip = clip;
+            source.volume = volume;
+            source.pitch = pitch;
+            source.timeSamples = Mathf.Clamp(Mathf.RoundToInt(startSeconds * clip.frequency), 0, clip.samples - 1);
+            if (scheduledTime > 0)
+                source.PlayScheduled(scheduledTime);
+            else
+                source.Play();
         }
 
         public void PlayCue(AudioClip clip, float maximumSeconds, float volume = .65f, bool replace = true)
@@ -111,6 +141,9 @@ namespace CrossTheLine.Minigames
         public void StopTransientEffects()
         {
             if (effects) effects.Stop();
+            if (responsiveEffects != null)
+                foreach (AudioSource source in responsiveEffects)
+                    source.Stop();
             if (cue) cue.Stop();
             cueEnd = 0;
         }
