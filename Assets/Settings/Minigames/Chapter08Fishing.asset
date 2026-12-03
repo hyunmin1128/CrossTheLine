@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.Fishing.NetFishingSettings
   goalFish: 150
   minimumCatch: 1
-  maximumCatch: 15
+  maximumCatch: 8
   boatSpeed: 1.8
   boatBounds:
     serializedVersion: 2
@@ -25,22 +25,39 @@ MonoBehaviour:
   castRadius: 0.9
   spotLifetimeSeconds: 15
   castSeconds: 1.1
-  biteDelay: {x: 2, y: 4}
+  biteDelay: {x: 1, y: 10}
   biteNoticeSeconds: 1.5
-  maximumCatchSeconds: 38
+  maximumCatchSeconds: 40
   catchZoneHeight: 0.34
   tapLift: 0.2
   zoneFallSpeed: 0.52
   minimumTapInterval: 0.1
   startingProgress: 0.28
-  progressGainPerSecond: 0.06
+  progressGainPerSecond: 0.054
+  fastProgressGainPerSecond: 0.049
+  expertProgressGainPerSecond: 0.045
+  legendProgressGainPerSecond: 0.040
   progressLossPerSecond: 0.035
   fishSpeed: 0.27
+  fastCatchSeconds: 35
+  expertCatchSeconds: 30
+  legendCatchSeconds: 30
+  fastCatchReward: {x: 9, y: 16}
+  expertCatchReward: {x: 17, y: 24}
+  normalTravelWidth: 0.48
+  fastTravelWidth: 0.76
+  expertTravelWidth: 0.92
+  legendTravelWidth: 0.99
+  fastFishSpeed: 0.43
+  expertFishSpeed: 0.6
   fishRetargetSeconds: {x: 0.7, y: 1.5}
   legendChance: 0.01
+  normalFishSpawnWeight: 32
+  fastFishSpawnWeight: 15
+  expertFishSpawnWeight: 10
   legendCatch: 25
   legendZoneHeight: 0.24
-  legendFishSpeedMultiplier: 1.55
+  legendFishSpeedMultiplier: 3.1
   legendProgressRequired: 1
   normalProgressRequired: 0.9
   netDamagePerSecond: 0.024

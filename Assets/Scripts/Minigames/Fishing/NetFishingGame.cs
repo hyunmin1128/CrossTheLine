@@ -130,12 +130,26 @@ namespace CrossTheLine.Minigames.Fishing
                 return;
             }
             if(fishVariants==null)return;
-            int count=0;foreach(var sprite in fishVariants)if(sprite)count++;
-            if(count==0)return;
-            int chosen=fishRandom.Next(count);
-            for(int i=0;i<fishVariants.Length;i++)if(fishVariants[i]&&chosen--==0){CurrentFish=fishVariants[i];CurrentFishIndex=i;break;}
+            int totalWeight = 0;
+            for (int i = 0; i < fishVariants.Length; i++)
+                if (fishVariants[i]) totalWeight += FishSpawnWeight(i);
+            if (totalWeight == 0) return;
+
+            int chosen = fishRandom.Next(totalWeight);
+            for (int i = 0; i < fishVariants.Length; i++)
+            {
+                if (!fishVariants[i]) continue;
+                chosen -= FishSpawnWeight(i);
+                if (chosen >= 0) continue;
+                CurrentFish = fishVariants[i];
+                CurrentFishIndex = i;
+                break;
+            }
             ShowSelectedFish();
         }
+        int FishSpawnWeight(int index) =>
+            Mathf.Max(1,index < 4 ? settings.normalFishSpawnWeight : index < 8 ? settings.fastFishSpawnWeight : settings.expertFishSpawnWeight);
+
         void ShowSelectedFish()
         {
             if(!CurrentFish)return;
@@ -272,29 +286,25 @@ namespace CrossTheLine.Minigames.Fishing
             }
             else netFill.color=Session.Integrity<.3f?new Color(.88f,.35f,.25f):new Color(.8f,.64f,.35f);
             var track = (RectTransform)fishRect.parent;
-            float inset = Mathf.Clamp((fishRect.rect.height * .5f + 2) / Mathf.Max(1, track.rect.height), 0, .45f);
+            float padding = Mathf.Max(2, gaugeCanvasUnitsPerPixel);
+            float borderInset = Mathf.Clamp(padding / Mathf.Max(1, track.rect.height), 0, .45f);
+            float usableHeight = Mathf.Max(1, track.rect.height * (1-2*borderInset));
+            Session.FishTrackInset = Mathf.Clamp01(fishRect.rect.height * .5f / usableHeight);
             var zone = zoneRect.GetComponent<UnityEngine.UI.Image>();
-            if (gaugeCanvasUnitsPerPixel > 0 && zone.sprite)
-            {
-                inset = gaugeCanvasUnitsPerPixel / track.rect.height;
-            }
-            float zoneBottom = Mathf.Lerp(inset, 1-inset, Session.Zone-Session.ZoneHeight*.5f);
-            float zoneTop = Mathf.Lerp(inset, 1-inset, Session.Zone+Session.ZoneHeight*.5f);
+            zone.type = UnityEngine.UI.Image.Type.Simple;
+            zone.preserveAspect = false;
+            float zoneBottom = Mathf.Lerp(borderInset, 1-borderInset, Session.Zone-Session.ZoneHeight*.5f);
+            float zoneTop = Mathf.Lerp(borderInset, 1-borderInset, Session.Zone+Session.ZoneHeight*.5f);
             float sideInset = gaugeCanvasUnitsPerPixel > 0 && zone.sprite
-                ? (1 - zone.sprite.rect.width * gaugeCanvasUnitsPerPixel / track.rect.width) * .5f
+                ? Mathf.Max(0, (1-zone.sprite.rect.width*gaugeCanvasUnitsPerPixel/track.rect.width)*.5f)
                 : .08f;
             zoneRect.anchorMin = new Vector2(sideInset, zoneBottom);
-            zoneRect.anchorMax = new Vector2(1 - sideInset, zoneTop);
+            zoneRect.anchorMax = new Vector2(1-sideInset, zoneTop);
             zoneRect.offsetMin = zoneRect.offsetMax = Vector2.zero;
-            if (gaugeCanvasUnitsPerPixel > 0)
-            {
-                zoneRect.offsetMin = new Vector2(0, -gaugeCanvasUnitsPerPixel);
-                zoneRect.offsetMax = new Vector2(0, gaugeCanvasUnitsPerPixel);
-            }
             zone.color = netGaugeStages != null && netGaugeStages.Length > 0
                 ? new Color(1, 1, 1, Session.Inside ? 1f : .78f)
                 : Session.Inside ? new Color(.35f,.77f,.58f,.9f) : new Color(.45f,.68f,.61f,.65f);
-            fishRect.anchorMin=fishRect.anchorMax=new Vector2(.5f,Mathf.Lerp(inset,1-inset,Session.Fish));fishRect.anchoredPosition=Vector2.zero;
+            fishRect.anchorMin=fishRect.anchorMax=new Vector2(.5f,Mathf.Lerp(borderInset,1-borderInset,Session.FishTrackPosition));fishRect.anchoredPosition=Vector2.zero;
             bool danger=fighting&&Session.Integrity<=.33f;
             if(fishWarningText)
             {
@@ -302,8 +312,11 @@ namespace CrossTheLine.Minigames.Fishing
                 fishWarningText.text=Session.LegendWarning?"Dash!":"Net at Risk";
             }
             if(fighting&&Session.LegendWarning)
-                fishRect.anchoredPosition=new Vector2(Mathf.Sin(Session.FightTime*72)*4,0);
-            timerText.text=$"Time Left: {Mathf.CeilToInt(Mathf.Max(0,settings.maximumCatchSeconds-Session.CastElapsed))}s";
+            {
+                float shake = Mathf.Clamp((track.rect.width - fishRect.rect.width) * .5f - padding, 0, 4);
+                fishRect.anchoredPosition = new Vector2(Mathf.Sin(Session.FightTime*72)*shake,0);
+            }
+            timerText.text=$"Time Left: {Mathf.CeilToInt(Mathf.Max(0,Session.CatchLimitSeconds-Session.FightTime))}s";
             resultText.text=state==NetFishingSession.Phase.Replacing?$"{Session.ResultMessage}\n{Mathf.CeilToInt(Mathf.Max(0,settings.replacementSeconds-Session.PhaseTime))}s until the net is ready\nYour catch is saved":$"{Session.ResultMessage}\nFish Caught: {Session.FishCaught} / {settings.goalFish}";
             if(state==NetFishingSession.Phase.Result&&Session.ReachedMilestone)
                 resultText.text+=Session.JourneyLeg==2?"\n50 fish caught! The school moves to the center.":"\n100 fish caught! The school moves to the right.";

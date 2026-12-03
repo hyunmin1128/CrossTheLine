@@ -30,9 +30,33 @@ namespace CrossTheLine.Minigames.Fishing
         public bool ReachedMilestone { get; private set; }
         public float ZoneHeight=>IsLegend?settings.legendZoneHeight:settings.catchZoneHeight;
         public float ProgressRequired=>IsLegend?settings.legendProgressRequired:settings.normalProgressRequired;
-        public bool Inside=>Mathf.Abs(Fish-Zone)<=ZoneHeight*.5f;
+        bool ExpertFish => FishType >= 8;
+        bool FastFish => FishType >= 4;
+        public float ProgressGainPerSecond => IsLegend ? settings.legendProgressGainPerSecond : ExpertFish ? settings.expertProgressGainPerSecond : FastFish ? settings.fastProgressGainPerSecond : settings.progressGainPerSecond;
+        public float CatchLimitSeconds => IsLegend ? settings.legendCatchSeconds : ExpertFish ? settings.expertCatchSeconds : FastFish ? settings.fastCatchSeconds : settings.maximumCatchSeconds;
+        float TravelWidth => IsLegend ? settings.legendTravelWidth : ExpertFish ? settings.expertTravelWidth : FastFish ? settings.fastTravelWidth : settings.normalTravelWidth;
+        float TravelTarget(float fraction) => .5f + (fraction - .5f) * TravelWidth;
+        public float FishTrackInset { get; set; }
+        float TrackPosition(float position)
+        {
+            float inset = Mathf.Clamp(FishTrackInset,0,.5f);
+            return Mathf.Lerp(inset,1-inset,position);
+        }
+        public float FishTrackPosition => TrackPosition(Fish);
+        public bool Inside=>Mathf.Abs(FishTrackPosition-Zone)<=ZoneHeight*.5f;
         public string ResultMessage { get; private set; }="";
-        float duration,fishTarget,retarget,tapClock=100,pendingZoneLift;
+        static readonly float[][] SwimPatterns =
+        {
+            new[]{.75f,.38f,0f,.32f,.68f,1f,.45f},
+            new[]{.22f,.55f,1f,.82f,.36f,0f,.6f},
+            new[]{.12f,.48f,.28f,0f,.5f,1f,.72f},
+            new[]{1f,.6f,.18f,.44f,.8f,.25f,0f}
+        };
+        float duration,fishTarget,retarget,tapClock=100,pendingZoneLift,swimSpeed;
+        int swimPatternStep;
+        bool reverseSwimPattern;
+        float timeInZone, escapeCooldown, legendDashTarget;
+        int legendDashCycle;
         public NetFishingSession(NetFishingSettings configuration,int seed){settings=configuration;random=new System.Random(seed);}
         float Range(float low,float high)=>low+(high-low)*(float)random.NextDouble();
         void Change(Phase phase){State=phase;PhaseTime=0;}
@@ -53,7 +77,6 @@ namespace CrossTheLine.Minigames.Fishing
             if(State==Phase.Casting||State==Phase.Waiting||State==Phase.Bite||State==Phase.Fighting)
             {
                 CastElapsed+=dt;
-                if(CastElapsed>=settings.maximumCatchSeconds){Escapes++;ResultMessage="The fish swam away. Look for another spot.";Change(Phase.Result);return;}
             }
             switch(State)
             {
@@ -71,6 +94,8 @@ namespace CrossTheLine.Minigames.Fishing
                     else if (advance)
                     {
                         Zone=Fish=.5f;fishTarget=Range(.15f,.85f);retarget=0;Progress=settings.startingProgress;FightTime=0;tapClock=100;pendingZoneLift=0;
+                        swimPatternStep=random.Next(SwimPatterns[0].Length);reverseSwimPattern=random.Next(2)==0;
+                        timeInZone=escapeCooldown=0;legendDashCycle=-1;
                         Change(Phase.Fighting);
                     }
                     break;
@@ -90,6 +115,13 @@ namespace CrossTheLine.Minigames.Fishing
         void Fight(float dt,bool tap)
         {
             FightTime+=dt;
+            if (FightTime >= CatchLimitSeconds)
+            {
+                Escapes++;
+                ResultMessage = "Time ran out. The fish got away.";
+                Change(Phase.Result);
+                return;
+            }
             UpdateFish(dt);
             float halfZone=ZoneHeight*.5f;
             bool acceptedTap=tap&&tapClock>=settings.minimumTapInterval;
@@ -102,7 +134,7 @@ namespace CrossTheLine.Minigames.Fishing
             pendingZoneLift-=lift;
             float fall=lift>0?0:settings.zoneFallSpeed*dt;
             Zone=Mathf.Clamp(Zone+lift-fall,halfZone,1-halfZone);
-            if (Inside) Progress += settings.progressGainPerSecond * dt;
+            if (Inside) Progress += ProgressGainPerSecond * dt;
             else
             {
                 Progress -= settings.progressLossPerSecond * dt;
@@ -113,8 +145,9 @@ namespace CrossTheLine.Minigames.Fishing
             if(Integrity<=0){BrokenNets++;ResultMessage="Your net tore. Replacing it…";Change(Phase.Replacing);}
             else if(Progress>=ProgressRequired)
             {
-                int low=Mathf.Max(1,settings.minimumCatch),high=Mathf.Max(low,settings.maximumCatch);
-                LastCatch=IsLegend?settings.legendCatch:Mathf.Min(random.Next(low,high+1),settings.goalFish-FishCaught);
+                var reward = ExpertFish ? settings.expertCatchReward : FastFish ? settings.fastCatchReward : new Vector2Int(settings.minimumCatch,settings.maximumCatch);
+                int low=Mathf.Max(1,reward.x),high=Mathf.Max(low,reward.y);
+                LastCatch=IsLegend?settings.legendCatch:random.Next(low,high+1);
                 int previousLeg = JourneyLeg;
                 FishCaught += LastCatch;
                 ReachedMilestone = JourneyLeg > previousLeg && FishCaught < settings.goalFish;
@@ -134,36 +167,59 @@ namespace CrossTheLine.Minigames.Fishing
             {
                 float phase=Mathf.Repeat(FightTime,2.8f);
                 LegendWarning=phase>=1.4f&&phase<1.95f;
-                if(LegendWarning)return;
-                bool up=Mathf.FloorToInt(FightTime/2.8f)%2==0;
-                float target=phase<1.4f?(up?.22f:.78f):(up?.88f:.12f);
+                int cycle = Mathf.FloorToInt(FightTime/2.8f);
+                int turn = (cycle + swimPatternStep) % 7;
+                bool up = turn == 0 || turn >= 4;
+                if (reverseSwimPattern) up = !up;
+                if (phase >= 1.4f && legendDashCycle != cycle)
+                {
+                    legendDashCycle = cycle;
+                    legendDashTarget = Inside ? EscapeTarget() : TravelTarget(up ? 1 : 0);
+                }
+                if (LegendWarning) return;
+                float target = phase < 1.4f ? TravelTarget(up ? .12f : .88f) : legendDashTarget;
                 speed*=settings.legendFishSpeedMultiplier*(phase>=1.95f?1.75f:1f);
                 Fish=Mathf.MoveTowards(Fish,target,speed*dt);
                 return;
             }
 
-            if(FishType==1)
+            float baseSpeed = ExpertFish ? settings.expertFishSpeed : FastFish ? settings.fastFishSpeed : settings.fishSpeed;
+            timeInZone = Inside ? timeInZone + dt : 0;
+            escapeCooldown = Mathf.Max(0, escapeCooldown - dt);
+            retarget -= dt;
+            float reactionTime = ExpertFish ? .24f : FastFish ? .36f : .55f;
+            if (escapeCooldown <= 0 && timeInZone >= reactionTime)
             {
-                float phase=Mathf.Repeat(FightTime,3.6f);
-                if(phase<.85f)return;
-                Fish=Mathf.MoveTowards(Fish,phase<1.65f?.84f:.24f,speed*(phase<1.65f?1.65f:.8f)*dt);
-                return;
-            }
-
-            retarget-=dt;
-            if(retarget<=0)
-            {
-                retarget=Range(settings.fishRetargetSeconds.x,settings.fishRetargetSeconds.y);
-                if(FishType==2)fishTarget=Range(.13f,.40f);
-                else if(FishType==3)
+                float escape = EscapeTarget();
+                if (Mathf.Abs(escape - Fish) > .02f)
                 {
-                    fishTarget=Fish>=.5f?Range(.22f,.44f):Range(.56f,.78f);
-                    retarget*=.6f;
+                    fishTarget = escape;
+                    swimSpeed = baseSpeed * 1.2f;
+                    retarget = Mathf.Abs(fishTarget - Fish) / swimSpeed + .2f;
+                    escapeCooldown = retarget + (FastFish ? 1f : 1.55f);
+                    timeInZone = 0;
                 }
-                else fishTarget=Range(.24f,.76f);
             }
-            if(FishType==0)speed*=.8f;
-            Fish=Mathf.MoveTowards(Fish,fishTarget,speed*dt);
+            if (retarget <= 0)
+            {
+                var pattern = SwimPatterns[FishType % SwimPatterns.Length];
+                float next = pattern[swimPatternStep];
+                swimPatternStep = (swimPatternStep + 1) % pattern.Length;
+                fishTarget = TravelTarget(reverseSwimPattern ? 1-next : next);
+                swimSpeed = baseSpeed * Range(.85f, 1.15f);
+                float pause = Range(settings.fishRetargetSeconds.x,settings.fishRetargetSeconds.y) * (FastFish ? .18f : .27f);
+                retarget = Mathf.Abs(fishTarget - Fish) / swimSpeed + pause;
+            }
+            Fish = Mathf.MoveTowards(Fish, fishTarget, swimSpeed * dt);
+        }
+
+        float EscapeTarget()
+        {
+            float low = TravelTarget(0), high = TravelTarget(1);
+            float below = Zone - ZoneHeight * .5f - TrackPosition(low);
+            float above = TrackPosition(high) - Zone - ZoneHeight * .5f;
+            if (below > 0 && above > 0) return FishTrackPosition < Zone ? low : high;
+            return above > below ? high : low;
         }
     }
 }

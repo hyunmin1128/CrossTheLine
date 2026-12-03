@@ -1046,7 +1046,7 @@ MonoBehaviour:
 
     Results: Press Space to continue
 
-    Goal: 150 fish (A torn net is replaced in 6s)
+    Time limit: 30-40s, depending on the fish\nGoal: 150 fish (A torn net is replaced in 6s)
 
     Esc to pause'
   m_isRightToLeft: 0
@@ -1427,7 +1427,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Time Left: 38s'
+  m_text: 'Time Left: 40s'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
