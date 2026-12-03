@@ -33,9 +33,8 @@ MonoBehaviour:
   zoneFallSpeed: 0.52
   minimumTapInterval: 0.1
   startingProgress: 0.28
-  progressPerGoodTap: 0.0155
+  progressGainPerSecond: 0.06
   progressLossPerSecond: 0.035
-  badTapProgressLoss: 0.003
   fishSpeed: 0.27
   fishRetargetSeconds: {x: 0.7, y: 1.5}
   legendChance: 0.01

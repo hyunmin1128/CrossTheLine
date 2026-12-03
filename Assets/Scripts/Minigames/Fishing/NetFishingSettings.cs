@@ -24,9 +24,8 @@ namespace CrossTheLine.Minigames.Fishing
         [Min(.01f)] public float zoneFallSpeed=.52f;
         [Min(.03f)] public float minimumTapInterval=.1f;
         [Range(.01f,.9f)] public float startingProgress=.28f;
-        [Min(0)] public float progressPerGoodTap=.0155f;
+        [Min(0)] public float progressGainPerSecond=.06f;
         [Min(0)] public float progressLossPerSecond=.035f;
-        [Min(0)] public float badTapProgressLoss=.003f;
         [Min(.05f)] public float fishSpeed=.27f;
         public Vector2 fishRetargetSeconds=new Vector2(.7f,1.5f);
         [Header("Legend 물고기")]

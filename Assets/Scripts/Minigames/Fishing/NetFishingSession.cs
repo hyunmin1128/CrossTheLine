@@ -102,12 +102,13 @@ namespace CrossTheLine.Minigames.Fishing
             pendingZoneLift-=lift;
             float fall=lift>0?0:settings.zoneFallSpeed*dt;
             Zone=Mathf.Clamp(Zone+lift-fall,halfZone,1-halfZone);
-            if(acceptedTap)
+            if (Inside) Progress += settings.progressGainPerSecond * dt;
+            else
             {
-                if(Inside)Progress+=settings.progressPerGoodTap;
-                else{Progress-=settings.badTapProgressLoss;Integrity-=settings.badTapNetDamage;}
+                Progress -= settings.progressLossPerSecond * dt;
+                Integrity -= settings.netDamagePerSecond * dt;
+                if (acceptedTap) Integrity -= settings.badTapNetDamage;
             }
-            if(!Inside){Progress-=settings.progressLossPerSecond*dt;Integrity-=settings.netDamagePerSecond*dt;}
             Progress=Mathf.Clamp(Progress,0,ProgressRequired);Integrity=Mathf.Clamp01(Integrity);
             if(Integrity<=0){BrokenNets++;ResultMessage="Your net tore. Replacing it…";Change(Phase.Replacing);}
             else if(Progress>=ProgressRequired)
