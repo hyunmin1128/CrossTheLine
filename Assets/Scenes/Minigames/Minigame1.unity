@@ -524,6 +524,7 @@ MonoBehaviour:
   nextScene: MainScene2
   cutscene: {fileID: 0}
   fasting: {fileID: 1922565230}
+  advanceAfterFasting: 0
   completionDelay: 1.5
   fadeSeconds: 0.7
 --- !u!4 &302832529
@@ -3210,7 +3211,7 @@ Camera:
     serializedVersion: 2
     x: 0
     y: 0
-    width: 0.9988731
+    width: 1
     height: 1
   near clip plane: 0.3
   far clip plane: 1000

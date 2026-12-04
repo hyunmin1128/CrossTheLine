@@ -24,6 +24,9 @@ namespace CrossTheLine.Minigames.Fishing
         [Header("Canvas 화면")]
         public GameObject introduction,fightPanel,resultPanel,completePanel,pausePanel;
         public TMP_Text countText,promptText,biteText,resultText,completeText,timerText;
+        [Header("Ending Results")]
+        public TMP_Text endingCaughtText, endingEscapedText, endingNetsText;
+        public UnityEngine.UI.Image endingCaughtFish, endingEscapedFish;
         public UnityEngine.UI.Image catchFill,netFill;
         [Tooltip("그물 내구도 그림을 가득 찬 상태부터 낮은 상태 순으로 배치합니다.")]
         public Sprite[] netGaugeStages;
@@ -67,7 +70,7 @@ namespace CrossTheLine.Minigames.Fishing
             boatRest=boat.position;pullRest=pullingCrew.anchoredPosition;netRest=pullingNet.anchoredPosition;
             pullingCrewImage=pullingCrew.GetComponent<UnityEngine.UI.Image>();
             if(crewBody)crewRest=crewBody.transform.localPosition;
-            startButton.onClick.AddListener(StartGame);retryButton.onClick.AddListener(Restart);
+            MinigameStartScreen.Install("Minigame4/FishingStart", ref introduction, ref startButton); startButton.onClick.AddListener(StartGame);retryButton.onClick.AddListener(Restart);
             Restart();
         }
         void OnDestroy(){if(startButton)startButton.onClick.RemoveListener(StartGame);if(retryButton)retryButton.onClick.RemoveListener(Restart);}
@@ -322,7 +325,7 @@ namespace CrossTheLine.Minigames.Fishing
                 resultText.text+=Session.JourneyLeg==2?"\n50 fish caught! The school moves to the center.":"\n100 fish caught! The school moves to the right.";
             if (state == NetFishingSession.Phase.Result || (state == NetFishingSession.Phase.Replacing && Session.PhaseTime >= settings.replacementSeconds))
                 resultText.text += "\nPress Space to continue";
-            completeText.text=$"Fish Caught: {Session.FishCaught} / {settings.goalFish}\nTotal Time: {Mathf.FloorToInt(Session.Elapsed/60)}m {Mathf.FloorToInt(Session.Elapsed%60)}s\nCasts: {Session.Casts} · Escapes: {Session.Escapes} · Nets Replaced: {Session.BrokenNets}\nR · Restart";
+            if (state == NetFishingSession.Phase.Complete) RefreshEnding();
             if (showSpotTimer)
             {
                 var point = sceneCamera.WorldToViewportPoint(fishingSpots[ActiveSpot].position);
@@ -352,6 +355,26 @@ namespace CrossTheLine.Minigames.Fishing
                 renderer.color=Color.Lerp(Color.white,new Color(.55f,.78f,1,.67f),sink);
             }
         }
+        void RefreshEnding()
+        {
+            int seconds = Mathf.FloorToInt(Session.Elapsed);
+            completeText.text = $"Time  {seconds/60:00}:{seconds%60:00}";
+            int? mostCaughtFish = Session.MostCaughtFish;
+            if (endingCaughtText) endingCaughtText.text = $"Times caught  {Session.CatchCount(mostCaughtFish)}";
+            if (endingEscapedText) endingEscapedText.text = $"Fish escaped  {Session.Escapes}";
+            if (endingNetsText) endingNetsText.text = $"Nets torn  {Session.BrokenNets}";
+            ShowEndingFish(endingCaughtFish, mostCaughtFish);
+            ShowEndingFish(endingEscapedFish, Session.MostEscapedFish);
+        }
+
+        void ShowEndingFish(UnityEngine.UI.Image image, int? index)
+        {
+            if (!image) return;
+            image.sprite = index == NetFishingSession.LegendStatisticsIndex ? legendFish
+                : index.HasValue && index.Value >= 0 && index.Value < fishVariants.Length ? fishVariants[index.Value] : null;
+            image.enabled = image.sprite != null;
+        }
+
         void LateUpdate()
         {
             if(Session==null)return;

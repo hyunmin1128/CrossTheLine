@@ -126,28 +126,7 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 0, y: 0}
-  animatedSpriteImportData:
-  - name: Frame_0
-    originalName: 
-    pivot: {x: 0.17816094, y: -0.76086956}
-    alignment: 9
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 4
-      y: 4
-      width: 174
-      height: 92
-    spriteID: 94b51d936ebe06040ad480b2e9a07421
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 4, y: 4}
+  animatedSpriteImportData: []
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -162,16 +141,7 @@ ScriptedImporter:
     layerFlags: 0
     layerType: 0
     blendMode: 0
-    cells:
-    - name: Chapter8-Minigame-Sea
-      frameIndex: 0
-      additiveSortOrder: 0
-      cellRect:
-        x: 129
-        y: 70
-        width: 174
-        height: 92
-      spriteId: 94b51d936ebe06040ad480b2e9a07421
+    cells: []
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -180,5 +150,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 256, y: 128}
+  previousTextureSize: {x: 0, y: 0}
   canvasSize: {x: 320, y: 180}

@@ -10,6 +10,8 @@ public sealed class SceneSequenceLink : MonoBehaviour
     public string nextScene;
     public NativityCutscene cutscene;
     public FastingTopDownGame fasting;
+    [Tooltip("Automatically load the next scene after the fasting minigame ends.")]
+    [SerializeField] bool advanceAfterFasting;
     [Min(0)] public float completionDelay = 1.5f;
     [Min(.01f)] public float fadeSeconds = .7f;
     public bool TransitionStarted { get; private set; }
@@ -32,7 +34,7 @@ public sealed class SceneSequenceLink : MonoBehaviour
     {
         bool ready = condition == Completion.Automatic ||
             condition == Completion.Cutscene && cutscene && cutscene.IsComplete ||
-            condition == Completion.Fasting && fasting && fasting.Complete;
+            condition == Completion.Fasting && advanceAfterFasting && fasting && fasting.Complete;
         if (!ready) { elapsed = 0; return; }
         if (TransitionStarted) return;
         elapsed += Time.unscaledDeltaTime;

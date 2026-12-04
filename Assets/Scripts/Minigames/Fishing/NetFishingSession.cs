@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CrossTheLine.Minigames.Fishing
@@ -12,6 +13,35 @@ namespace CrossTheLine.Minigames.Fishing
         public Phase State { get; private set; }=Phase.Introduction;
         public int FishCaught { get; private set; }
         public int LastCatch { get; private set; }
+        public const int LegendStatisticsIndex = -1;
+        readonly Dictionary<int,int> catchesByFish = new();
+        readonly Dictionary<int,int> escapesByFish = new();
+        public int? MostCaughtFish => MostFrequent(catchesByFish);
+        public int CatchCount(int? fishIndex) =>
+            fishIndex.HasValue && catchesByFish.TryGetValue(fishIndex.Value, out int count) ? count : 0;
+        public int? MostEscapedFish => MostFrequent(escapesByFish);
+        int StatisticsIndex => IsLegend ? LegendStatisticsIndex : FishType;
+
+        static int? MostFrequent(Dictionary<int,int> totals)
+        {
+            int? best = null;
+            int count = 0;
+            foreach (var pair in totals)
+            {
+                if (pair.Value <= count) continue;
+                best = pair.Key;
+                count = pair.Value;
+            }
+            return best;
+        }
+
+        void RecordEscape()
+        {
+            Escapes++;
+            escapesByFish.TryGetValue(StatisticsIndex, out int total);
+            escapesByFish[StatisticsIndex] = total+1;
+        }
+
         public int Escapes { get; private set; }
         public int BrokenNets { get; private set; }
         public int Casts { get; private set; }
@@ -87,7 +117,7 @@ namespace CrossTheLine.Minigames.Fishing
                 case Phase.Bite:
                     if (PhaseTime >= settings.biteNoticeSeconds)
                     {
-                        Escapes++;
+                        RecordEscape();
                         ResultMessage = "Missed the bite. The fish got away.";
                         Change(Phase.Result);
                     }
@@ -117,7 +147,7 @@ namespace CrossTheLine.Minigames.Fishing
             FightTime+=dt;
             if (FightTime >= CatchLimitSeconds)
             {
-                Escapes++;
+                RecordEscape();
                 ResultMessage = "Time ran out. The fish got away.";
                 Change(Phase.Result);
                 return;
@@ -150,13 +180,14 @@ namespace CrossTheLine.Minigames.Fishing
                 LastCatch=IsLegend?settings.legendCatch:random.Next(low,high+1);
                 int previousLeg = JourneyLeg;
                 FishCaught += LastCatch;
+                catchesByFish[StatisticsIndex] = CatchCount(StatisticsIndex) + 1;
                 ReachedMilestone = JourneyLeg > previousLeg && FishCaught < settings.goalFish;
                 ResultMessage=IsLegend?$"Legendary catch! +{LastCatch} fish":$"Catch: +{LastCatch} fish";
                 Change(Phase.Result);
             }
             else if(Progress<=0)
             {
-                Escapes++;ResultMessage="The fish got away.";Change(Phase.Result);
+                RecordEscape();ResultMessage="The fish got away.";Change(Phase.Result);
             }
         }
 
