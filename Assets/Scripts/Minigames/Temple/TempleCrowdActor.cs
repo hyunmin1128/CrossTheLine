@@ -11,7 +11,8 @@ namespace CrossTheLine.Minigames.Temple
         bool pixelAligned;
         float pixelSize, flapTime;
         Sprite flightSprite;
-        Vector2 flightTarget;
+        int releasedDoveHp;
+        Vector2 retreatTarget;
         bool doveReleased, relocating;
         Sprite fragmentSprite;
         public TempleClearingGame.Role Role { get; private set; }
@@ -27,7 +28,11 @@ namespace CrossTheLine.Minigames.Temple
             FitArtwork();
         }
 
-        public void SetDoveFlight(Sprite sprite) => flightSprite = sprite;
+        public void SetDoveFlight(Sprite sprite, int hp)
+        {
+            flightSprite = sprite;
+            releasedDoveHp = Mathf.Max(1, hp);
+        }
 
         void FitArtwork()
         {
@@ -46,40 +51,63 @@ namespace CrossTheLine.Minigames.Temple
             if (pixelAligned) TempleClearingGame.AlignArtwork(artwork, transform.position, .55f + lift, gridOrigin, pixelSize);
         }
 
-        public bool ApplyPressure(Rect playBounds)
+        public bool ApplyPressure(Rect playBounds, Vector2 exit)
         {
-            if (IsLeaving || relocating) return false;
+            if (IsLeaving) return false;
+            resistance--;
+            feedback = .18f;
             if (Role == TempleClearingGame.Role.Dove && !doveReleased && flightSprite)
             {
+                if (resistance > 0) return true;
                 doveReleased = true;
-                relocating = true;
-                resistance = 1;
-                float x = Random.Range(playBounds.xMin + .6f, playBounds.xMax - .6f);
-                if (Mathf.Abs(x - transform.position.x) < 2)
-                    x = transform.position.x < playBounds.center.x ? playBounds.xMax - .6f : playBounds.xMin + .6f;
-                flightTarget = new Vector2(x, Random.Range(playBounds.yMin + .45f, playBounds.yMax - .45f));
+                resistance = releasedDoveHp;
                 StartCoroutine(BreakCage(artwork.bounds.center, artwork.bounds.size.x));
                 artwork.sprite = flightSprite;
                 FitArtwork();
-                return true;
             }
-            resistance--;
-            feedback = .18f;
+            if (IsLeaving) relocating = false;
+            else if (resistance == 1) HeadForExit(playBounds, exit);
+            else StartRetreat(playBounds);
             return true;
+        }
+
+        void HeadForExit(Rect bounds, Vector2 exit)
+        {
+            float inward = exit.x < bounds.center.x ? 1 : -1;
+            retreatTarget = new Vector2(
+                Mathf.Clamp(exit.x + inward * Random.Range(1.2f, 1.9f), bounds.xMin + .65f, bounds.xMax - .65f),
+                Mathf.Clamp(exit.y + Random.Range(-.6f, .6f), bounds.yMin + .45f, bounds.yMax - .45f));
+            relocating = true;
+        }
+
+        void StartRetreat(Rect playBounds)
+        {
+            Vector2 start = transform.position;
+            retreatTarget = start;
+            for (int i = 0; i < 6; i++)
+            {
+                Vector2 point = start + Random.insideUnitCircle.normalized * Random.Range(2.8f, 4.6f);
+                point.x = Mathf.Clamp(point.x, playBounds.xMin + .5f, playBounds.xMax - .5f);
+                point.y = Mathf.Clamp(point.y, playBounds.yMin + .45f, playBounds.yMax - .45f);
+                if ((point - start).sqrMagnitude > (retreatTarget - start).sqrMagnitude) retreatTarget = point;
+                if ((retreatTarget - start).sqrMagnitude >= 2.8f * 2.8f) break;
+            }
+            relocating = (retreatTarget - start).sqrMagnitude > .0025f;
         }
 
         public bool Advance(float dt, Vector3 exit)
         {
             feedback = Mathf.Max(0, feedback - dt);
-            artwork.color = resistance <= 0 ? new Color(.72f,.9f,1) : feedback > 0 ? new Color(1,.8f,.54f) : Color.white;
+            artwork.color = IsLeaving ? new Color(.72f,.9f,1) :
+                relocating ? new Color(1,.88f,.55f) : feedback > 0 ? new Color(1,.8f,.54f) : Color.white;
             if (relocating)
             {
-                MoveBird(dt, flightTarget, exitSpeed * 1.5f);
-                relocating = ((Vector2)transform.position - flightTarget).sqrMagnitude > .0025f;
+                MoveAway(dt, retreatTarget, Mathf.Max(2.7f, exitSpeed * 1.5f));
+                relocating = ((Vector2)transform.position - retreatTarget).sqrMagnitude > .0025f;
             }
             else if (IsLeaving && doveReleased)
             {
-                MoveBird(dt, exit, exitSpeed * 1.7f);
+                MoveAway(dt, exit, exitSpeed * 1.7f);
             }
             else if (IsLeaving)
             {
@@ -90,11 +118,11 @@ namespace CrossTheLine.Minigames.Temple
             return resistance <= 0 && (transform.position - exit).sqrMagnitude < .02f;
         }
 
-        void MoveBird(float dt, Vector3 target, float speed)
+        void MoveAway(float dt, Vector3 target, float speed)
         {
             artwork.flipX = target.x < transform.position.x;
             transform.position = Vector3.MoveTowards(transform.position, target, speed * dt);
-            flapTime += dt;
+            if (doveReleased) flapTime += dt;
         }
 
         IEnumerator BreakCage(Vector3 center, float width)

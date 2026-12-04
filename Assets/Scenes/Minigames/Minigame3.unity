@@ -247,68 +247,74 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.Temple.TempleClearingGame
   waves:
-  - sets: 1
-    additionalPeople: 
-    timeLimit: 150
-    lastArrival: 105
   - sets: 2
-    additionalPeople: 04000000i
+    additionalPeople: 03000000i
     timeLimit: 150
     lastArrival: 105
+    arrivalGroups: 2
   - sets: 3
-    additionalPeople: 0400000005000000i
+    additionalPeople: 0800000004000000i
     timeLimit: 150
     lastArrival: 105
+    arrivalGroups: 2
   - sets: 4
-    additionalPeople: 040000000500000006000000i
+    additionalPeople: 090000000400000005000000i
     timeLimit: 150
     lastArrival: 105
+    arrivalGroups: 3
   - sets: 5
-    additionalPeople: 04000000050000000600000007000000i
+    additionalPeople: 03000000040000000500000006000000i
     timeLimit: 150
     lastArrival: 105
+    arrivalGroups: 3
+  - sets: 6
+    additionalPeople: 0800000004000000050000000600000007000000i
+    timeLimit: 150
+    lastArrival: 105
+    arrivalGroups: 3
   appearances:
   - sprites:
     - {fileID: 6074242386326212031, guid: f4d4ed259dc6f894fae6255f18f50e1b, type: 3}
-    resistance: 1
+    resistance: 5
     exitSpeed: 2.3
   - sprites:
     - {fileID: 7026369717938806417, guid: 509573618fc1587459f96df0c13ad2e2, type: 3}
-    resistance: 1
+    resistance: 4
     exitSpeed: 2.55
   - sprites:
     - {fileID: -5335244706579256650, guid: 041d39eb85a13624696ac55adb71da07, type: 3}
-    resistance: 1
+    resistance: 2
     exitSpeed: 3.4
   - sprites:
     - {fileID: 4739144998949442775, guid: 582e327b71ccb944a9f5acb231c842f6, type: 3}
-    resistance: 2
+    resistance: 6
     exitSpeed: 2.2
   - sprites:
     - {fileID: 52561469621644517, guid: 0715f82159c443148896b3198d5d348f, type: 3}
-    resistance: 3
+    resistance: 7
     exitSpeed: 2
   - sprites:
     - {fileID: 8480800347551208748, guid: cdcb09d158dbde242bc3762d7d059d40, type: 3}
-    resistance: 4
+    resistance: 8
     exitSpeed: 1.9
   - sprites:
     - {fileID: -3420076758452803632, guid: 9c26316063b627b4ba0b90e53458879b, type: 3}
-    resistance: 5
+    resistance: 9
     exitSpeed: 1.8
   - sprites:
-    - {fileID: 4599201522033429800, guid: 8db61532085e9aa4094f3702eda7d25e, type: 3}
-    resistance: 6
+    - {fileID: 3708305443868612687, guid: 218a853bb460f78499c5ed7f21c96dd1, type: 3}
+    resistance: 10
     exitSpeed: 1.7
   - sprites:
     - {fileID: -3164893242925035463, guid: 19b963ef7c8ef5340a311f30567ee0ef, type: 3}
-    resistance: 2
+    resistance: 6
     exitSpeed: 2.2
   - sprites:
     - {fileID: 6434904296951492043, guid: 42cba614894be814db3d9bca69962969, type: 3}
-    resistance: 2
+    resistance: 6
     exitSpeed: 2.2
   doveFlightSprite: {fileID: 6176662361571413901, guid: fb919a327c302df448a6d229f640119d, type: 3}
+  releasedDoveHp: 3
   player: {fileID: 1580588693}
   exit: {fileID: 1605927453}
   crowdRoot: {fileID: 1955411517}
@@ -316,6 +322,7 @@ MonoBehaviour:
   sceneCamera: {fileID: 2101711104}
   playerArt: {fileID: 1487356393}
   whipSprite: {fileID: -7634886304457047279, guid: cbd454303611fd5409ca8567e442f3e5, type: 3}
+  whipHandAnchor: {x: 0.75, y: 0.44}
   actorPrefab: {fileID: 6954052505934863097, guid: b4649d41de82a904eb0ee7a594f836b5, type: 3}
   playBounds:
     serializedVersion: 2
@@ -334,6 +341,7 @@ MonoBehaviour:
   attackRange: 2
   swingDuration: 0.18
   attackAnimator: {fileID: 0}
+  fightMusic: {fileID: 8300000, guid: b268782cc7ca4184fb53570d147f2b5e, type: 3}
   attackAudio: {fileID: 71075656}
   attackClip: {fileID: 8300000, guid: a268913df2c5f2d41b9f01b7272c48fb, type: 3}
   waveClearClip: {fileID: 8300000, guid: 76315c03af50e2040b656141b8d50b2f, type: 3}
@@ -529,9 +537,9 @@ MonoBehaviour:
   m_fontSize: 23
   m_fontSizeBase: 23
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 14
+  m_fontSizeMax: 23
   m_fontStyle: 0
   m_HorizontalAlignment: 4
   m_VerticalAlignment: 4096
