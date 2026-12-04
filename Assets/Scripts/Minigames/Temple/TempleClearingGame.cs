@@ -30,6 +30,7 @@ namespace CrossTheLine.Minigames.Temple
 
         public Wave[] waves;
         public Appearance[] appearances;
+        [SerializeField] Sprite doveFlightSprite;
         public Transform player, exit, crowdRoot;
         public RectTransform exitMarker;
         public Camera sceneCamera;
@@ -38,22 +39,36 @@ namespace CrossTheLine.Minigames.Temple
         public TempleCrowdActor actorPrefab;
         public Rect playBounds = new Rect(-7.5f,-3.6f,15,4.8f);
         public TMP_Text heading, status, message;
+        [SerializeField] GameObject introductionPanel;
+        [SerializeField] TempleEndingView endingPanel;
         [Min(.1f)] public float moveSpeed = 4;
         [Min(.1f)] public float attackCooldown = .55f;
         [Min(0)] public float strikeDelay = .16f;
         [Min(.1f)] public float attackRange = 2;
         [Min(.05f)] public float swingDuration = .18f;
         public Animator attackAnimator;
+        [Header("Temple Sound Effects")]
         public AudioSource attackAudio;
         public AudioClip attackClip;
+        public AudioClip waveClearClip, clockClip, doveClip, doveFlyingClip;
+        public AudioClip[] cowClips, sheepClips;
+        [Min(0)] public float clockWarningSeconds = 10;
+        [Min(.5f)] public float animalCallInterval = 2.5f;
 
         public Phase State { get; private set; }
         public int WaveIndex { get; private set; }
         public int Remaining => arrivals.Count - spawned + crowd.Count;
         public float WaveElapsed { get; private set; }
+        float runElapsed;
+        int peopleExited;
+        readonly int[] animalsExited = new int[3];
         readonly List<Role> arrivals = new();
         readonly List<TempleCrowdActor> crowd = new();
         int spawned;
+        bool clockWarningPlayed;
+        float nextCrowdSound;
+        float nextAnimalCall;
+        int nextCallingRole;
         float transition, cooldown, attackTime = -1;
         Vector2 facing = Vector2.right, strikeFacing;
         SpriteRenderer whipArt;
@@ -168,6 +183,11 @@ namespace CrossTheLine.Minigames.Temple
 
         public void Begin()
         {
+            if (introductionPanel) introductionPanel.SetActive(false);
+            if (endingPanel) endingPanel.gameObject.SetActive(false);
+            runElapsed = 0;
+            peopleExited = 0;
+            Array.Clear(animalsExited, 0, animalsExited.Length);
             foreach (var actor in crowd)
             {
                 if (!actor) continue;
@@ -193,6 +213,10 @@ namespace CrossTheLine.Minigames.Temple
             if (wave.additionalPeople != null) arrivals.AddRange(wave.additionalPeople);
             spawned = 0;
             WaveElapsed = cooldown = 0;
+            clockWarningPlayed = false;
+            nextCrowdSound = 0;
+            nextAnimalCall = .45f;
+            nextCallingRole = 0;
             EndSwing();
             State = Phase.Active;
             SpawnArrivals();
@@ -203,12 +227,14 @@ namespace CrossTheLine.Minigames.Temple
         {
             if (State == Phase.Intermission)
             {
+                runElapsed += dt;
                 if ((transition -= dt) <= 0) { WaveIndex++; StartWave(); }
                 return;
             }
             if (State != Phase.Active) return;
 
             WaveElapsed += dt;
+            runElapsed += dt;
             cooldown = Mathf.Max(0, cooldown - dt);
             move = Vector2.ClampMagnitude(move, 1);
             if (move.sqrMagnitude > .01f)
@@ -235,6 +261,9 @@ namespace CrossTheLine.Minigames.Temple
             for (int i = crowd.Count - 1; i >= 0; i--)
                 if (crowd[i].Advance(dt, exit.position))
                 {
+                    int role = (int)crowd[i].Role;
+                    if (role < animalsExited.Length) animalsExited[role]++;
+                    else peopleExited++;
                     Destroy(crowd[i].gameObject);
                     crowd.RemoveAt(i);
                 }
@@ -243,8 +272,22 @@ namespace CrossTheLine.Minigames.Temple
             {
                 State = WaveIndex + 1 == waves.Length ? Phase.Complete : Phase.Intermission;
                 transition = 2;
+                if (attackAudio) attackAudio.Stop();
+                PlaySound(waveClearClip, .65f);
+                if (State == Phase.Complete && endingPanel)
+                    endingPanel.Show(runElapsed, WaveIndex + 1, waves.Length, peopleExited, animalsExited);
             }
-            else if (WaveElapsed >= waves[WaveIndex].timeLimit) State = Phase.Failed;
+            else if (WaveElapsed >= waves[WaveIndex].timeLimit)
+            {
+                State = Phase.Failed;
+                if (attackAudio) attackAudio.Stop();
+            }
+            else if (!clockWarningPlayed && clockWarningSeconds > 0 && waves[WaveIndex].timeLimit - WaveElapsed <= clockWarningSeconds)
+            {
+                clockWarningPlayed = true;
+                PlaySound(clockClip, .4f);
+            }
+            if (State == Phase.Active) PlayAmbientAnimalCall();
             if (State != Phase.Active) EndSwing();
             Refresh();
         }
@@ -285,8 +328,7 @@ namespace CrossTheLine.Minigames.Temple
                 PoseWhip(Mathf.Lerp(-100, -50, ready), Mathf.Lerp(.35f, .85f, ready));
                 return;
             }
-            if ((before < strikeDelay || before == 0) && attackAudio && attackClip)
-                attackAudio.PlayOneShot(attackClip);
+            if (before < strikeDelay || before == 0) PlaySound(attackClip, .75f);
 
             float from = Mathf.Clamp01((before - strikeDelay) / swingDuration);
             float to = Mathf.Clamp01((attackTime - strikeDelay) / swingDuration);
@@ -318,13 +360,57 @@ namespace CrossTheLine.Minigames.Temple
                     if ((center - (start + along * segment)).sqrMagnitude <= radius * radius)
                     {
                         struck.Add(actor);
-                        actor.ApplyPressure();
+                        if (actor.ApplyPressure(playBounds)) PlayCrowdSound(actor);
                         break;
                     }
                     start = end;
                 }
             }
         }
+
+        void PlaySound(AudioClip clip, float volume)
+        {
+            if (attackAudio && clip) attackAudio.PlayOneShot(clip, volume);
+        }
+
+        void PlayCrowdSound(TempleCrowdActor actor)
+        {
+            if (actor.Role != Role.Dove && WaveElapsed < nextCrowdSound) return;
+            var clip = actor.Role == Role.Dove && actor.IsLeaving ? doveFlyingClip : AnimalCall(actor.Role);
+            if (!clip) return;
+            PlaySound(clip, .65f);
+            nextCrowdSound = WaveElapsed + .2f;
+            nextAnimalCall = Mathf.Max(nextAnimalCall, WaveElapsed + 1);
+        }
+
+        void PlayAmbientAnimalCall()
+        {
+            if (WaveElapsed < nextAnimalCall) return;
+            nextAnimalCall = WaveElapsed + animalCallInterval;
+            // Rotate between animals still in the courtyard so one species does not dominate.
+            for (int offset = 0; offset < 2; offset++)
+            {
+                int index = (nextCallingRole + offset) % 2;
+                var role = (Role)index;
+                if (!crowd.Exists(actor => actor && actor.Role == role && !actor.IsLeaving)) continue;
+                var clip = AnimalCall(role);
+                if (!clip) continue;
+                PlaySound(clip, .55f);
+                nextCallingRole = (index + 1) % 2;
+                return;
+            }
+        }
+
+        AudioClip AnimalCall(Role role) => role switch
+            {
+                Role.Cow => RandomClip(cowClips),
+                Role.Sheep => RandomClip(sheepClips),
+                Role.Dove => doveClip,
+                _ => null
+            };
+
+        static AudioClip RandomClip(AudioClip[] clips) =>
+            clips != null && clips.Length > 0 ? clips[UnityEngine.Random.Range(0, clips.Length)] : null;
 
         void SpawnArrivals()
         {
@@ -338,7 +424,8 @@ namespace CrossTheLine.Minigames.Temple
                 float y = Mathf.Lerp(playBounds.yMin + .5f, playBounds.yMax - .5f, (slot / 3) * .75f);
                 var actor = Instantiate(actorPrefab, new Vector3(x,y), Quaternion.identity, crowdRoot);
                 actor.name = role.ToString();
-                actor.Setup(appearance, spawned, sceneCamera ? WorldPixelSize : 0);
+                actor.Setup(role, appearance, spawned, sceneCamera ? WorldPixelSize : 0);
+                if (role == Role.Dove) actor.SetDoveFlight(doveFlightSprite);
                 crowd.Add(actor);
                 spawned++;
             }
