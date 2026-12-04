@@ -70,7 +70,7 @@ namespace CrossTheLine.Minigames.Fishing
             boatRest=boat.position;pullRest=pullingCrew.anchoredPosition;netRest=pullingNet.anchoredPosition;
             pullingCrewImage=pullingCrew.GetComponent<UnityEngine.UI.Image>();
             if(crewBody)crewRest=crewBody.transform.localPosition;
-            MinigameStartScreen.Install("Minigame4/FishingStart", ref introduction, ref startButton); startButton.onClick.AddListener(StartGame);retryButton.onClick.AddListener(Restart);
+            startButton.onClick.AddListener(StartGame);retryButton.onClick.AddListener(Restart);
             Restart();
         }
         void OnDestroy(){if(startButton)startButton.onClick.RemoveListener(StartGame);if(retryButton)retryButton.onClick.RemoveListener(Restart);}

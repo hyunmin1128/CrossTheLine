@@ -107,7 +107,7 @@ namespace CrossTheLine.Minigames
         float thornSlow;float wave,grace,slow,root,prayerLock,vision,buff,fever,swap,waterGrace,restart,waterNotice;
         int flames,waveNumber,lastVisionWave; float cameraY; public float CurrentSpeed=>settings.StageSpeed(StageIndex)*settings.scrollSpeedMultiplier; public int FlameStacks=>flames; public bool FeverActive=>fever>0; public float FeverRemaining=>fever; public float FireGauge=>FeverActive?Mathf.Clamp01(fever/settings.feverSeconds):Mathf.Clamp01((float)flames/Mathf.Max(1,settings.flamesForFever));
         bool failed; float waterBoost,reverse; bool gateArmed; Vector3[] entityStarts,backgroundStarts; public bool GateVisible=>gateArmed;
-        void Start(){InitializeStageConfigurations();CacheMapStarts();Application.runInBackground=true;JourneyRuntimeFonts.Apply(gameObject.scene);MinigameStartScreen.Install("Minigame1/FastingStart", ref introduction, ref startButton); startButton.onClick.AddListener(Begin);retryButton.onClick.AddListener(Begin);ResetState();introduction.SetActive(true);Running=false;Refresh();}
+        void Start(){InitializeStageConfigurations();CacheMapStarts();Application.runInBackground=true;JourneyRuntimeFonts.Apply(gameObject.scene);startButton.onClick.AddListener(Begin);retryButton.onClick.AddListener(Begin);ResetState();introduction.SetActive(true);Running=false;Refresh();}
         void OnDestroy(){ReleaseStageConfigurations();if(startButton)startButton.onClick.RemoveListener(Begin);if(retryButton)retryButton.onClick.RemoveListener(Begin);}
         int testStartStage;
         public void BeginStageForTesting(int stage){testStartStage=Mathf.Clamp(stage,0,3);Begin();}
