@@ -32,12 +32,16 @@ namespace CrossTheLine.Minigames.Temple
         public Wave[] waves;
         public Appearance[] appearances;
         [SerializeField] Sprite doveFlightSprite;
+        [SerializeField] TempleCrowdActor.Movement merchantWalk, cowWalk, sheepWalk, doveFlight;
+        [SerializeField] TempleCrowdActor.Movement sheepOwnerWalk, doveOwnerWalk, moneyChangerWalk;
+        [SerializeField] TempleCrowdActor.Movement scribeWalk, phariseeWalk, highPriestWalk;
         [SerializeField, Min(1)] int releasedDoveHp = 3;
         public Transform player, exit, crowdRoot;
         public RectTransform exitMarker;
         public Camera sceneCamera;
         public SpriteRenderer playerArt;
         public Sprite whipSprite;
+        [SerializeField] Sprite[] whipSwingFrames;
         [SerializeField] Vector2 whipHandAnchor = new Vector2(.75f, .44f);
         public TempleCrowdActor actorPrefab;
         public Rect playBounds = new Rect(-7.5f,-3.6f,15,4.8f);
@@ -83,6 +87,7 @@ namespace CrossTheLine.Minigames.Temple
         float transition, cooldown, attackTime = -1;
         Vector2 facing = Vector2.right, strikeFacing;
         SpriteRenderer whipArt;
+        SpriteRenderer swingArtwork;
         const int WorldHeight = 180;
         RenderTexture worldTexture;
         UnityEngine.UI.RawImage worldImage;
@@ -108,6 +113,15 @@ namespace CrossTheLine.Minigames.Temple
                 whipArt.sortingLayerID = playerArt.sortingLayerID;
                 whipArt.enabled = false;
             }
+            if (whipSwingFrames is { Length: 8 })
+            {
+                var visual = new GameObject("Authored Whip Swing");
+                visual.transform.SetParent(player, false);
+                swingArtwork = visual.AddComponent<SpriteRenderer>();
+                swingArtwork.sharedMaterial = playerArt.sharedMaterial;
+                swingArtwork.sortingLayerID = playerArt.sortingLayerID;
+                swingArtwork.enabled = false;
+            }
             Refresh();
         }
 
@@ -117,6 +131,17 @@ namespace CrossTheLine.Minigames.Temple
         {
             if (!sceneCamera) return;
             if (playerArt) AlignArtwork(playerArt, player.position, .675f, sceneCamera.transform.position, WorldPixelSize);
+            if (swingArtwork && swingArtwork.enabled)
+            {
+                var bounds = playerArt.bounds;
+                var restFrame = whipSwingFrames[7];
+                var restBounds = restFrame.bounds;
+                float scale = restFrame.pixelsPerUnit * WorldPixelSize;
+                float centerX = swingArtwork.flipX ? -restBounds.center.x : restBounds.center.x;
+                swingArtwork.transform.position = new Vector3(bounds.center.x - centerX * scale,
+                    bounds.min.y - restBounds.min.y * scale, playerArt.transform.position.z);
+                swingArtwork.sortingOrder = playerArt.sortingOrder;
+            }
             foreach (var actor in crowd) actor.AlignPixels(sceneCamera.transform.position, WorldPixelSize);
             if (!exit || !exitMarker) return;
             var canvas = exitMarker.GetComponentInParent<Canvas>().rootCanvas;
@@ -267,17 +292,11 @@ namespace CrossTheLine.Minigames.Temple
             runElapsed += dt;
             cooldown = Mathf.Max(0, cooldown - dt);
             move = Vector2.ClampMagnitude(move, 1);
-            if (move.sqrMagnitude > .01f)
+            if (attackTime < 0 && move.sqrMagnitude > .01f)
             {
                 facing = move.normalized;
                 if (Mathf.Abs(move.x) > .01f) playerArt.flipX = move.x < 0;
             }
-            var position = (Vector2)player.position + move * (moveSpeed * dt);
-            position.x = Mathf.Clamp(position.x, playBounds.xMin, playBounds.xMax);
-            position.y = Mathf.Clamp(position.y, playBounds.yMin, playBounds.yMax);
-            player.position = position;
-            playerArt.sortingOrder = Mathf.RoundToInt(-position.y * 20);
-
             if (attack && cooldown <= 0 && attackTime < 0 && whipArt)
             {
                 cooldown = Mathf.Max(attackCooldown, strikeDelay + swingDuration);
@@ -286,6 +305,14 @@ namespace CrossTheLine.Minigames.Temple
                 struck.Clear();
                 if (attackAnimator) attackAnimator.SetTrigger("Attack");
             }
+            if (attackTime < 0)
+            {
+                var position = (Vector2)player.position + move * (moveSpeed * dt);
+                position.x = Mathf.Clamp(position.x, playBounds.xMin, playBounds.xMax);
+                position.y = Mathf.Clamp(position.y, playBounds.yMin, playBounds.yMax);
+                player.position = position;
+            }
+            playerArt.sortingOrder = Mathf.RoundToInt(-player.position.y * 20);
             AdvanceSwing(dt);
 
             for (int i = crowd.Count - 1; i >= 0; i--)
@@ -328,6 +355,11 @@ namespace CrossTheLine.Minigames.Temple
         {
             attackTime = -1;
             if (whipArt) whipArt.enabled = false;
+            if (swingArtwork)
+            {
+                swingArtwork.enabled = false;
+                playerArt.forceRenderingOff = false;
+            }
         }
 
         Vector2 RopePoint(Vector2 point)
@@ -350,7 +382,7 @@ namespace CrossTheLine.Minigames.Temple
                 Mathf.Lerp(body.min.y, body.max.y, whipHandAnchor.y), playerArt.transform.position.z);
             pose.position = hand - pose.TransformVector(RopePoint(Rope[0]));
             whipArt.sortingOrder = playerArt.sortingOrder + 1;
-            whipArt.enabled = true;
+            whipArt.enabled = !swingArtwork;
         }
 
         void AdvanceSwing(float dt)
@@ -358,10 +390,17 @@ namespace CrossTheLine.Minigames.Temple
             if (attackTime < 0) return;
             float before = attackTime;
             attackTime += dt;
+            float strikeEnd = strikeDelay + swingDuration;
+            if (before >= strikeEnd)
+            {
+                if (attackTime >= strikeEnd + .10f) EndSwing();
+                return;
+            }
             if (attackTime < strikeDelay)
             {
                 float ready = Mathf.Clamp01(attackTime / Mathf.Max(.001f, strikeDelay));
                 PoseWhip(Mathf.Lerp(-100, -50, ready), Mathf.Lerp(.35f, .85f, ready));
+                ShowSwingFrame(Mathf.Min(2, Mathf.FloorToInt(ready * 3)));
                 return;
             }
             if (before < strikeDelay || before == 0) PlaySound(attackClip, .75f);
@@ -375,7 +414,23 @@ namespace CrossTheLine.Minigames.Temple
                 PoseWhip(Mathf.Lerp(-50, 52, t), 1f - .32f * t);
                 HitVisibleRope();
             }
-            if (attackTime >= strikeDelay + swingDuration) EndSwing();
+            if (attackTime >= strikeEnd)
+            {
+                if (swingArtwork) ShowSwingFrame(7);
+                else EndSwing();
+            }
+            else ShowSwingFrame(3 + Mathf.Min(3, Mathf.FloorToInt(to * 4)));
+        }
+
+        void ShowSwingFrame(int frame)
+        {
+            if (!swingArtwork) return;
+            var sprite = whipSwingFrames[frame];
+            swingArtwork.sprite = sprite;
+            swingArtwork.flipX = Mathf.Abs(strikeFacing.x) > .01f ? strikeFacing.x < 0 : playerArt.flipX;
+            swingArtwork.transform.localScale = Vector3.one * (sprite.pixelsPerUnit * WorldPixelSize);
+            swingArtwork.enabled = true;
+            playerArt.forceRenderingOff = true;
         }
 
         void HitVisibleRope()
@@ -465,6 +520,20 @@ namespace CrossTheLine.Minigames.Temple
                 var actor = Instantiate(actorPrefab, position, Quaternion.identity, crowdRoot);
                 actor.name = role.ToString();
                 actor.Setup(role, appearance, spawned, sceneCamera ? WorldPixelSize : 0);
+                actor.SetMovement(role switch
+                {
+                    Role.CowOwner => merchantWalk,
+                    Role.SheepOwner => sheepOwnerWalk,
+                    Role.DoveOwner => doveOwnerWalk,
+                    Role.MoneyChanger => moneyChangerWalk,
+                    Role.Scribe => scribeWalk,
+                    Role.Pharisee => phariseeWalk,
+                    Role.HighPriest => highPriestWalk,
+                    Role.Cow => cowWalk,
+                    Role.Sheep => sheepWalk,
+                    Role.Dove => doveFlight,
+                    _ => null
+                });
                 if (role == Role.Dove) actor.SetDoveFlight(doveFlightSprite, releasedDoveHp);
                 crowd.Add(actor);
                 spawned++;

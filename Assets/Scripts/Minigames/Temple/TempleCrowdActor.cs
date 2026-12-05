@@ -5,12 +5,23 @@ namespace CrossTheLine.Minigames.Temple
 {
     public sealed class TempleCrowdActor : MonoBehaviour
     {
+        [System.Serializable]
+        public sealed class Movement
+        {
+            public Sprite[] frames;
+            public float[] frameSeconds;
+        }
+
         public SpriteRenderer artwork;
         int resistance;
         float exitSpeed, feedback;
         bool pixelAligned;
         float pixelSize, flapTime;
         Sprite flightSprite;
+        Sprite idleSprite;
+        Movement movement;
+        float movementSeconds, movementDuration;
+        bool showingMovement;
         int releasedDoveHp;
         Vector2 retreatTarget;
         bool doveReleased, relocating;
@@ -25,7 +36,20 @@ namespace CrossTheLine.Minigames.Temple
             resistance = appearance.resistance;
             exitSpeed = appearance.exitSpeed;
             if (appearance.sprites.Length > 0) artwork.sprite = appearance.sprites[variant % appearance.sprites.Length];
+            idleSprite = artwork.sprite;
             FitArtwork();
+        }
+
+        public void SetMovement(Movement clip)
+        {
+            if (clip?.frames == null || clip.frameSeconds == null ||
+                clip.frames.Length == 0 || clip.frames.Length != clip.frameSeconds.Length) return;
+            for (int i = 0; i < clip.frames.Length; i++)
+            {
+                if (!clip.frames[i] || clip.frameSeconds[i] <= 0) return;
+                movementDuration += clip.frameSeconds[i];
+            }
+            movement = clip;
         }
 
         public void SetDoveFlight(Sprite sprite, int hp)
@@ -48,6 +72,19 @@ namespace CrossTheLine.Minigames.Temple
         public void AlignPixels(Vector3 gridOrigin, float pixelSize)
         {
             float lift = doveReleased && (relocating || IsLeaving) ? .24f + Mathf.Sin(flapTime * 18) * .09f : 0;
+            if (pixelAligned && showingMovement)
+            {
+                var rest = movement.frames[0];
+                float scale = rest.pixelsPerUnit * pixelSize;
+                float centerX = artwork.flipX ? -rest.bounds.center.x : rest.bounds.center.x;
+                float x = transform.position.x - centerX * scale;
+                float y = transform.position.y - .55f + lift - rest.bounds.min.y * scale;
+                artwork.transform.position = new Vector3(
+                    gridOrigin.x + Mathf.Round((x - gridOrigin.x) / pixelSize) * pixelSize,
+                    gridOrigin.y + Mathf.Round((y - gridOrigin.y) / pixelSize) * pixelSize,
+                    transform.position.z);
+                return;
+            }
             if (pixelAligned) TempleClearingGame.AlignArtwork(artwork, transform.position, .55f + lift, gridOrigin, pixelSize);
         }
 
@@ -62,7 +99,7 @@ namespace CrossTheLine.Minigames.Temple
                 doveReleased = true;
                 resistance = releasedDoveHp;
                 StartCoroutine(BreakCage(artwork.bounds.center, artwork.bounds.size.x));
-                artwork.sprite = flightSprite;
+                artwork.sprite = idleSprite = flightSprite;
                 FitArtwork();
             }
             if (IsLeaving) relocating = false;
@@ -105,14 +142,16 @@ namespace CrossTheLine.Minigames.Temple
                 MoveAway(dt, retreatTarget, Mathf.Max(2.7f, exitSpeed * 1.5f));
                 relocating = ((Vector2)transform.position - retreatTarget).sqrMagnitude > .0025f;
             }
-            else if (IsLeaving && doveReleased)
-            {
-                MoveAway(dt, exit, exitSpeed * 1.7f);
-            }
             else if (IsLeaving)
             {
-                artwork.flipX = exit.x < transform.position.x;
-                transform.position = Vector3.MoveTowards(transform.position, exit, exitSpeed * dt);
+                MoveAway(dt, exit, exitSpeed * (doveReleased ? 1.7f : 1));
+            }
+            else if (showingMovement)
+            {
+                showingMovement = false;
+                movementSeconds = 0;
+                artwork.sprite = idleSprite;
+                FitArtwork();
             }
             artwork.sortingOrder = Mathf.RoundToInt(-transform.position.y * 20);
             return resistance <= 0 && (transform.position - exit).sqrMagnitude < .02f;
@@ -120,9 +159,21 @@ namespace CrossTheLine.Minigames.Temple
 
         void MoveAway(float dt, Vector3 target, float speed)
         {
-            artwork.flipX = target.x < transform.position.x;
+            float horizontal = target.x - transform.position.x;
+            if (Mathf.Abs(horizontal) > .02f)
+                artwork.flipX = Role is TempleClearingGame.Role.Cow or TempleClearingGame.Role.Sheep ? horizontal > 0 : horizontal < 0;
             transform.position = Vector3.MoveTowards(transform.position, target, speed * dt);
             if (doveReleased) flapTime += dt;
+            if (movement == null) return;
+            showingMovement = true;
+            movementSeconds += dt;
+            float phase = Mathf.Repeat(movementSeconds, movementDuration);
+            int frame = 0;
+            while (frame < movement.frames.Length - 1 && phase >= movement.frameSeconds[frame])
+                phase -= movement.frameSeconds[frame++];
+            if (artwork.sprite == movement.frames[frame]) return;
+            artwork.sprite = movement.frames[frame];
+            FitArtwork();
         }
 
         IEnumerator BreakCage(Vector3 center, float width)

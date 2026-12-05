@@ -314,6 +314,116 @@ MonoBehaviour:
     resistance: 6
     exitSpeed: 2.2
   doveFlightSprite: {fileID: 6176662361571413901, guid: fb919a327c302df448a6d229f640119d, type: 3}
+  sheepOwnerWalk:
+    frames:
+    - {fileID: -414324427195161161, guid: 34848222a84d2574380fd9fd51b338ba, type: 3}
+    - {fileID: -9088938004972838271, guid: 34848222a84d2574380fd9fd51b338ba, type: 3}
+    - {fileID: 4266398163437730642, guid: 34848222a84d2574380fd9fd51b338ba, type: 3}
+    - {fileID: -8994528645114711766, guid: 34848222a84d2574380fd9fd51b338ba, type: 3}
+    frameSeconds:
+    - 0.12
+    - 0.095
+    - 0.12
+    - 0.095
+  doveOwnerWalk:
+    frames:
+    - {fileID: -7890337347375071955, guid: fc1df322add13554e9e8b3081da2f4e0, type: 3}
+    - {fileID: -6165695656708164556, guid: fc1df322add13554e9e8b3081da2f4e0, type: 3}
+    - {fileID: 8871492768788203804, guid: fc1df322add13554e9e8b3081da2f4e0, type: 3}
+    - {fileID: -3283552241068241367, guid: fc1df322add13554e9e8b3081da2f4e0, type: 3}
+    frameSeconds:
+    - 0.115
+    - 0.09
+    - 0.115
+    - 0.09
+  moneyChangerWalk:
+    frames:
+    - {fileID: -5106090661969094956, guid: a57b4da012c88af42aa55bd3d452a601, type: 3}
+    - {fileID: -215951451256900839, guid: a57b4da012c88af42aa55bd3d452a601, type: 3}
+    - {fileID: -5126480019686052684, guid: a57b4da012c88af42aa55bd3d452a601, type: 3}
+    - {fileID: 8149260120162946396, guid: a57b4da012c88af42aa55bd3d452a601, type: 3}
+    frameSeconds:
+    - 0.115
+    - 0.09
+    - 0.115
+    - 0.09
+  scribeWalk:
+    frames:
+    - {fileID: 8491089477615770051, guid: 953ab1be37ca98b418905e5230d6a9f7, type: 3}
+    - {fileID: -5322021548227875830, guid: 953ab1be37ca98b418905e5230d6a9f7, type: 3}
+    - {fileID: 1016621351004477936, guid: 953ab1be37ca98b418905e5230d6a9f7, type: 3}
+    - {fileID: 3684095153014814221, guid: 953ab1be37ca98b418905e5230d6a9f7, type: 3}
+    frameSeconds:
+    - 0.135
+    - 0.11
+    - 0.135
+    - 0.11
+  phariseeWalk:
+    frames:
+    - {fileID: 4878014272662098085, guid: 93ab977d3ac0a1945b78da4db74f7dd6, type: 3}
+    - {fileID: 5931618788715176053, guid: 93ab977d3ac0a1945b78da4db74f7dd6, type: 3}
+    - {fileID: -2533631976906068168, guid: 93ab977d3ac0a1945b78da4db74f7dd6, type: 3}
+    - {fileID: -4048637917364842255, guid: 93ab977d3ac0a1945b78da4db74f7dd6, type: 3}
+    frameSeconds:
+    - 0.135
+    - 0.11
+    - 0.135
+    - 0.11
+  highPriestWalk:
+    frames:
+    - {fileID: 3113531465512113622, guid: 7d30d53a90cd6764da01a89ef6d3fc6c, type: 3}
+    - {fileID: -9168620170180722776, guid: 7d30d53a90cd6764da01a89ef6d3fc6c, type: 3}
+    - {fileID: -1203765077292069098, guid: 7d30d53a90cd6764da01a89ef6d3fc6c, type: 3}
+    - {fileID: -1047037432972536847, guid: 7d30d53a90cd6764da01a89ef6d3fc6c, type: 3}
+    frameSeconds:
+    - 0.15
+    - 0.125
+    - 0.15
+    - 0.125
+  merchantWalk:
+    frames:
+    - {fileID: -7191330628908304723, guid: f9206f40a944ebc4c98e1fa730e8dd3b, type: 3}
+    - {fileID: 3842258529675331673, guid: f9206f40a944ebc4c98e1fa730e8dd3b, type: 3}
+    - {fileID: 8469420774892751075, guid: f9206f40a944ebc4c98e1fa730e8dd3b, type: 3}
+    - {fileID: 3553620394588572056, guid: f9206f40a944ebc4c98e1fa730e8dd3b, type: 3}
+    frameSeconds:
+    - 0.12
+    - 0.1
+    - 0.12
+    - 0.1
+  cowWalk:
+    frames:
+    - {fileID: -1720006208220967782, guid: 67aeca003a73c04489c187cff433deae, type: 3}
+    - {fileID: -5996642303318156775, guid: 67aeca003a73c04489c187cff433deae, type: 3}
+    - {fileID: -6739960155798044956, guid: 67aeca003a73c04489c187cff433deae, type: 3}
+    - {fileID: 1867375319125452307, guid: 67aeca003a73c04489c187cff433deae, type: 3}
+    frameSeconds:
+    - 0.15
+    - 0.12
+    - 0.15
+    - 0.12
+  sheepWalk:
+    frames:
+    - {fileID: -6143516566284985110, guid: 88e39dc6aa1d5e74181081e171ca7d7e, type: 3}
+    - {fileID: 8193817612392599390, guid: 88e39dc6aa1d5e74181081e171ca7d7e, type: 3}
+    - {fileID: 28245713193726094, guid: 88e39dc6aa1d5e74181081e171ca7d7e, type: 3}
+    - {fileID: -1309901240028166502, guid: 88e39dc6aa1d5e74181081e171ca7d7e, type: 3}
+    frameSeconds:
+    - 0.115
+    - 0.09
+    - 0.115
+    - 0.09
+  doveFlight:
+    frames:
+    - {fileID: -8545850386138628709, guid: eb378c761ce024c45a80fd838f8321e0, type: 3}
+    - {fileID: 4969438934532168963, guid: eb378c761ce024c45a80fd838f8321e0, type: 3}
+    - {fileID: -2887446299331374217, guid: eb378c761ce024c45a80fd838f8321e0, type: 3}
+    - {fileID: -3615671135088476709, guid: eb378c761ce024c45a80fd838f8321e0, type: 3}
+    frameSeconds:
+    - 0.105
+    - 0.075
+    - 0.105
+    - 0.075
   releasedDoveHp: 3
   player: {fileID: 1580588693}
   exit: {fileID: 1605927453}
@@ -322,6 +432,15 @@ MonoBehaviour:
   sceneCamera: {fileID: 2101711104}
   playerArt: {fileID: 1487356393}
   whipSprite: {fileID: -7634886304457047279, guid: cbd454303611fd5409ca8567e442f3e5, type: 3}
+  whipSwingFrames:
+  - {fileID: -1975179400201368428, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
+  - {fileID: 9184108479489994647, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
+  - {fileID: 8545093091502911174, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
+  - {fileID: -6359972045813924153, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
+  - {fileID: -7759417311078278970, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
+  - {fileID: 3374837453215253765, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
+  - {fileID: 1022125570486510123, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
+  - {fileID: 4307896957246655049, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
   whipHandAnchor: {x: 0.75, y: 0.44}
   actorPrefab: {fileID: 6954052505934863097, guid: b4649d41de82a904eb0ee7a594f836b5, type: 3}
   playBounds:
