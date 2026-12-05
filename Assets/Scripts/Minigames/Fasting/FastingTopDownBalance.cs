@@ -22,7 +22,7 @@ namespace CrossTheLine.Minigames
             {
                 float before=fever;
                 fever=Mathf.Min(Mathf.Max(.1f,settings.feverSeconds),fever+Mathf.Max(0,settings.feverRefillSeconds));
-                Message=$"성령의 불꽃 · 피버 +{fever-before:0.#}초";
+                Message=$"Holy Fire · Fever +{fever-before:0.#}s";
                 return;
             }
             flames++;
@@ -31,7 +31,7 @@ namespace CrossTheLine.Minigames
                 fever=Mathf.Max(.1f,settings.feverSeconds);
                 AudioPlayback.SetEffectLoop(feverLoop,feverLoopVolume);
             }
-            Message=fever>0?$"성령의 불꽃 · 기도 피버 {fever:0.#}초":"성령의 불꽃 · 기도 속도 증가";
+            Message=fever>0?$"Holy Fire · Prayer Fever {fever:0.#}s":"성령의 불꽃 · 기도 속도 증가";
         }
         void PlaceEntity(FastingTopDownEntity e,bool first)
         {

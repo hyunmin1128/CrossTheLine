@@ -62,6 +62,7 @@ namespace CrossTheLine.Minigames.Fishing
         MinigameAudio audioPlayback;
         MinigameAudio AudioPlayback => audioPlayback ??= new MinigameAudio(gameObject);
         int nextCastSound;
+        float netHitHighlight;
 
         void OnDisable() => audioPlayback?.Stop();
 
@@ -81,6 +82,7 @@ namespace CrossTheLine.Minigames.Fishing
             // Cosmetic draws must not change fish movement, rewards or the existing balance RNG.
             fishRandom=new System.Random(seed^0x278FA);
             CurrentFish=null;CurrentFishIndex=-1;
+            netHitHighlight=0;
             audioPlayback?.Stop();nextCastSound=0;Paused=false;ActiveSpot=0;ResetSpotTimer();boat.position=boatRest;previous=Session.State;Refresh();
         }
         public void StartGame(){Session.Start();AudioPlayback.SetMusic(fishingMusic);Refresh();}
@@ -151,7 +153,9 @@ namespace CrossTheLine.Minigames.Fishing
             ShowSelectedFish();
         }
         int FishSpawnWeight(int index) =>
-            Mathf.Max(1,index < 4 ? settings.normalFishSpawnWeight : index < 8 ? settings.fastFishSpawnWeight : settings.expertFishSpawnWeight);
+            Mathf.Max(0, (Session.FishCaught < 50 ? settings.earlyFishWeights :
+                Session.FishCaught < 100 ? settings.middleFishWeights : settings.lateFishWeights)
+                [index < 4 ? 0 : index < 8 ? 1 : 2]);
 
         void ShowSelectedFish()
         {
@@ -186,7 +190,9 @@ namespace CrossTheLine.Minigames.Fishing
                     nextRopeSoundTime = Session.FightTime + (ropeSound ? ropeSound.length : 1f);
                 }
             }
+            float integrityBefore = Session.Integrity;
             Session.Step(dt,tap,advance);
+            netHitHighlight = Session.Integrity < integrityBefore ? .25f : Mathf.Max(0, netHitHighlight - dt);
             if(previous!=Session.State)
             {
                 if (previous == NetFishingSession.Phase.Fighting)
@@ -288,6 +294,8 @@ namespace CrossTheLine.Minigames.Fishing
                 netFill.color = Color.white;
             }
             else netFill.color=Session.Integrity<.3f?new Color(.88f,.35f,.25f):new Color(.8f,.64f,.35f);
+            if (netHitHighlight > 0)
+                netFill.color = Color.Lerp(netFill.color, new Color(1f, .38f, .20f), netHitHighlight / .25f);
             var track = (RectTransform)fishRect.parent;
             float padding = Mathf.Max(2, gaugeCanvasUnitsPerPixel);
             float borderInset = Mathf.Clamp(padding / Mathf.Max(1, track.rect.height), 0, .45f);
@@ -335,7 +343,8 @@ namespace CrossTheLine.Minigames.Fishing
                 promptText.text = $"Spot: {Mathf.CeilToInt(SpotSecondsRemaining)}s";
             }
             bool preview=state==NetFishingSession.Phase.Exploring&&fishingSpots.Length>0&&Vector2.Distance(boat.position,fishingSpots[ActiveSpot].position)<=settings.castRadius;
-            biteText.text=preview?"◎":state==NetFishingSession.Phase.Waiting?new string('.',1+Mathf.FloorToInt(Session.PhaseTime*2)%3):state==NetFishingSession.Phase.Bite?(Session.IsLegend?"!!\nSpace":"!\nSpace"):"";
+            biteText.text=preview?"◎":state==NetFishingSession.Phase.Waiting?new string('.',1+Mathf.FloorToInt(Session.PhaseTime*2)%3):
+                state==NetFishingSession.Phase.Bite?$"{(Session.IsLegend ? "!!" : "!")}\nSpace · {Mathf.Max(0, settings.biteNoticeSeconds - Session.PhaseTime):0.0}s":"";
             if(fishingSpots.Length>0)
             {
                 var target=preview?GetCastLanding():state==NetFishingSession.Phase.Waiting||state==NetFishingSession.Phase.Bite?castLanding:fishingSpots[ActiveSpot].position;

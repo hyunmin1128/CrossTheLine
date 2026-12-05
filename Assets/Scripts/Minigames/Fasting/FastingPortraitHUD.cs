@@ -24,7 +24,7 @@ namespace CrossTheLine.Minigames
             if(prayerState){prayerState.gameObject.SetActive(game.PrayerPreparing||game.Praying||game.PrayerBlockRemaining>0||game.InPrayerWindow);prayerState.fillAmount=game.PrayerPreparing?game.PreparationProgress:1;prayerState.color=game.PrayerBlockRemaining>0?Color.gray:game.Praying?new Color(1,.82f,.32f,.7f+.3f*Mathf.Sin(Time.unscaledTime*7)):game.InPrayerWindow?new Color(.45f,.9f,.8f):new Color(.65f,.7f,.9f);
                 if(game.effectSprites&&game.effectSprites.prayer.Length>0){prayerState.sprite=FastingEffectSprites.Frame(game.effectSprites.prayer,game.PrayerPreparing?0:(int)(Time.unscaledTime*5)%4);prayerState.type=UnityEngine.UI.Image.Type.Simple;prayerState.preserveAspect=true;prayerState.color=game.PrayerBlockRemaining>0?new Color(.5f,.5f,.5f,.6f):Color.white;}}
             feverFlame.gameObject.SetActive(game.FeverActive);feverText.gameObject.SetActive(game.FeverActive);
-            if(game.FeverActive){feverText.text="피버";if(fireFrames!=null&&fireFrames.Length>0)feverFlame.sprite=fireFrames[Mathf.FloorToInt(Time.unscaledTime*8)%fireFrames.Length];}
+            if(game.FeverActive){feverText.text="FEVER";if(fireFrames!=null&&fireFrames.Length>0)feverFlame.sprite=fireFrames[Mathf.FloorToInt(Time.unscaledTime*8)%fireFrames.Length];}
         }
     }
 }

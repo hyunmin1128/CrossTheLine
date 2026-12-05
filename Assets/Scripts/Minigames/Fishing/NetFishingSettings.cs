@@ -15,7 +15,7 @@ namespace CrossTheLine.Minigames.Fishing
         [Min(1)] public float spotLifetimeSeconds=15f;
         [Min(0)] public float castSeconds=1.1f;
         public Vector2 biteDelay=new Vector2(1,10);
-        [Min(.1f)] public float biteNoticeSeconds=1.5f;
+        [Min(.1f)] public float biteNoticeSeconds=3f;
         [Header("물고기와 연타 조작")]
         [Min(1),Tooltip("Fish1~4의 그물 당기기 제한 시간")] public float maximumCatchSeconds=40;
         [Range(.05f,.8f)] public float catchZoneHeight=.34f;
@@ -34,7 +34,11 @@ namespace CrossTheLine.Minigames.Fishing
         public Vector2 fishRetargetSeconds=new Vector2(.7f,1.5f);
         [Header("Legend 물고기")]
         [Range(0,1)] public float legendChance=.01f;
-        [Min(1)] public int normalFishSpawnWeight=32, fastFishSpawnWeight=15, expertFishSpawnWeight=10;
+        [Tooltip("Relative weight per fish in the normal, fast and expert groups. Legend chance is rolled separately.")]
+        public Vector3Int earlyFishWeights = new Vector3Int(1, 0, 0);
+        public Vector3Int middleFishWeights = new Vector3Int(40, 59, 0);
+        public Vector3Int lateFishWeights = new Vector3Int(29, 62, 32);
+        [Range(0, 1)] public float normalFishNetDamageMultiplier = .55f;
         [Min(1)] public int legendCatch=25;
         [Range(.05f,.8f)] public float legendZoneHeight=.24f;
         [Min(1)] public float legendFishSpeedMultiplier=3.1f;

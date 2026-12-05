@@ -80,7 +80,7 @@ MonoBehaviour:
   restSeconds: 3
   patternIntervalMultiplier: 1.8
   randomSpawnIntervals: {x: 0.85, y: 1.65}
-  spawnIntervalScale: 0.75
+  spawnIntervalScale: 0.65
   prayerTarget: 232
   prayerPerSecond: 2.05
   bibleCharge: 0.25
@@ -94,10 +94,10 @@ MonoBehaviour:
   waterChance: 0.65
   waterInterval: 18
   feverRefillSeconds: 2
-  scrollSpeed: 3.79
+  scrollSpeed: 4.58
   playerMoveSpeed: 6.6
   prayerMoveMultiplier: 0.15
-  hazardSpeedMultiplier: 1.55
+  hazardSpeedMultiplier: 1.87
   advancedSettings: {fileID: 11400000, guid: a9b03679ebd426f4a8d47c34b6e60497, type: 2}
   desertArt: {fileID: 11400000, guid: 55e04b424207d1944b120e760f5acc56, type: 2}
   caveArt: {fileID: 11400000, guid: b172e82b8d1d3c2479adab94a6691ab1, type: 2}

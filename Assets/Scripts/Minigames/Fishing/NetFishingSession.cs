@@ -168,8 +168,10 @@ namespace CrossTheLine.Minigames.Fishing
             else
             {
                 Progress -= settings.progressLossPerSecond * dt;
-                Integrity -= settings.netDamagePerSecond * dt;
-                if (acceptedTap) Integrity -= settings.badTapNetDamage;
+                float damage = settings.netDamagePerSecond * dt;
+                if (acceptedTap) damage += settings.badTapNetDamage;
+                if (!IsLegend && !FastFish && !ExpertFish) damage *= settings.normalFishNetDamageMultiplier;
+                Integrity -= damage;
             }
             Progress=Mathf.Clamp(Progress,0,ProgressRequired);Integrity=Mathf.Clamp01(Integrity);
             if(Integrity<=0){BrokenNets++;ResultMessage="Your net tore. Replacing it…";Change(Phase.Replacing);}

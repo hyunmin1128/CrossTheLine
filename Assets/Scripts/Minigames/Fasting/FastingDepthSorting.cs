@@ -18,6 +18,7 @@ namespace CrossTheLine.Minigames
 
         void LateUpdate()
         {
+            SyncPrayerAudio(Time.unscaledDeltaTime);
             if (!player) return;
             if (!playerDepth) playerDepth = DepthGroup(player);
 

@@ -26,7 +26,7 @@ MonoBehaviour:
   spotLifetimeSeconds: 15
   castSeconds: 1.1
   biteDelay: {x: 1, y: 10}
-  biteNoticeSeconds: 1.5
+  biteNoticeSeconds: 3
   maximumCatchSeconds: 40
   catchZoneHeight: 0.34
   tapLift: 0.2
@@ -52,9 +52,10 @@ MonoBehaviour:
   expertFishSpeed: 0.6
   fishRetargetSeconds: {x: 0.7, y: 1.5}
   legendChance: 0.01
-  normalFishSpawnWeight: 32
-  fastFishSpawnWeight: 15
-  expertFishSpawnWeight: 10
+  earlyFishWeights: {x: 1, y: 0, z: 0}
+  middleFishWeights: {x: 40, y: 59, z: 0}
+  lateFishWeights: {x: 29, y: 62, z: 32}
+  normalFishNetDamageMultiplier: 0.55
   legendCatch: 25
   legendZoneHeight: 0.24
   legendFishSpeedMultiplier: 3.1

@@ -80,6 +80,7 @@ namespace CrossTheLine.Minigames
         void Awake(){reaperSweep=GetComponent<FastingReaperSweep>();}
         public float ApproachScale{get;private set;}=1;
         public float quicksandMaximumScale=2;
+        [SerializeField, Min(.1f)] float laneSizeMultiplier = 1;
         public float MaximumApproachScale=>1;
         Vector2 baseSize;
         public bool Active=>warning<=0&&!spent;
@@ -180,6 +181,7 @@ namespace CrossTheLine.Minigames
             if(collisionHeight>0)size.y=collisionHeight;
             baseSize=size;
             if(occupiedLanes==2){var o=new GameObject("SecondSandCloud");o.transform.SetParent(transform,false);secondLaneOffset=new Vector3(laneWidth*.45f,0);o.transform.localPosition=secondLaneOffset-(Vector3)artworkCenter*scale;o.transform.localScale=body.transform.localScale;secondBody=o.AddComponent<SpriteRenderer>();secondBody.sprite=body.sprite;secondBody.sharedMaterial=body.sharedMaterial;secondBody.color=body.color;secondBody.sortingOrder=body.sortingOrder;}
+            if (!Mathf.Approximately(laneSizeMultiplier, 1)) Enlarge(laneSizeMultiplier);
             visualReady=false;
         }
         public void UpdateApproach(Vector2 player)

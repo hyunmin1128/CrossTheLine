@@ -65,7 +65,7 @@ MonoBehaviour:
     damage: 1
   - kind: 4
     prefab: {fileID: 2592642422724112627, guid: 755b6786c784cd043bc9a6b77f3a6b6e, type: 3}
-    spawnWeight: 75
+    spawnWeight: 50
     damage: 1
   - kind: 5
     prefab: {fileID: 4473044459657873042, guid: 52e60f6f994a08944834f469c0936d64, type: 3}
@@ -94,10 +94,10 @@ MonoBehaviour:
   waterChance: 0.6
   waterInterval: 20
   feverRefillSeconds: 2
-  scrollSpeed: 4.17
+  scrollSpeed: 4.59
   playerMoveSpeed: 6.6
   prayerMoveMultiplier: 0.15
-  hazardSpeedMultiplier: 1.55
+  hazardSpeedMultiplier: 1.70
   advancedSettings: {fileID: 11400000, guid: 1344343c2c3219a489f1117fee651cd0, type: 2}
   desertArt: {fileID: 11400000, guid: 55e04b424207d1944b120e760f5acc56, type: 2}
   caveArt: {fileID: 11400000, guid: b172e82b8d1d3c2479adab94a6691ab1, type: 2}
