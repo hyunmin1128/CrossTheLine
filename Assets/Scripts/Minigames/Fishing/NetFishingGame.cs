@@ -63,6 +63,9 @@ namespace CrossTheLine.Minigames.Fishing
         MinigameAudio AudioPlayback => audioPlayback ??= new MinigameAudio(gameObject);
         int nextCastSound;
         float netHitHighlight;
+        UnityEngine.UI.Image zoneEdgeCue;
+        int zoneEdgeDirection;
+        float zoneEdgePulse;
 
         void OnDisable() => audioPlayback?.Stop();
 
@@ -315,6 +318,7 @@ namespace CrossTheLine.Minigames.Fishing
             zone.color = netGaugeStages != null && netGaugeStages.Length > 0
                 ? new Color(1, 1, 1, Session.Inside ? 1f : .78f)
                 : Session.Inside ? new Color(.35f,.77f,.58f,.9f) : new Color(.45f,.68f,.61f,.65f);
+            UpdateZoneEdgeCue(fighting, dt);
             fishRect.anchorMin=fishRect.anchorMax=new Vector2(.5f,Mathf.Lerp(borderInset,1-borderInset,Session.FishTrackPosition));fishRect.anchoredPosition=Vector2.zero;
             bool danger=fighting&&Session.Integrity<=.33f;
             if(fishWarningText)
@@ -363,6 +367,40 @@ namespace CrossTheLine.Minigames.Fishing
                 renderer.flipX=false;
                 renderer.color=Color.Lerp(Color.white,new Color(.55f,.78f,1,.67f),sink);
             }
+        }
+
+        void UpdateZoneEdgeCue(bool fighting, float dt)
+        {
+            const float duration = .24f;
+            int direction = fighting && !Session.Inside ? (Session.FishTrackPosition > Session.Zone ? 1 : -1) : 0;
+            if (direction != zoneEdgeDirection)
+            {
+                zoneEdgeDirection = direction;
+                zoneEdgePulse = direction == 0 ? 0 : duration;
+            }
+            else zoneEdgePulse = Mathf.Max(0, zoneEdgePulse - dt);
+
+            if (zoneEdgePulse <= 0)
+            {
+                if (zoneEdgeCue) zoneEdgeCue.enabled = false;
+                return;
+            }
+            if (!zoneEdgeCue)
+            {
+                var edge = new GameObject("Catch Zone Edge Cue", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                edge.transform.SetParent(zoneRect, false);
+                zoneEdgeCue = edge.GetComponent<UnityEngine.UI.Image>();
+                zoneEdgeCue.raycastTarget = false;
+            }
+            var rect = zoneEdgeCue.rectTransform;
+            float edgeY = direction > 0 ? 1 : 0;
+            rect.anchorMin = new Vector2(0, edgeY);
+            rect.anchorMax = new Vector2(1, edgeY);
+            rect.pivot = new Vector2(.5f, edgeY);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(0, Mathf.Max(3, gaugeCanvasUnitsPerPixel));
+            zoneEdgeCue.color = new Color(1, .57f, .22f, zoneEdgePulse / duration);
+            zoneEdgeCue.enabled = true;
         }
         void RefreshEnding()
         {

@@ -88,6 +88,10 @@ namespace CrossTheLine.Minigames.Temple
         Vector2 facing = Vector2.right, strikeFacing;
         SpriteRenderer whipArt;
         SpriteRenderer swingArtwork;
+        WhipContactData whipContact;
+        [Serializable] sealed class WhipContactData { public WhipContactFrame[] frames; }
+        [Serializable] sealed class WhipContactFrame { public WhipContactRun[] runs; }
+        [Serializable] struct WhipContactRun { public int x, y, width; }
         const int WorldHeight = 180;
         RenderTexture worldTexture;
         UnityEngine.UI.RawImage worldImage;
@@ -115,6 +119,8 @@ namespace CrossTheLine.Minigames.Temple
             }
             if (whipSwingFrames is { Length: 8 })
             {
+                var contact = Resources.Load<TextAsset>("Minigame3/TempleWhipContact");
+                if (contact) whipContact = JsonUtility.FromJson<WhipContactData>(contact.text);
                 var visual = new GameObject("Authored Whip Swing");
                 visual.transform.SetParent(player, false);
                 swingArtwork = visual.AddComponent<SpriteRenderer>();
@@ -399,7 +405,7 @@ namespace CrossTheLine.Minigames.Temple
             if (attackTime < strikeDelay)
             {
                 float ready = Mathf.Clamp01(attackTime / Mathf.Max(.001f, strikeDelay));
-                PoseWhip(Mathf.Lerp(-100, -50, ready), Mathf.Lerp(.35f, .85f, ready));
+                if (!swingArtwork) PoseWhip(Mathf.Lerp(-100, -50, ready), Mathf.Lerp(.35f, .85f, ready));
                 ShowSwingFrame(Mathf.Min(2, Mathf.FloorToInt(ready * 3)));
                 return;
             }
@@ -407,19 +413,57 @@ namespace CrossTheLine.Minigames.Temple
 
             float from = Mathf.Clamp01((before - strikeDelay) / swingDuration);
             float to = Mathf.Clamp01((attackTime - strikeDelay) / swingDuration);
-            int steps = Mathf.Max(1, Mathf.CeilToInt((to - from) * 12));
-            for (int i = 0; i <= steps; i++)
+            if (swingArtwork && whipContact?.frames is { Length: 4 })
             {
-                float t = Mathf.Lerp(from, to, (float)i / steps);
-                PoseWhip(Mathf.Lerp(-50, 52, t), 1f - .32f * t);
-                HitVisibleRope();
+                if (sceneCamera) AlignArtwork(playerArt, player.position, .675f, sceneCamera.transform.position, WorldPixelSize);
+                for (int frame = StrikeFrame(from); frame <= StrikeFrame(to); frame++)
+                {
+                    ShowSwingFrame(frame);
+                    HitAuthoredWhip(whipContact.frames[frame - 3]);
+                }
+            }
+            else
+            {
+                int steps = Mathf.Max(1, Mathf.CeilToInt((to - from) * 12));
+                for (int i = 0; i <= steps; i++)
+                {
+                    float t = Mathf.Lerp(from, to, (float)i / steps);
+                    PoseWhip(Mathf.Lerp(-50, 52, t), 1f - .32f * t);
+                    HitVisibleRope();
+                }
             }
             if (attackTime >= strikeEnd)
             {
                 if (swingArtwork) ShowSwingFrame(7);
                 else EndSwing();
             }
-            else ShowSwingFrame(3 + Mathf.Min(3, Mathf.FloorToInt(to * 4)));
+            else ShowSwingFrame(StrikeFrame(to));
+        }
+
+        static int StrikeFrame(float progress) => 3 + Mathf.Min(3, Mathf.FloorToInt(progress * 4));
+
+        void HitAuthoredWhip(WhipContactFrame frame)
+        {
+            var body = playerArt.bounds;
+            float pixel = WorldPixelSize;
+            Vector2 origin = new Vector2(body.center.x, body.min.y);
+            foreach (var actor in crowd)
+            {
+                if (!actor || actor.IsLeaving || struck.Contains(actor)) continue;
+                actor.AlignPixels(sceneCamera.transform.position, pixel);
+                Bounds target = actor.artwork.bounds;
+                foreach (var run in frame.runs)
+                {
+                    int x = swingArtwork.flipX ? -run.x - run.width : run.x;
+                    Vector2 min = origin + new Vector2(x, run.y) * pixel;
+                    Vector2 max = min + new Vector2(run.width, 1) * pixel;
+                    if (max.x <= target.min.x || min.x >= target.max.x ||
+                        max.y <= target.min.y || min.y >= target.max.y) continue;
+                    struck.Add(actor);
+                    if (actor.ApplyPressure(playBounds, exit.position)) PlayCrowdSound(actor);
+                    break;
+                }
+            }
         }
 
         void ShowSwingFrame(int frame)
