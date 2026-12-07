@@ -450,7 +450,7 @@ namespace CrossTheLine.Minigames.Temple
             foreach (var actor in crowd)
             {
                 if (!actor || actor.IsLeaving || struck.Contains(actor)) continue;
-                actor.AlignPixels(sceneCamera.transform.position, pixel);
+                actor.AlignPixels(sceneCamera.transform.position, pixel, showFlinch: false);
                 Bounds target = actor.artwork.bounds;
                 foreach (var run in frame.runs)
                 {
@@ -460,7 +460,7 @@ namespace CrossTheLine.Minigames.Temple
                     if (max.x <= target.min.x || min.x >= target.max.x ||
                         max.y <= target.min.y || min.y >= target.max.y) continue;
                     struck.Add(actor);
-                    if (actor.ApplyPressure(playBounds, exit.position)) PlayCrowdSound(actor);
+                    if (actor.ApplyPressure(playBounds, exit.position, player.position.x)) PlayCrowdSound(actor);
                     break;
                 }
             }
@@ -483,6 +483,7 @@ namespace CrossTheLine.Minigames.Temple
             foreach (var actor in crowd)
             {
                 if (!actor || struck.Contains(actor)) continue;
+                actor.AlignPixels(sceneCamera.transform.position, WorldPixelSize, showFlinch: false);
                 var target = actor.artwork.bounds;
                 Vector2 center = target.center;
                 float radius = Mathf.Max(.14f, Mathf.Min(target.extents.x, target.extents.y) + .12f);
@@ -495,7 +496,7 @@ namespace CrossTheLine.Minigames.Temple
                     if ((center - (start + along * segment)).sqrMagnitude <= radius * radius)
                     {
                         struck.Add(actor);
-                        if (actor.ApplyPressure(playBounds, exit.position)) PlayCrowdSound(actor);
+                        if (actor.ApplyPressure(playBounds, exit.position, player.position.x)) PlayCrowdSound(actor);
                         break;
                     }
                     start = end;
@@ -609,7 +610,7 @@ namespace CrossTheLine.Minigames.Temple
         void Refresh()
         {
             heading.text = State == Phase.Introduction ? "Temple Courtyard" : $"Wave {WaveIndex + 1} / {waves.Length}";
-            status.text = State == Phase.Active ? $"In Courtyard: {InCourtyard}   Incoming: {Incoming}   Time: {Mathf.CeilToInt(Mathf.Max(0, waves[WaveIndex].timeLimit - WaveElapsed))}s" : "";
+            status.text = State == Phase.Active ? $"Remaining: {InCourtyard + Incoming}     Time: {Mathf.CeilToInt(Mathf.Max(0, waves[WaveIndex].timeLimit - WaveElapsed))}s" : "";
             message.text = State switch
             {
                 Phase.Introduction => "Move: WASD / Arrow Keys    Pressure: Space    Start: Enter",

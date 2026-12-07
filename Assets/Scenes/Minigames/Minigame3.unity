@@ -314,6 +314,50 @@ MonoBehaviour:
     resistance: 6
     exitSpeed: 2.2
   doveFlightSprite: {fileID: 6176662361571413901, guid: fb919a327c302df448a6d229f640119d, type: 3}
+  merchantWalk:
+    frames:
+    - {fileID: -7191330628908304723, guid: f9206f40a944ebc4c98e1fa730e8dd3b, type: 3}
+    - {fileID: 3842258529675331673, guid: f9206f40a944ebc4c98e1fa730e8dd3b, type: 3}
+    - {fileID: 8469420774892751075, guid: f9206f40a944ebc4c98e1fa730e8dd3b, type: 3}
+    - {fileID: 3553620394588572056, guid: f9206f40a944ebc4c98e1fa730e8dd3b, type: 3}
+    frameSeconds:
+    - 0.12
+    - 0.1
+    - 0.12
+    - 0.1
+  cowWalk:
+    frames:
+    - {fileID: -1720006208220967782, guid: 67aeca003a73c04489c187cff433deae, type: 3}
+    - {fileID: -5996642303318156775, guid: 67aeca003a73c04489c187cff433deae, type: 3}
+    - {fileID: -6739960155798044956, guid: 67aeca003a73c04489c187cff433deae, type: 3}
+    - {fileID: 1867375319125452307, guid: 67aeca003a73c04489c187cff433deae, type: 3}
+    frameSeconds:
+    - 0.15
+    - 0.12
+    - 0.15
+    - 0.12
+  sheepWalk:
+    frames:
+    - {fileID: -6143516566284985110, guid: 88e39dc6aa1d5e74181081e171ca7d7e, type: 3}
+    - {fileID: 8193817612392599390, guid: 88e39dc6aa1d5e74181081e171ca7d7e, type: 3}
+    - {fileID: 28245713193726094, guid: 88e39dc6aa1d5e74181081e171ca7d7e, type: 3}
+    - {fileID: -1309901240028166502, guid: 88e39dc6aa1d5e74181081e171ca7d7e, type: 3}
+    frameSeconds:
+    - 0.115
+    - 0.09
+    - 0.115
+    - 0.09
+  doveFlight:
+    frames:
+    - {fileID: -8545850386138628709, guid: eb378c761ce024c45a80fd838f8321e0, type: 3}
+    - {fileID: 4969438934532168963, guid: eb378c761ce024c45a80fd838f8321e0, type: 3}
+    - {fileID: -2887446299331374217, guid: eb378c761ce024c45a80fd838f8321e0, type: 3}
+    - {fileID: -3615671135088476709, guid: eb378c761ce024c45a80fd838f8321e0, type: 3}
+    frameSeconds:
+    - 0.105
+    - 0.075
+    - 0.105
+    - 0.075
   sheepOwnerWalk:
     frames:
     - {fileID: -414324427195161161, guid: 34848222a84d2574380fd9fd51b338ba, type: 3}
@@ -380,50 +424,6 @@ MonoBehaviour:
     - 0.125
     - 0.15
     - 0.125
-  merchantWalk:
-    frames:
-    - {fileID: -7191330628908304723, guid: f9206f40a944ebc4c98e1fa730e8dd3b, type: 3}
-    - {fileID: 3842258529675331673, guid: f9206f40a944ebc4c98e1fa730e8dd3b, type: 3}
-    - {fileID: 8469420774892751075, guid: f9206f40a944ebc4c98e1fa730e8dd3b, type: 3}
-    - {fileID: 3553620394588572056, guid: f9206f40a944ebc4c98e1fa730e8dd3b, type: 3}
-    frameSeconds:
-    - 0.12
-    - 0.1
-    - 0.12
-    - 0.1
-  cowWalk:
-    frames:
-    - {fileID: -1720006208220967782, guid: 67aeca003a73c04489c187cff433deae, type: 3}
-    - {fileID: -5996642303318156775, guid: 67aeca003a73c04489c187cff433deae, type: 3}
-    - {fileID: -6739960155798044956, guid: 67aeca003a73c04489c187cff433deae, type: 3}
-    - {fileID: 1867375319125452307, guid: 67aeca003a73c04489c187cff433deae, type: 3}
-    frameSeconds:
-    - 0.15
-    - 0.12
-    - 0.15
-    - 0.12
-  sheepWalk:
-    frames:
-    - {fileID: -6143516566284985110, guid: 88e39dc6aa1d5e74181081e171ca7d7e, type: 3}
-    - {fileID: 8193817612392599390, guid: 88e39dc6aa1d5e74181081e171ca7d7e, type: 3}
-    - {fileID: 28245713193726094, guid: 88e39dc6aa1d5e74181081e171ca7d7e, type: 3}
-    - {fileID: -1309901240028166502, guid: 88e39dc6aa1d5e74181081e171ca7d7e, type: 3}
-    frameSeconds:
-    - 0.115
-    - 0.09
-    - 0.115
-    - 0.09
-  doveFlight:
-    frames:
-    - {fileID: -8545850386138628709, guid: eb378c761ce024c45a80fd838f8321e0, type: 3}
-    - {fileID: 4969438934532168963, guid: eb378c761ce024c45a80fd838f8321e0, type: 3}
-    - {fileID: -2887446299331374217, guid: eb378c761ce024c45a80fd838f8321e0, type: 3}
-    - {fileID: -3615671135088476709, guid: eb378c761ce024c45a80fd838f8321e0, type: 3}
-    frameSeconds:
-    - 0.105
-    - 0.075
-    - 0.105
-    - 0.075
   releasedDoveHp: 3
   player: {fileID: 1580588693}
   exit: {fileID: 1605927453}
@@ -636,7 +636,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.92, b: 0.76, a: 1}
+  m_fontColor: {r: 1, g: 0.9137255, b: 0.7294118, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -653,15 +653,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 23
+  m_fontSize: 21
   m_fontSizeBase: 23
   m_fontWeight: 400
   m_enableAutoSizing: 1
   m_fontSizeMin: 14
-  m_fontSizeMax: 23
+  m_fontSizeMax: 21
   m_fontStyle: 0
   m_HorizontalAlignment: 4
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -986,10 +986,10 @@ RectTransform:
   - {fileID: 1792911552}
   m_Father: {fileID: 1004697034}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.03, y: 0.88}
-  m_AnchorMax: {x: 0.46, y: 0.98}
+  m_AnchorMin: {x: 0.035, y: 0.912}
+  m_AnchorMax: {x: 0.235, y: 0.974}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0.000030517578, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &596705768
 MonoBehaviour:
@@ -1004,7 +1004,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.14, g: 0.09, b: 0.065, a: 0.88}
+  m_Color: {r: 0.16078432, g: 0.10980392, b: 0.07450981, a: 0.9019608}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1199,8 +1199,8 @@ RectTransform:
   - {fileID: 298685059}
   m_Father: {fileID: 1004697034}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.88}
-  m_AnchorMax: {x: 0.97, y: 0.98}
+  m_AnchorMin: {x: 0.66, y: 0.912}
+  m_AnchorMax: {x: 0.965, y: 0.974}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1217,7 +1217,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.14, g: 0.09, b: 0.065, a: 0.88}
+  m_Color: {r: 0.16078432, g: 0.10980392, b: 0.07450981, a: 0.9019608}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1287,7 +1287,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 796047876}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
@@ -1722,7 +1722,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4290964479
-  m_fontColor: {r: 1, g: 0.92, b: 0.76, a: 1}
+  m_fontColor: {r: 1, g: 0.9372549, b: 0.7647059, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1745,7 +1745,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -2014,7 +2014,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4290964479
-  m_fontColor: {r: 1, g: 0.92, b: 0.76, a: 1}
+  m_fontColor: {r: 1, g: 0.9137255, b: 0.7294118, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2031,15 +2031,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 28
-  m_fontSizeBase: 28
+  m_fontSize: 21
+  m_fontSizeBase: 21
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 21
   m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1

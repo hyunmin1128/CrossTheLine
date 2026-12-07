@@ -14,7 +14,9 @@ namespace CrossTheLine.Minigames.Temple
 
         public SpriteRenderer artwork;
         int resistance;
-        float exitSpeed, feedback;
+        const float FlinchSeconds = .12f;
+        float exitSpeed, feedback, flinchDirection;
+        Vector3 artworkRestLocalPosition;
         bool pixelAligned;
         float pixelSize, flapTime;
         Sprite flightSprite;
@@ -32,6 +34,7 @@ namespace CrossTheLine.Minigames.Temple
         public void Setup(TempleClearingGame.Role role, TempleClearingGame.Appearance appearance, int variant, float pixelSize)
         {
             Role = role;
+            artworkRestLocalPosition = artwork.transform.localPosition;
             this.pixelSize = pixelSize;
             resistance = appearance.resistance;
             exitSpeed = appearance.exitSpeed;
@@ -69,8 +72,9 @@ namespace CrossTheLine.Minigames.Temple
             }
         }
 
-        public void AlignPixels(Vector3 gridOrigin, float pixelSize)
+        public void AlignPixels(Vector3 gridOrigin, float pixelSize, bool showFlinch = true)
         {
+            Vector3 flinch = showFlinch ? FlinchOffset(pixelSize) : Vector3.zero;
             float lift = doveReleased && (relocating || IsLeaving) ? .24f + Mathf.Sin(flapTime * 18) * .09f : 0;
             if (pixelAligned && showingMovement)
             {
@@ -82,17 +86,28 @@ namespace CrossTheLine.Minigames.Temple
                 artwork.transform.position = new Vector3(
                     gridOrigin.x + Mathf.Round((x - gridOrigin.x) / pixelSize) * pixelSize,
                     gridOrigin.y + Mathf.Round((y - gridOrigin.y) / pixelSize) * pixelSize,
-                    transform.position.z);
+                    transform.position.z) + flinch;
                 return;
             }
-            if (pixelAligned) TempleClearingGame.AlignArtwork(artwork, transform.position, .55f + lift, gridOrigin, pixelSize);
+            if (pixelAligned)
+                TempleClearingGame.AlignArtwork(artwork, transform.position, .55f + lift, gridOrigin, pixelSize);
+            else
+                artwork.transform.localPosition = artworkRestLocalPosition;
+            artwork.transform.position += flinch;
         }
 
-        public bool ApplyPressure(Rect playBounds, Vector2 exit)
+        Vector3 FlinchOffset(float pixelSize)
+        {
+            int pixels = Mathf.CeilToInt(Mathf.Clamp01(feedback / FlinchSeconds) * 3);
+            return new Vector3(flinchDirection * pixels, pixels > 1 ? 1 : 0, 0) * pixelSize;
+        }
+
+        public bool ApplyPressure(Rect playBounds, Vector2 exit, float attackerX)
         {
             if (IsLeaving) return false;
             resistance--;
-            feedback = .18f;
+            feedback = FlinchSeconds;
+            flinchDirection = transform.position.x < attackerX ? -1 : 1;
             if (Role == TempleClearingGame.Role.Dove && !doveReleased && flightSprite)
             {
                 if (resistance > 0) return true;
@@ -135,8 +150,8 @@ namespace CrossTheLine.Minigames.Temple
         public bool Advance(float dt, Vector3 exit)
         {
             feedback = Mathf.Max(0, feedback - dt);
-            artwork.color = IsLeaving ? new Color(.72f,.9f,1) :
-                relocating ? new Color(1,.88f,.55f) : feedback > 0 ? new Color(1,.8f,.54f) : Color.white;
+            artwork.color = feedback > 0 ? new Color(1, .8f, .54f) :
+                IsLeaving ? new Color(.72f, .9f, 1) : relocating ? new Color(1, .88f, .55f) : Color.white;
             if (relocating)
             {
                 MoveAway(dt, retreatTarget, Mathf.Max(2.7f, exitSpeed * 1.5f));
