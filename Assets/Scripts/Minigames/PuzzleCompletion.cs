@@ -10,9 +10,9 @@ namespace CrossTheLine.Minigames
         [SerializeField] TMP_FontAsset silverFont;
         [SerializeField] AudioClip clearSound;
         [SerializeField] string nextScene;
-        [SerializeField] bool slidingPlaceholder;
         [SerializeField, Min(.01f)] float fadeSeconds = .25f;
         [SerializeField, Min(.01f)] float growSeconds = .55f;
+        [SerializeField, Range(.1f, 1)] float artworkStartScale = .55f;
 
         AudioSource clearAudio;
         RectTransform screen;
@@ -32,21 +32,12 @@ namespace CrossTheLine.Minigames
             clearAudio.volume = .42f;
             if (clearSound && clearSound.loadState == AudioDataLoadState.Unloaded)
                 clearSound.LoadAudioData();
-
-            if (slidingPlaceholder)
-                CreateScreen("Sliding puzzle\nSpace to continue");
         }
 
         void Update()
         {
-            if (slidingPlaceholder && !shown && ClearPressed)
-            {
-                Destroy(screen.gameObject);
-                Show(null);
-            }
-
             Keyboard keyboard = Keyboard.current;
-            if (leaving || !(ready || slidingPlaceholder && !shown) || keyboard == null)
+            if (leaving || !ready || keyboard == null)
                 return;
             if (!keyboard.eKey.wasPressedThisFrame && !keyboard.spaceKey.wasPressedThisFrame &&
                 !keyboard.enterKey.wasPressedThisFrame && !keyboard.numpadEnterKey.wasPressedThisFrame)
@@ -78,6 +69,7 @@ namespace CrossTheLine.Minigames
             cover.anchorMax = Vector2.one;
             var black = cover.gameObject.AddComponent<UnityEngine.UI.Image>();
             black.color = Color.black;
+            black.raycastTarget = false;
             prompt.gameObject.SetActive(false);
             if (clearSound)
                 clearAudio.Play();
@@ -102,7 +94,7 @@ namespace CrossTheLine.Minigames
             background.anchorMax = Vector2.one;
             background.gameObject.AddComponent<UnityEngine.UI.Image>().color = Color.black;
 
-            var label = MakeRect(screen, "Continue", new Vector2(480, 70), new Vector2(0, slidingPlaceholder && !shown ? 0 : -231))
+            var label = MakeRect(screen, "Continue", new Vector2(480, 70), new Vector2(0, -231))
                 .gameObject.AddComponent<TextMeshProUGUI>();
             label.font = silverFont;
             label.fontSize = 30;
@@ -114,7 +106,7 @@ namespace CrossTheLine.Minigames
         IEnumerator Animate(UnityEngine.UI.Image black, RectTransform picture, TextMeshProUGUI prompt)
         {
             if (picture)
-                picture.localScale = Vector3.one * .55f;
+                picture.localScale = Vector3.one * artworkStartScale;
             yield return null;
 
             float duration = Mathf.Max(fadeSeconds, growSeconds);
@@ -124,7 +116,7 @@ namespace CrossTheLine.Minigames
                 if (picture)
                 {
                     float progress = Mathf.Clamp01(elapsed / growSeconds);
-                    picture.localScale = Vector3.one * Mathf.SmoothStep(.55f, 1, progress);
+                    picture.localScale = Vector3.one * Mathf.SmoothStep(artworkStartScale, 1, progress);
                 }
                 yield return null;
             }

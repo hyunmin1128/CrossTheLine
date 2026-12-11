@@ -24,7 +24,7 @@ namespace CrossTheLine
         [Min(1f)] public float nameZoom = 2.4f;
         public Vector2 nameFocusPosition = new Vector2(.5f, .5f);
         public Color nameNormalColor = Color.white;
-        public Color nameFocusColor = new Color(.82f, .61f, .32f, 1f);
+        public Color nameFocusColor = new Color32(198, 40, 40, 255);
         [Min(0f)] public float nameFocusHold = 1.5f;
         [Min(.1f)] public float nameDissolveSeconds = 1.8f;
         [Min(0f)] public float nameScatterDistance = 140f;
@@ -141,7 +141,7 @@ namespace CrossTheLine
         void PreviewIntroduction() => PreviewAt(NameStart + Fade);
         [ContextMenu("Preview/5a - Full name")]
         void PreviewFullName() => PreviewAt(JesusRevealStart + Fade);
-        [ContextMenu("Preview/5b - Jesus in gold")]
+        [ContextMenu("Preview/5b - Jesus name highlight")]
         void PreviewNameFocus() => PreviewAt(DissolveStart - .1f);
         [ContextMenu("Preview/5c - Jesus fragments")]
         void PreviewNameFragments() => PreviewAt(DissolveStart + nameDissolveSeconds * .5f);
