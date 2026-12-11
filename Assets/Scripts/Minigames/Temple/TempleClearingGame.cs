@@ -16,6 +16,7 @@ namespace CrossTheLine.Minigames.Temple
         {
             [Min(1)] public int sets = 1;
             public Role[] additionalPeople;
+            public bool walkInFromAlternatingSides;
             [Min(1)] public float timeLimit = 150;
             [Min(0)] public float lastArrival = 105;
             [Range(2, 3)] public int arrivalGroups = 2;
@@ -557,11 +558,13 @@ namespace CrossTheLine.Minigames.Temple
             bool courtyardNearlyClear = InCourtyard <= EarlyArrivalThreshold && WaveElapsed - lastGroupTime >= MinimumGroupGap;
             if (groupsSpawned > 0 && WaveElapsed < deadline && !courtyardNearlyClear) return;
             int groupEnd = Mathf.CeilToInt(arrivals.Count * (groupsSpawned + 1f) / groups);
+            int groupStart = spawned;
             while (spawned < groupEnd)
             {
                 Role role = arrivals[spawned];
                 var appearance = appearances[(int)role];
-                var position = ArrivalPosition();
+                bool walkIn = wave.walkInFromAlternatingSides && groupsSpawned > 0;
+                var position = walkIn ? ReinforcementPosition(spawned - groupStart, groupEnd - groupStart) : ArrivalPosition();
                 var actor = Instantiate(actorPrefab, position, Quaternion.identity, crowdRoot);
                 actor.name = role.ToString();
                 actor.Setup(role, appearance, spawned, sceneCamera ? WorldPixelSize : 0);
@@ -580,11 +583,24 @@ namespace CrossTheLine.Minigames.Temple
                     _ => null
                 });
                 if (role == Role.Dove) actor.SetDoveFlight(doveFlightSprite, releasedDoveHp);
+                if (walkIn)
+                {
+                    float inward = groupsSpawned % 2 == 1 ? -1 : 1;
+                    actor.EnterCourtyard(position + Vector2.right * inward * (1.5f + .45f * ((spawned - groupStart) % 3)));
+                }
                 crowd.Add(actor);
                 spawned++;
             }
             groupsSpawned++;
             lastGroupTime = WaveElapsed;
+        }
+
+        Vector2 ReinforcementPosition(int index, int count)
+        {
+            float y = Mathf.Lerp(playBounds.yMin + .65f, playBounds.yMax - .55f, (index + 1f) / (count + 1f));
+            bool fromRight = groupsSpawned % 2 == 1;
+            float edge = fromRight ? playBounds.xMax : playBounds.xMin;
+            return new Vector2(edge + (fromRight ? .55f : -.55f) + (fromRight ? 1 : -1) * .42f * (index % 3), y);
         }
 
         Vector2 ArrivalPosition()

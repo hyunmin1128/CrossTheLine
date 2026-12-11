@@ -252,11 +252,12 @@ MonoBehaviour:
     timeLimit: 150
     lastArrival: 105
     arrivalGroups: 2
-  - sets: 3
+  - sets: 5
     additionalPeople: 0800000004000000i
-    timeLimit: 150
+    walkInFromAlternatingSides: 1
+    timeLimit: 180
     lastArrival: 105
-    arrivalGroups: 2
+    arrivalGroups: 3
   - sets: 4
     additionalPeople: 090000000400000005000000i
     timeLimit: 150

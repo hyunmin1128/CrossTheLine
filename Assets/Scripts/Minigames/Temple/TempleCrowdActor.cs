@@ -26,6 +26,8 @@ namespace CrossTheLine.Minigames.Temple
         bool showingMovement;
         int releasedDoveHp;
         Vector2 retreatTarget;
+        Vector2 arrivalTarget;
+        bool arriving;
         bool doveReleased, relocating;
         Sprite fragmentSprite;
         public TempleClearingGame.Role Role { get; private set; }
@@ -102,9 +104,16 @@ namespace CrossTheLine.Minigames.Temple
             return new Vector3(flinchDirection * pixels, pixels > 1 ? 1 : 0, 0) * pixelSize;
         }
 
+        public void EnterCourtyard(Vector2 destination)
+        {
+            arrivalTarget = destination;
+            arriving = true;
+        }
+
         public bool ApplyPressure(Rect playBounds, Vector2 exit, float attackerX)
         {
             if (IsLeaving) return false;
+            arriving = false;
             resistance--;
             feedback = FlinchSeconds;
             flinchDirection = transform.position.x < attackerX ? -1 : 1;
@@ -160,6 +169,11 @@ namespace CrossTheLine.Minigames.Temple
             else if (IsLeaving)
             {
                 MoveAway(dt, exit, exitSpeed * (doveReleased ? 1.7f : 1));
+            }
+            else if (arriving)
+            {
+                MoveAway(dt, arrivalTarget, 2.8f);
+                arriving = ((Vector2)transform.position - arrivalTarget).sqrMagnitude > .0025f;
             }
             else if (showingMovement)
             {
