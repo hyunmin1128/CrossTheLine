@@ -20,6 +20,8 @@ namespace CrossTheLine.Minigames
         public AttackPhase CurrentPhase{get;private set;}
         public bool Choreographed{get;private set;}
         public bool RangeVisible=>range&&range.enabled;
+        internal Vector2 TrackingXRange => new Vector2(minX,maxX);
+        internal float TrackingSeconds => Mathf.Max(.1f,followSeconds)+Mathf.Max(.1f,lockSeconds);
         FastingTopDownHazard hazard;
         FastingTopDownGame game;
         LineRenderer trail,range,rangeFill;
@@ -85,7 +87,7 @@ namespace CrossTheLine.Minigames
                 if(clock+0.00001f<duration){RefreshLines();return false;}
                 clock=0;
                 if(CurrentPhase==AttackPhase.Following){CurrentPhase=AttackPhase.Preparing;game.PlayReaperLaugh(this);ShowFrame(0);}
-                else{CurrentPhase=AttackPhase.Dashing;game.PlayObstacleSound(swingSound,swingSoundVolume);ShowFrame(firstSwingFrame);hazard.warning=0;hazard.velocity=Vector2.down*Mathf.Max(1,dashSpeed);}
+                else{CurrentPhase=AttackPhase.Dashing;ShowFrame(firstSwingFrame);hazard.warning=0;hazard.velocity=Vector2.down*Mathf.Max(1,dashSpeed);hazard.PlayVisibleSound(game.gameCamera,swingSound,swingSoundVolume);}
                 if(remaining<=0)break;
             }
             RefreshLines();travelSeconds=CurrentPhase==AttackPhase.Dashing?remaining:0;return travelSeconds>0;

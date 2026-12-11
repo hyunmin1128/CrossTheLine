@@ -9,6 +9,7 @@ namespace CrossTheLine.Minigames
     {
         [Header("배경음 · 공통 효과음")]
         [SerializeField] AudioClip desertMusic, caveMusic, ruinsMusic, finalMusic, alternateFinalMusic;
+        [SerializeField, Range(0,1)] float stageMusicVolume = .42f;
         [SerializeField] AudioClip waterDrink, shieldBreak;
         [Header("미니게임 진행 효과음")]
         [SerializeField] AudioClip successStage, changeStage, completeMinigame, getItem, feverLoop;
@@ -199,7 +200,14 @@ namespace CrossTheLine.Minigames
             }
             else if(root<=0)
             {
-                Vector2 motion=Vector2.ClampMagnitude(direction,1)*settings.manualMoveSpeed*(prayerEngaged?settings.prayerMoveMultiplier:1)*(slow>0?.55f:thornSlow>0?settings.thornMoveMultiplier:1)*(waterBoost>0?1.3f:1)*dt;
+                Vector2 input = Vector2.ClampMagnitude(direction, 1);
+                Vector2 motion = input * settings.manualMoveSpeed;
+                // Offset the automatic advance when the player moves backward.
+                if (input.y < 0)
+                    motion.y += input.y * (CurrentSpeed - settings.manualMoveSpeed * .1f);
+                motion *= (prayerEngaged ? settings.prayerMoveMultiplier : 1)
+                    * (slow > 0 ? .55f : thornSlow > 0 ? settings.thornMoveMultiplier : 1)
+                    * (waterBoost > 0 ? 1.3f : 1) * dt;
                 Vector2 target=player.position;target.x=playArea?playArea.Clamp(target+new Vector2(motion.x,0)).x:Mathf.Clamp(target.x+motion.x,-6.7f,6.7f);
                 if(CanMove(target))player.position=target;else Message="바위에 막힘 · 다른 방향으로 피하세요";
                 target=player.position;target.y=playArea?playArea.Clamp(target+new Vector2(0,CurrentSpeed*dt+motion.y)).y:Mathf.Max(0,target.y+CurrentSpeed*dt+motion.y);
@@ -388,6 +396,7 @@ namespace CrossTheLine.Minigames
 
         void PlayHazardAppearance(FastingTopDownHazard hazard)
         {
+            if (hazard.stopAppearanceSoundOffscreen) return;
             if (hazard.kind == FastingTopDownHazard.Kind.Bat) AudioPlayback.PlayCue(hazard.appearanceSound, .45f, hazard.appearanceSoundVolume, replace:false);
             else PlayObstacleSound(hazard.appearanceSound, hazard.appearanceSoundVolume);
         }
@@ -414,7 +423,7 @@ namespace CrossTheLine.Minigames
                 _ => useAlternateFinalMusic && alternateFinalMusic ? alternateFinalMusic : finalMusic
             };
             if (StageIndex == 3) useAlternateFinalMusic = !useAlternateFinalMusic;
-            AudioPlayback.SetMusic(clip);
+            AudioPlayback.SetMusic(clip, stageMusicVolume);
         }
 
         void ApplyStage(bool first){ApplyStageConfiguration();batDragRemaining=0;ResetCaveOpening();if(!first)UpdateStageMusic();if(caveVisionMask)caveVisionMask.Clear();thornSlow=0;prayerHeldFor=0;Praying=false;CacheMapStarts();gateArmed=false;gate.gameObject.SetActive(false);for(int n=0;n<entities.Length;n++)if(entities[n])entities[n].transform.position=entityStarts[n];for(int n=0;n<backgrounds.Length;n++)if(backgrounds[n])backgrounds[n].transform.position=backgroundStarts[n];ClearHazards();cameraY=2.5f;wave=1.5f;waveNumber=lastVisionWave=0;slow=root=prayerLock=vision=0;transition.color=Color.clear;gate.position=new Vector3(0,settings.stageLength);foreach(var e in entities){if(!e)continue;e.SetUsed(false);e.gameObject.SetActive(false);if(e.stage==StageIndex)PlaceEntity(e,true);}if(encounterDirector)encounterDirector.ResetEncounter();Color[] colors={Color.white,new Color(.4f,.45f,.62f),new Color(.65f,.59f,.55f),new Color(.75f,.37f,.28f)};ApplyStageBackgrounds(colors[StageIndex]);Message=first?"WASD 이동 · Space 기도 · E 수통":$"{settings.places[StageIndex]} · 지침 1칸 회복";Follow();}
@@ -447,15 +456,30 @@ namespace CrossTheLine.Minigames
         public void Refresh(){if(!heading)return;int day=CurrentDay;heading.text=$"{settings.places[StageIndex]} · Day {day}/40";prayerFill.fillAmount=Mathf.Clamp01(Prayer/PrayerTarget);status.text="";items.text="";help.text="";RefreshHealthHearts();feet.color=new Color(1,1,1,.75f);float opacity=StageIndex>0&&vision>0&&!caveVisionMask?settings.visionOpacity:0;foreach(var p in visionPanels)p.color=new Color(.03f,.025f,.06f,opacity);float halfHeight=gameCamera.orthographicSize,halfWidth=halfHeight*gameCamera.aspect;Vector3 screen=gameCamera.orthographic?new Vector3(.5f+(player.position.x-gameCamera.transform.position.x)/(2*halfWidth),.5f+(player.position.y-gameCamera.transform.position.y)/(2*halfHeight)):gameCamera.WorldToViewportPoint(player.position);float cx=Mathf.Clamp01(screen.x),cy=Mathf.Clamp01(screen.y),halfX=.11f,halfY=.22f;if(caveVisionMask){var at=playerBody.bounds.center;caveVisionMask.Set(StageIndex>0&&vision>0?1:0,new Vector2(.5f+(at.x-gameCamera.transform.position.x)/(2*halfWidth),.5f+(at.y-gameCamera.transform.position.y)/(2*halfHeight)),gameCamera);}SetPanel(0,new Vector2(0,0),new Vector2(Mathf.Max(0,cx-halfX),1));SetPanel(1,new Vector2(Mathf.Min(1,cx+halfX),0),Vector2.one);SetPanel(2,new Vector2(cx-halfX,0),new Vector2(cx+halfX,Mathf.Max(0,cy-halfY)));SetPanel(3,new Vector2(cx-halfX,Mathf.Min(1,cy+halfY)),new Vector2(cx+halfX,1));}
         MaterialPropertyBlock flashProperties;
         void RefreshInvulnerability(){if(!playerBody)return;if(flashProperties==null)flashProperties=new MaterialPropertyBlock();playerBody.color=new Color(1,1,1,hitFeedback?hitFeedback.ArtworkOpacity:1);playerBody.GetPropertyBlock(flashProperties);flashProperties.SetFloat("_Flash",grace>0&&Mathf.FloorToInt(Elapsed*12)%2==0?1:0);playerBody.SetPropertyBlock(flashProperties);}
-        bool PickupPathClear(FastingTopDownHazard h){foreach(var e in entities)if(e&&e.gameObject.activeSelf&&!e.consumed&&e.kind!=FastingTopDownEntity.Kind.Cover&&PathOverlaps(h,e))return false;return true;}
+        bool PickupPathClear(FastingTopDownHazard h){foreach(var e in entities)if(e&&e.stage==StageIndex&&e.gameObject.activeSelf&&!e.consumed&&e.kind!=FastingTopDownEntity.Kind.Cover&&PathOverlaps(h,e))return false;return true;}
         bool PickupPositionClear(FastingTopDownEntity e){foreach(var h in hazards)if(h&&!h.spent&&PathOverlaps(h,e))return false;return true;}
         bool PathOverlaps(FastingTopDownHazard h,FastingTopDownEntity e)
         {
-            float duration=Mathf.Clamp((e.transform.position.y-player.position.y+8)/CurrentSpeed,0,30);
-            Vector2 a=h.CollisionCenter,b=a+h.velocity*duration;
-            float growth=h.MaximumApproachScale;
-            Vector2 half=h.size*growth*.5f+e.footprint*.5f+Vector2.one*.35f;
-            Vector2 relative=(Vector2)e.transform.position-a,d=b-a;float enter=0,leave=1;
+            Bounds pickup = e.PickupBounds;
+            Bounds obstacle = h.RoadVisualBounds;
+            obstacle.Encapsulate(new Bounds(h.CollisionCenter,h.size*h.MaximumApproachScale));
+            if (h.riseTriggerDistance > 0)
+                obstacle.Encapsulate(new Vector3(obstacle.center.x,h.CollisionCenter.y+obstacle.extents.y,0));
+            pickup.Expand(new Vector3(1.2f,1.2f,0));
+            var sweep=h.GetComponent<FastingReaperSweep>();
+            if (sweep && sweep.Choreographed && sweep.CurrentPhase != FastingReaperSweep.AttackPhase.Dashing)
+            {
+                var range=sweep.TrackingXRange;
+                float left=range.x+obstacle.min.x-h.transform.position.x;
+                float right=range.y+obstacle.max.x-h.transform.position.x;
+                float bottom=gameCamera.transform.position.y-gameCamera.orthographicSize-3;
+                float top=obstacle.max.y+CurrentSpeed*sweep.TrackingSeconds;
+                return pickup.max.x>=left&&pickup.min.x<=right&&pickup.max.y>=bottom&&pickup.min.y<=top;
+            }
+            float duration=Mathf.Clamp((pickup.max.y-player.position.y+8)/Mathf.Max(.1f,CurrentSpeed),0,h.lifetime);
+            Vector2 half=(Vector2)obstacle.extents+(Vector2)pickup.extents;
+            Vector2 relative=pickup.center-obstacle.center,d=h.velocity*duration;
+            float enter=0,leave=1;
             for(int axis=0;axis<2;axis++){if(Mathf.Abs(d[axis])<.0001f){if(Mathf.Abs(relative[axis])>half[axis])return false;}else{float lo=(relative[axis]-half[axis])/d[axis],hi=(relative[axis]+half[axis])/d[axis];if(lo>hi){float temp=lo;lo=hi;hi=temp;}enter=Mathf.Max(enter,lo);leave=Mathf.Min(leave,hi);if(enter>leave)return false;}}return true;
         }
         void SetPanel(int i,Vector2 min,Vector2 max){var r=visionPanels[i].rectTransform;r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;}

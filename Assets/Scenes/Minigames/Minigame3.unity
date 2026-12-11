@@ -432,6 +432,18 @@ MonoBehaviour:
   exitMarker: {fileID: 796047877}
   sceneCamera: {fileID: 2101711104}
   playerArt: {fileID: 1487356393}
+  playerWalkFrames:
+  - {fileID: -5091424132334543256, guid: 56b582ad25ddcfc4ca694c1beb5cb6fc, type: 3}
+  - {fileID: 2429849073120293243, guid: 56b582ad25ddcfc4ca694c1beb5cb6fc, type: 3}
+  - {fileID: 6381164932013200111, guid: 56b582ad25ddcfc4ca694c1beb5cb6fc, type: 3}
+  - {fileID: -2967684967442685480, guid: 56b582ad25ddcfc4ca694c1beb5cb6fc, type: 3}
+  - {fileID: 8615170223266269225, guid: 56b582ad25ddcfc4ca694c1beb5cb6fc, type: 3}
+  playerWalkFrameSeconds:
+  - 0.1
+  - 0.075
+  - 0.085
+  - 0.1
+  - 0.075
   whipSprite: {fileID: -7634886304457047279, guid: cbd454303611fd5409ca8567e442f3e5, type: 3}
   whipSwingFrames:
   - {fileID: -1975179400201368428, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}

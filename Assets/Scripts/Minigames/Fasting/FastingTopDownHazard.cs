@@ -9,6 +9,13 @@ namespace CrossTheLine.Minigames
         [Tooltip("처음 화면에 들어올 때 한 번 재생합니다.")]
         public AudioClip appearanceSound;
         [Range(0,1)] public float appearanceSoundVolume = .35f;
+        [Tooltip("장애물이 게임 화면에서 벗어나면 등장음을 멈춥니다.")]
+        public bool stopAppearanceSoundOffscreen;
+        [Range(0,1)] public float appearanceExitFadeFraction;
+        Camera appearanceCamera;
+        AudioSource appearanceSource;
+        float visibleSoundVolume;
+        bool appearancePlayed;
         public AudioClip hitSound;
         [Range(0,1)] public float hitSoundVolume = .65f;
         public Vector2 size=new Vector2(1.7f,1),velocity;
@@ -27,9 +34,9 @@ namespace CrossTheLine.Minigames
         public void HideOutsideRoad(){body.enabled=false;if(secondBody)secondBody.enabled=false;}
         public bool TrackVisibility(Camera camera,float dt)
         {
-            float hh=camera.orthographicSize,hw=hh*camera.aspect;var p=camera.transform.position;var b=body.bounds;
+            if (stopAppearanceSoundOffscreen && dt > 0) appearanceCamera = camera;
             bool firstVisibleFrame = false;
-            if (dt > 0 && b.max.x >= p.x-hw && b.min.x <= p.x+hw && b.max.y >= p.y-hh && b.min.y <= p.y+hh)
+            if (dt > 0 && OverlapsView(camera))
             {
                 firstVisibleFrame = visibleSeconds == 0;
                 visibleSeconds += dt;
@@ -37,7 +44,70 @@ namespace CrossTheLine.Minigames
             var color=body.color;color.a=1;body.color=color;if(secondBody)secondBody.color=color;
             return firstVisibleFrame;
         }
-        public Vector2 RoadVisualRange
+        bool OverlapsView(Camera camera)
+        {
+            float hh=camera.orthographicSize,hw=hh*camera.aspect;var p=camera.transform.position;var b=body.bounds;
+            return b.max.x >= p.x-hw && b.min.x <= p.x+hw && b.max.y >= p.y-hh && b.min.y <= p.y+hh;
+        }
+
+        void LateUpdate()
+        {
+            if (!appearanceCamera) return;
+            float gain = AppearanceGain(body);
+            if (appearanceExitFadeFraction > 0 && secondBody)
+                gain = Mathf.Max(gain, AppearanceGain(secondBody));
+            if (gain <= 0)
+            {
+                if (appearanceSource && appearanceSource.isPlaying) appearanceSource.Stop();
+                return;
+            }
+            if (appearanceSource)
+            {
+                appearanceSource.volume = visibleSoundVolume * gain;
+                return;
+            }
+            if (appearancePlayed || !appearanceSound) return;
+
+            appearancePlayed = true;
+            PlayVisibleSound(appearanceCamera, appearanceSound, appearanceSoundVolume);
+        }
+
+        internal void PlayVisibleSound(Camera camera, AudioClip clip, float volume)
+        {
+            if (!clip || !camera) return;
+            appearanceCamera = camera;
+            if (!appearanceSource)
+            {
+                appearanceSource = gameObject.AddComponent<AudioSource>();
+                appearanceSource.playOnAwake = false;
+                appearanceSource.spatialBlend = 0;
+            }
+            visibleSoundVolume = volume;
+            appearanceSource.clip = clip;
+            appearanceSource.volume = volume * AppearanceGain(body);
+            appearanceSource.Play();
+        }
+
+        float AppearanceGain(SpriteRenderer renderer)
+        {
+            if (!renderer.enabled) return 0;
+            var bounds = renderer.bounds;
+            var center = appearanceCamera.transform.position;
+            float halfHeight = appearanceCamera.orthographicSize;
+            float halfWidth = halfHeight * appearanceCamera.aspect;
+            float left = bounds.max.x - (center.x - halfWidth);
+            float right = center.x + halfWidth - bounds.min.x;
+            float bottom = bounds.max.y - (center.y - halfHeight);
+            float top = center.y + halfHeight - bounds.min.y;
+            if (left <= 0 || right <= 0 || bottom <= 0 || top <= 0) return 0;
+            if (appearanceExitFadeFraction <= 0) return 1;
+
+            bool sideways = Mathf.Abs(velocity.x) > .01f;
+            float remaining = sideways ? (velocity.x > 0 ? right : left) : bottom;
+            float fadeDistance = (sideways ? bounds.size.x : bounds.size.y) * appearanceExitFadeFraction;
+            return Mathf.SmoothStep(0, 1, remaining / Mathf.Max(.001f, fadeDistance));
+        }
+        public Bounds RoadVisualBounds
         {
             get
             {
@@ -49,16 +119,18 @@ namespace CrossTheLine.Minigames
                     float radius=new Vector2(Mathf.Abs(bounds.center.x)+bounds.extents.x,Mathf.Abs(bounds.center.y)+bounds.extents.y).magnitude;
                     bounds=new Bounds(Vector3.zero,new Vector3(radius*2,radius*2,0));
                 }
-                var range=WorldXRange(body.transform,bounds);
-                if(secondBody){var second=WorldXRange(secondBody.transform,bounds);range.x=Mathf.Min(range.x,second.x);range.y=Mathf.Max(range.y,second.y);}
-                return range;
+                var worldBounds=WorldBounds(body.transform,bounds);
+                if(secondBody)worldBounds.Encapsulate(WorldBounds(secondBody.transform,bounds));
+                return worldBounds;
             }
         }
-        static Vector2 WorldXRange(Transform at,Bounds bounds)
+        public Vector2 RoadVisualRange => new Vector2(RoadVisualBounds.min.x, RoadVisualBounds.max.x);
+        static Bounds WorldBounds(Transform at,Bounds bounds)
         {
-            float center=at.TransformPoint(bounds.center).x;
-            float extent=Mathf.Abs(at.TransformVector(Vector3.right*bounds.extents.x).x)+Mathf.Abs(at.TransformVector(Vector3.up*bounds.extents.y).x);
-            return new Vector2(center-extent,center+extent);
+            Vector3 x=at.TransformVector(Vector3.right*bounds.extents.x);
+            Vector3 y=at.TransformVector(Vector3.up*bounds.extents.y);
+            return new Bounds(at.TransformPoint(bounds.center), new Vector3(
+                Mathf.Abs(x.x)+Mathf.Abs(y.x), Mathf.Abs(x.y)+Mathf.Abs(y.y), 0)*2);
         }
         public float collisionHeight;
         public bool scrollOnly,rotateRollingRock=true;

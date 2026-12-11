@@ -56,6 +56,10 @@ namespace CrossTheLine.Minigames.Fishing
         NetFishingSession.Phase previous;
         [Header("Audio")]
         [SerializeField] AudioClip fishingMusic, bubbleSound, splashSound;
+        [SerializeField, Range(0,1)] float fishingMusicVolume = .85f;
+        [SerializeField, Range(0,1)] float castEffectVolume = .15f;
+        [SerializeField, Range(0,1)] float splashEffectVolume = .12f;
+        [SerializeField, Range(0,1)] float bubbleEffectVolume = .16f;
         [SerializeField] AudioClip[] castSounds;
         [SerializeField] AudioClip normalBiteSound, legendBiteSound, fishLostSound, haulSound, ropeSound;
         float nextRopeSoundTime;
@@ -92,7 +96,7 @@ namespace CrossTheLine.Minigames.Fishing
             pullingAnimationTime=0;
             audioPlayback?.Stop();nextCastSound=0;Paused=false;ActiveSpot=0;ResetSpotTimer();boat.position=boatRest;previous=Session.State;Refresh();
         }
-        public void StartGame(){Session.Start();AudioPlayback.SetMusic(fishingMusic);Refresh();}
+        public void StartGame(){Session.Start();AudioPlayback.SetMusic(fishingMusic,fishingMusicVolume);Refresh();}
         public void TogglePause(){if(Session==null||Session.State==NetFishingSession.Phase.Introduction||Session.State==NetFishingSession.Phase.Complete)return;Paused=!Paused;audioPlayback?.SetPaused(Paused);Refresh();}
         void Update()
         {
@@ -150,7 +154,7 @@ namespace CrossTheLine.Minigames.Fishing
             castLanding=GetCastLanding();
             if (castSounds != null && castSounds.Length > 0)
             {
-                AudioPlayback.PlayEffect(castSounds[nextCastSound]);
+                AudioPlayback.PlayEffect(castSounds[nextCastSound], castEffectVolume);
                 nextCastSound = (nextCastSound + 1) % castSounds.Length;
             }
             return true;
@@ -201,8 +205,6 @@ namespace CrossTheLine.Minigames.Fishing
             if(!CurrentFish)return;
             var icon=fishRect.GetComponent<UnityEngine.UI.Image>();
             icon.sprite=CurrentFish;icon.preserveAspect=true;
-            if (gaugeCanvasUnitsPerPixel > 0)
-                fishRect.sizeDelta = CurrentFish.rect.size * gaugeCanvasUnitsPerPixel;
             if(resultFishImage){resultFishImage.sprite=CurrentFish;resultFishImage.preserveAspect=true;}
         }
         public void Tick(float dt,Vector2 direction,bool cast,bool tap,bool advance=false)
@@ -241,8 +243,8 @@ namespace CrossTheLine.Minigames.Fishing
                 switch (Session.State)
                 {
                     case NetFishingSession.Phase.Waiting:
-                        AudioPlayback.PlayEffect(splashSound);
-                        AudioPlayback.SetPhaseAudio(bubbleSound);
+                        AudioPlayback.PlayEffect(splashSound, splashEffectVolume);
+                        AudioPlayback.SetPhaseAudio(bubbleSound, bubbleEffectVolume);
                         break;
                     case NetFishingSession.Phase.Bite:
                         AudioPlayback.SetPhaseAudio(Session.IsLegend ? legendBiteSound : normalBiteSound);
@@ -337,18 +339,24 @@ namespace CrossTheLine.Minigames.Fishing
             if (netHitHighlight > 0)
                 netFill.color = Color.Lerp(netFill.color, new Color(1f, .38f, .20f), netHitHighlight / .25f);
             var track = (RectTransform)fishRect.parent;
-            float padding = Mathf.Max(2, gaugeCanvasUnitsPerPixel);
-            float borderInset = Mathf.Clamp(padding / Mathf.Max(1, track.rect.height), 0, .45f);
+            // The 36x116 frame slice includes one transparent pixel and one border pixel.
+            const float sideInset = 2f / 36f;
+            const float borderInset = 2f / 116f;
+            float usableWidth = Mathf.Max(1, track.rect.width * (1-2*sideInset));
             float usableHeight = Mathf.Max(1, track.rect.height * (1-2*borderInset));
+            if (CurrentFish && gaugeCanvasUnitsPerPixel > 0)
+            {
+                Vector2 nativeSize = CurrentFish.rect.size * gaugeCanvasUnitsPerPixel;
+                float fit = Mathf.Min(1f, Mathf.Min(usableWidth/nativeSize.x, usableHeight/nativeSize.y));
+                Vector2 fittedSize = nativeSize * fit;
+                if (fishRect.sizeDelta != fittedSize) fishRect.sizeDelta = fittedSize;
+            }
             Session.FishTrackInset = Mathf.Clamp01(fishRect.rect.height * .5f / usableHeight);
             var zone = zoneRect.GetComponent<UnityEngine.UI.Image>();
             zone.type = UnityEngine.UI.Image.Type.Simple;
             zone.preserveAspect = false;
             float zoneBottom = Mathf.Lerp(borderInset, 1-borderInset, Session.Zone-Session.ZoneHeight*.5f);
             float zoneTop = Mathf.Lerp(borderInset, 1-borderInset, Session.Zone+Session.ZoneHeight*.5f);
-            float sideInset = gaugeCanvasUnitsPerPixel > 0 && zone.sprite
-                ? Mathf.Max(0, (1-zone.sprite.rect.width*gaugeCanvasUnitsPerPixel/track.rect.width)*.5f)
-                : .08f;
             zoneRect.anchorMin = new Vector2(sideInset, zoneBottom);
             zoneRect.anchorMax = new Vector2(1-sideInset, zoneTop);
             zoneRect.offsetMin = zoneRect.offsetMax = Vector2.zero;
@@ -365,7 +373,7 @@ namespace CrossTheLine.Minigames.Fishing
             }
             if(fighting&&Session.LegendWarning)
             {
-                float shake = Mathf.Clamp((track.rect.width - fishRect.rect.width) * .5f - padding, 0, 4);
+                float shake = Mathf.Clamp((usableWidth - fishRect.rect.width) * .5f, 0, 4);
                 fishRect.anchoredPosition = new Vector2(Mathf.Sin(Session.FightTime*72)*shake,0);
             }
             timerText.text=$"Time Left: {Mathf.CeilToInt(Mathf.Max(0,Session.CatchLimitSeconds-Session.FightTime))}s";

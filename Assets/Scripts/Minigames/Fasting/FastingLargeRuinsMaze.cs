@@ -50,7 +50,6 @@ namespace CrossTheLine.Minigames
                     return true;
                 }
             }
-            lastMazePage = pageIndex;
             int id = ++nextFormationId;
             var pending = new List<FastingTopDownHazard>();
             foreach (var wall in page.walls)
@@ -71,6 +70,16 @@ namespace CrossTheLine.Minigames
                     pending.Add(hazard);
                 }
             }
+            if (pending.Exists(wall => !PickupPathClear(wall)))
+            {
+                foreach (var wall in pending)
+                {
+                    RecordRejection(wall,"pickup");
+                    Destroy(wall.gameObject);
+                }
+                return true;
+            }
+            lastMazePage = pageIndex;
             foreach (var wall in pending)
             {
                 wall.formationCount = pending.Count;

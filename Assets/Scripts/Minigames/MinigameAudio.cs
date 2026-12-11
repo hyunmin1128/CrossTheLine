@@ -34,7 +34,7 @@ namespace CrossTheLine.Minigames
             this.owner = owner;
         }
 
-        public void SetMusic(AudioClip clip)
+        public void SetMusic(AudioClip clip, float volume = .3f)
         {
             if (!clip)
             {
@@ -46,9 +46,9 @@ namespace CrossTheLine.Minigames
             {
                 music = CreateSource();
                 music.loop = true;
-                music.volume = .3f;
             }
 
+            music.volume = volume;
             if (music.clip == clip && music.isPlaying) return;
             music.clip = clip;
             music.Play();
@@ -103,23 +103,18 @@ namespace CrossTheLine.Minigames
             if (clip.length > maximumSeconds) cue.SetScheduledEndTime(cueEnd);
         }
 
-        public void SetPhaseAudio(AudioClip clip)
+        public void SetPhaseAudio(AudioClip clip, float volume = .4f)
         {
             if (phaseAudio)
             {
                 phaseAudio.Stop();
                 phaseAudio.clip = null;
             }
-            if (!clip)
-            {
-                if (music) music.UnPause();
-                return;
-            }
+            if (!clip) return;
 
-            if (music) music.Pause();
             if (!phaseAudio) phaseAudio = CreateSource();
             phaseAudio.clip = clip;
-            phaseAudio.volume = .4f;
+            phaseAudio.volume = volume;
             phaseAudio.Play();
         }
 
@@ -133,7 +128,7 @@ namespace CrossTheLine.Minigames
             if (music)
             {
                 if (paused) music.Pause();
-                else if (!phaseAudio || !phaseAudio.clip) music.UnPause();
+                else music.UnPause();
             }
             StopTransientEffects();
         }

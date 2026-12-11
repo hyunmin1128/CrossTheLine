@@ -140,6 +140,8 @@ MonoBehaviour:
   kind: 0
   appearanceSound: {fileID: 8300000, guid: 4223faa7d8972a842af51c4d81f8c7d8, type: 3}
   appearanceSoundVolume: 0.2
+  stopAppearanceSoundOffscreen: 1
+  appearanceExitFadeFraction: 1
   hitSound: {fileID: 8300000, guid: 00860d9531ff14d4e84a993a57cbe064, type: 3}
   hitSoundVolume: 0.6
   size: {x: 1.7, y: 1}

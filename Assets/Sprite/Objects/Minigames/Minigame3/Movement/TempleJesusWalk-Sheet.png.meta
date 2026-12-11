@@ -1,28 +1,22 @@
 fileFormatVersion: 2
-guid: e382afdd66b7e6f459c96bce0df7241c
+guid: f5f4dd1ed998005489ef297137286e60
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4038849836315097661
-    second: CatchGaugeColor_0
+      213: -6396847744792419848
+    second: TempleJesusWalk-Sheet_0
   - first:
-      213: 2423728098410697334
-    second: CatchGaugeColor_1
+      213: -4061512032484903329
+    second: TempleJesusWalk-Sheet_1
   - first:
-      213: 5357958465240845015
-    second: CatchGaugeColor_2
+      213: -7542309311308116561
+    second: TempleJesusWalk-Sheet_2
   - first:
-      213: 4140469286379669801
-    second: CatchGaugeColor_3
+      213: 55818562716064956
+    second: TempleJesusWalk-Sheet_3
   - first:
-      213: -4261498254934238798
-    second: CatchGaugeColor_4
-  - first:
-      213: 7946343000366709097
-    second: CatchGaugeColor_5
-  - first:
-      213: 1610310902827967954
-    second: CatchGaugeColor_6
+      213: -4937268990842942278
+    second: TempleJesusWalk-Sheet_4
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -55,7 +49,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 0
+    filterMode: 1
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -92,10 +86,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 4096
+    maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -133,13 +127,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: CatchGaugeColor_0
+      name: TempleJesusWalk-Sheet_0
       rect:
         serializedVersion: 2
-        x: 287
-        y: 35
-        width: 10
-        height: 18
+        x: 8
+        y: 0
+        width: 16
+        height: 31
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -148,20 +142,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3c54b4df87f13f7c0800000000000000
-      internalID: -4038849836315097661
+      spriteID: 8f1a3693ed4d937a0800000000000000
+      internalID: -6396847744792419848
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CatchGaugeColor_1
+      name: TempleJesusWalk-Sheet_1
       rect:
         serializedVersion: 2
-        x: 607
-        y: 35
-        width: 10
-        height: 34
+        x: 40
+        y: 0
+        width: 16
+        height: 31
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -170,20 +164,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 67217e13ddfc2a120800000000000000
-      internalID: 2423728098410697334
+      spriteID: f5633c4435c92a7c0800000000000000
+      internalID: -4061512032484903329
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CatchGaugeColor_2
+      name: TempleJesusWalk-Sheet_2
       rect:
         serializedVersion: 2
-        x: 927
-        y: 35
-        width: 10
-        height: 50
+        x: 72
+        y: 0
+        width: 16
+        height: 31
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -192,20 +186,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7da4af126da4b5a40800000000000000
-      internalID: 5357958465240845015
+      spriteID: fadcb5964a5545790800000000000000
+      internalID: -7542309311308116561
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CatchGaugeColor_3
+      name: TempleJesusWalk-Sheet_3
       rect:
         serializedVersion: 2
-        x: 1247
-        y: 35
-        width: 10
-        height: 66
+        x: 104
+        y: 0
+        width: 16
+        height: 31
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -214,20 +208,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 929431af0e6e57930800000000000000
-      internalID: 4140469286379669801
+      spriteID: cbc5092efae46c000800000000000000
+      internalID: 55818562716064956
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: CatchGaugeColor_4
+      name: TempleJesusWalk-Sheet_4
       rect:
         serializedVersion: 2
-        x: 1567
-        y: 35
-        width: 10
-        height: 82
+        x: 136
+        y: 0
+        width: 16
+        height: 31
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -236,52 +230,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2b992bf5aed1cd4c0800000000000000
-      internalID: -4261498254934238798
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: CatchGaugeColor_5
-      rect:
-        serializedVersion: 2
-        x: 1887
-        y: 35
-        width: 10
-        height: 98
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 969f4487bd4174e60800000000000000
-      internalID: 7946343000366709097
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: CatchGaugeColor_6
-      rect:
-        serializedVersion: 2
-        x: 2207
-        y: 35
-        width: 10
-        height: 114
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2d5effcfb39f85610800000000000000
-      internalID: 1610310902827967954
+      spriteID: abc4148f20c4b7bb0800000000000000
+      internalID: -4937268990842942278
       vertices: []
       indices: 
       edges: []
@@ -300,13 +250,11 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      CatchGaugeColor_0: -4038849836315097661
-      CatchGaugeColor_1: 2423728098410697334
-      CatchGaugeColor_2: 5357958465240845015
-      CatchGaugeColor_3: 4140469286379669801
-      CatchGaugeColor_4: -4261498254934238798
-      CatchGaugeColor_5: 7946343000366709097
-      CatchGaugeColor_6: 1610310902827967954
+      TempleJesusWalk-Sheet_0: -6396847744792419848
+      TempleJesusWalk-Sheet_1: -4061512032484903329
+      TempleJesusWalk-Sheet_2: -7542309311308116561
+      TempleJesusWalk-Sheet_3: 55818562716064956
+      TempleJesusWalk-Sheet_4: -4937268990842942278
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -32,9 +32,9 @@ namespace CrossTheLine.Minigames
             h.body.transform.localScale=Vector3.one;
             h.body.transform.localPosition=-(Vector3)h.artworkCenter;
             h.transform.position=new Vector3(SpawnLaneX(first+1.5f),cameraY+gameCamera.orthographicSize+3+offset,0);
-            if(!AcceptHazard(h,true)){Destroy(h.gameObject);if(encounterDirector)encounterDirector.ReserveSweepEscape(original);return;}
             var sweep=h.GetComponent<FastingReaperSweep>();
             if(sweep){sweep.BeginTracking(this,escape);if(h.spent){Destroy(h.gameObject);if(encounterDirector)encounterDirector.ReserveSweepEscape(original);return;}}
+            if(!AcceptHazard(h,true)){Destroy(h.gameObject);if(encounterDirector)encounterDirector.ReserveSweepEscape(original);return;}
             RegisterHazard(h);lastReaperEscape=first;
         }
     }

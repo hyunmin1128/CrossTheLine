@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CrossTheLine.Minigames
@@ -50,11 +51,14 @@ namespace CrossTheLine.Minigames
         }
         bool NoOtherPickup(FastingTopDownEntity e)
         {
+            var bounds=e.PickupBounds;
+            bounds.Expand(new Vector3(1,1,0));
             foreach(var other in entities)
             {
                 if(!other||other==e||other.stage!=StageIndex||!other.gameObject.activeSelf||other.consumed)continue;
-                Vector2 delta=other.transform.position-e.transform.position,half=(other.footprint+e.footprint)*.5f+Vector2.one*.5f;
-                if(Mathf.Abs(delta.x)<half.x&&Mathf.Abs(delta.y)<half.y)return false;
+                var otherBounds=other.PickupBounds;
+                if(bounds.min.x<otherBounds.max.x&&bounds.max.x>otherBounds.min.x&&
+                    bounds.min.y<otherBounds.max.y&&bounds.max.y>otherBounds.min.y)return false;
             }
             return true;
         }
@@ -64,16 +68,18 @@ namespace CrossTheLine.Minigames
             int first=Mathf.Clamp(Mathf.RoundToInt((originalX-(SpawnRoadRange.x+SpawnRoadRange.y)*.5f)/settings.laneSpacing+SpawnLaneCenter-(h.occupiedLanes-1)*.5f),0,SpawnLaneCount-h.occupiedLanes);
             for(int attempt=0;attempt<(side||keepLane?1:SpawnLaneCount+1-h.occupiedLanes);attempt++)
             {
-                if(!side){int lane=(first+attempt)%(SpawnLaneCount+1-h.occupiedLanes);h.transform.position=new Vector3(SpawnLaneX(lane+(h.occupiedLanes-1)*.5f),h.transform.position.y,0);}
+                if(!side&&!keepLane){int lane=(first+attempt)%(SpawnLaneCount+1-h.occupiedLanes);h.transform.position=new Vector3(SpawnLaneX(lane+(h.occupiedLanes-1)*.5f),h.transform.position.y,0);}
                 if(!FitsSpawnRoad(h)){rejectedReason="decoration";continue;}
                 if(encounterDirector&&!encounterDirector.LeavesLaneOpen(h))continue;
+                if(SpawnOverlapsHazard(h)){rejectedReason="overlap";continue;}
                 rejectedReason="pickup";
                 bool allClear=true;
+                List<(FastingTopDownEntity pickup,Vector3 original)> movedPickups=null;
                 foreach(var e in entities)
                 {
-                    if(!e||!e.gameObject.activeSelf||e.consumed||e.stage!=StageIndex||!PathOverlaps(h,e))continue;
+                    if(!e||!e.gameObject.activeSelf||e.consumed||e.stage!=StageIndex||e.kind==FastingTopDownEntity.Kind.Cover||!PathOverlaps(h,e))continue;
                     // Visible rewards never jump. Offscreen rewards can choose a new lane instead of protecting a whole road.
-                    if(e.transform.position.y<cameraY+gameCamera.orthographicSize+1){allClear=false;break;}
+                    if(e.PickupBounds.min.y<cameraY+gameCamera.orthographicSize+1){allClear=false;break;}
                     Vector3 original=e.transform.position;bool moved=false;int start=Random.Range(0,SpawnLaneCount);
                     for(int n=0;n<SpawnLaneCount;n++)
                     {
@@ -81,8 +87,11 @@ namespace CrossTheLine.Minigames
                         if(!PathOverlaps(h,e)&&PickupPositionClear(e)&&NoOtherPickup(e)){moved=true;break;}
                     }
                     if(!moved){e.transform.position=original;allClear=false;break;}
+                    (movedPickups??=new List<(FastingTopDownEntity,Vector3)>()).Add((e,original));
                 }
-                if(allClear){rejectedReason="overlap";if(!SpawnOverlapsHazard(h))return true;}
+                if(allClear)return true;
+                if(movedPickups!=null)
+                    foreach(var (pickup,original) in movedPickups)pickup.transform.position=original;
             }
             RecordRejection(h,rejectedReason);h.transform.position=new Vector3(originalX,h.transform.position.y,0);return false;
         }

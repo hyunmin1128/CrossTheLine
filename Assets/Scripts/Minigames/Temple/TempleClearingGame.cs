@@ -41,6 +41,11 @@ namespace CrossTheLine.Minigames.Temple
         public RectTransform exitMarker;
         public Camera sceneCamera;
         public SpriteRenderer playerArt;
+        [SerializeField] Sprite[] playerWalkFrames;
+        [SerializeField] float[] playerWalkFrameSeconds;
+        Sprite playerIdleSprite;
+        int playerWalkFrame;
+        float playerWalkElapsed;
         public Sprite whipSprite;
         [SerializeField] Sprite[] whipSwingFrames;
         [SerializeField] Vector2 whipHandAnchor = new Vector2(.75f, .44f);
@@ -57,6 +62,7 @@ namespace CrossTheLine.Minigames.Temple
         public Animator attackAnimator;
         [Header("Temple Sound Effects")]
         [SerializeField] AudioClip fightMusic;
+        [SerializeField, Range(0,1)] float fightMusicVolume = .42f;
         public AudioSource attackAudio;
         public AudioClip attackClip;
         public AudioClip waveClearClip, clockClip, doveClip, doveFlyingClip;
@@ -106,6 +112,7 @@ namespace CrossTheLine.Minigames.Temple
         void Start()
         {
             CreatePixelView();
+            if (playerArt) playerIdleSprite = playerArt.sprite;
             if (sceneCamera && playerArt && playerArt.sprite)
                 playerArt.transform.localScale = Vector3.one * (playerArt.sprite.pixelsPerUnit * WorldPixelSize);
             if (whipSprite)
@@ -256,9 +263,10 @@ namespace CrossTheLine.Minigames.Temple
             WaveIndex = 0;
             player.position = new Vector3(-5,-2);
             facing = Vector2.right;
+            UpdatePlayerWalk(0, false);
             StartWave();
             musicPlayback ??= new MinigameAudio(gameObject);
-            musicPlayback.SetMusic(fightMusic);
+            musicPlayback.SetMusic(fightMusic, fightMusicVolume);
         }
 
         void StartWave()
@@ -312,6 +320,7 @@ namespace CrossTheLine.Minigames.Temple
                 struck.Clear();
                 if (attackAnimator) attackAnimator.SetTrigger("Attack");
             }
+            Vector3 previousPosition = player.position;
             if (attackTime < 0)
             {
                 var position = (Vector2)player.position + move * (moveSpeed * dt);
@@ -319,6 +328,7 @@ namespace CrossTheLine.Minigames.Temple
                 position.y = Mathf.Clamp(position.y, playBounds.yMin, playBounds.yMax);
                 player.position = position;
             }
+            UpdatePlayerWalk(dt, attackTime < 0 && (player.position - previousPosition).sqrMagnitude > 0);
             playerArt.sortingOrder = Mathf.RoundToInt(-player.position.y * 20);
             AdvanceSwing(dt);
 
@@ -354,9 +364,44 @@ namespace CrossTheLine.Minigames.Temple
                 PlaySound(clockClip, .4f);
             }
             if (State == Phase.Active) PlayAmbientAnimalCall();
-            if (State != Phase.Active) EndSwing();
+            if (State != Phase.Active)
+            {
+                EndSwing();
+                UpdatePlayerWalk(0, false);
+            }
             Refresh();
         }
+
+        void UpdatePlayerWalk(float dt, bool moving)
+        {
+            if (!playerArt || !playerIdleSprite) return;
+            Sprite sprite = playerIdleSprite;
+            if (moving && playerWalkFrames is { Length: > 0 })
+            {
+                sprite = playerWalkFrames[playerWalkFrame];
+                playerWalkElapsed += dt;
+                float duration = WalkFrameDuration(playerWalkFrame);
+                while (playerWalkElapsed >= duration)
+                {
+                    playerWalkElapsed -= duration;
+                    playerWalkFrame = (playerWalkFrame + 1) % playerWalkFrames.Length;
+                    duration = WalkFrameDuration(playerWalkFrame);
+                }
+            }
+            else
+            {
+                playerWalkFrame = 0;
+                playerWalkElapsed = 0;
+            }
+            if (!sprite || playerArt.sprite == sprite) return;
+            playerArt.sprite = sprite;
+            if (sceneCamera)
+                playerArt.transform.localScale = Vector3.one * (sprite.pixelsPerUnit * WorldPixelSize);
+        }
+
+        float WalkFrameDuration(int index) =>
+            playerWalkFrameSeconds != null && index < playerWalkFrameSeconds.Length
+                ? Mathf.Max(.01f, playerWalkFrameSeconds[index]) : .1f;
 
         void EndSwing()
         {

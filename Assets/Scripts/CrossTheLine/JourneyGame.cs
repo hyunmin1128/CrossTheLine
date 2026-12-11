@@ -62,7 +62,7 @@ namespace CrossTheLine
         readonly List<string> dialogue = new List<string>();
         Action dialogueFinished;
         int dialogueIndex, journalPage, wins, prayerIndex;
-        float typing, toastUntil, miniTime, miniProgress, tension, balance, danger, musicVolume = .23f;
+float typing, toastUntil, miniTime, miniProgress, tension, balance, danger, musicVolume = .28f;
         bool started, gentle = true, muted;
         bool initialBaptismPreview,initialTemptationPreview,initialDisciplesPreview,initialWeddingPreview,initialTemplePreview,initialSynagoguePreview,initialFishingPreview,initialMatthewPreview,initialStormPreview,initialFeedingPreview,initialWaterWalkingPreview,initialConfessionPreview,initialPrayerPreview,initialChildrenPreview,initialEntryPreview,initialSecondTemplePreview;
         string currentActor = "예수님", miniKind;

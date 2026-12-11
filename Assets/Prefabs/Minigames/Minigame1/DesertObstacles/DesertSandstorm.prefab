@@ -138,9 +138,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.FastingTopDownHazard
   kind: 1
-  appearanceSound: {fileID: 0}
+  appearanceSound: {fileID: 8300000, guid: 3516a3804f9a6144498f368589b7371a, type: 3}
   appearanceSoundVolume: 0.35
-  hitSound: {fileID: 8300000, guid: 3516a3804f9a6144498f368589b7371a, type: 3}
+  stopAppearanceSoundOffscreen: 1
+  appearanceExitFadeFraction: 1
+  hitSound: {fileID: 0}
   hitSoundVolume: 0.4
   size: {x: 1.7, y: 1}
   velocity: {x: 0, y: 0}
