@@ -28,10 +28,15 @@ namespace CrossTheLine.Minigames.Temple
         Vector2 retreatTarget;
         Vector2 arrivalTarget;
         bool arriving;
+        float arrivalStanceDelay, arrivalDelay;
         bool doveReleased, relocating;
+        bool flyUpOnRelease;
         Sprite fragmentSprite;
         public TempleClearingGame.Role Role { get; private set; }
         public bool IsLeaving => resistance <= 0;
+        public bool HasTakenPressure { get; private set; }
+
+        public void HoldPosition() => relocating = false;
 
         public void Setup(TempleClearingGame.Role role, TempleClearingGame.Appearance appearance, int variant, float pixelSize)
         {
@@ -57,9 +62,10 @@ namespace CrossTheLine.Minigames.Temple
             movement = clip;
         }
 
-        public void SetDoveFlight(Sprite sprite, int hp)
+        public void SetDoveFlight(Sprite sprite, int hp, bool flyUp = false)
         {
             flightSprite = sprite;
+            flyUpOnRelease = flyUp;
             releasedDoveHp = Mathf.Max(1, hp);
         }
 
@@ -104,16 +110,25 @@ namespace CrossTheLine.Minigames.Temple
             return new Vector3(flinchDirection * pixels, pixels > 1 ? 1 : 0, 0) * pixelSize;
         }
 
-        public void EnterCourtyard(Vector2 destination)
+        public void EnterCourtyard(Vector2 destination, float stanceDelay = 0, float delay = 0)
         {
             arrivalTarget = destination;
+            arrivalStanceDelay = stanceDelay;
+            arrivalDelay = delay;
             arriving = true;
         }
 
-        public bool ApplyPressure(Rect playBounds, Vector2 exit, float attackerX)
+        public bool ApplyPressure(Rect playBounds, Vector2 exit, float attackerX, float retreatScale = 1f)
         {
             if (IsLeaving) return false;
-            arriving = false;
+            bool keepEntering = arriving && Role == TempleClearingGame.Role.Dove &&
+                !doveReleased && flightSprite && resistance > 1;
+            if (!keepEntering)
+            {
+                arriving = false;
+                arrivalStanceDelay = arrivalDelay = 0;
+            }
+            HasTakenPressure = true;
             resistance--;
             feedback = FlinchSeconds;
             flinchDirection = transform.position.x < attackerX ? -1 : 1;
@@ -125,10 +140,17 @@ namespace CrossTheLine.Minigames.Temple
                 StartCoroutine(BreakCage(artwork.bounds.center, artwork.bounds.size.x));
                 artwork.sprite = idleSprite = flightSprite;
                 FitArtwork();
+                if (flyUpOnRelease)
+                {
+                    retreatTarget = new Vector2(Mathf.Clamp(transform.position.x, playBounds.xMin + .65f, playBounds.xMax - .65f),
+                        playBounds.yMax - .45f);
+                    relocating = true;
+                    return true;
+                }
             }
             if (IsLeaving) relocating = false;
             else if (resistance == 1) HeadForExit(playBounds, exit);
-            else StartRetreat(playBounds);
+            else StartRetreat(playBounds, retreatScale);
             return true;
         }
 
@@ -141,17 +163,17 @@ namespace CrossTheLine.Minigames.Temple
             relocating = true;
         }
 
-        void StartRetreat(Rect playBounds)
+        void StartRetreat(Rect playBounds, float distanceScale)
         {
             Vector2 start = transform.position;
             retreatTarget = start;
             for (int i = 0; i < 6; i++)
             {
-                Vector2 point = start + Random.insideUnitCircle.normalized * Random.Range(2.8f, 4.6f);
+                Vector2 point = start + Random.insideUnitCircle.normalized * (Random.Range(2.8f, 4.6f) * distanceScale);
                 point.x = Mathf.Clamp(point.x, playBounds.xMin + .5f, playBounds.xMax - .5f);
                 point.y = Mathf.Clamp(point.y, playBounds.yMin + .45f, playBounds.yMax - .45f);
                 if ((point - start).sqrMagnitude > (retreatTarget - start).sqrMagnitude) retreatTarget = point;
-                if ((retreatTarget - start).sqrMagnitude >= 2.8f * 2.8f) break;
+                if ((retreatTarget - start).sqrMagnitude >= 2.8f * 2.8f * distanceScale * distanceScale) break;
             }
             relocating = (retreatTarget - start).sqrMagnitude > .0025f;
         }
@@ -172,15 +194,26 @@ namespace CrossTheLine.Minigames.Temple
             }
             else if (arriving)
             {
-                MoveAway(dt, arrivalTarget, 2.8f);
+                float previousDelay = arrivalDelay;
+                arrivalDelay = Mathf.Max(0, arrivalDelay - dt);
+                if (dt > previousDelay) MoveAway(dt - previousDelay, arrivalTarget, 2.8f);
                 arriving = ((Vector2)transform.position - arrivalTarget).sqrMagnitude > .0025f;
             }
-            else if (showingMovement)
+            else
             {
-                showingMovement = false;
-                movementSeconds = 0;
-                artwork.sprite = idleSprite;
-                FitArtwork();
+                if (showingMovement)
+                {
+                    showingMovement = false;
+                    movementSeconds = 0;
+                    artwork.sprite = idleSprite;
+                    FitArtwork();
+                }
+                if (arrivalStanceDelay > 0)
+                {
+                    arrivalStanceDelay = Mathf.Max(0, arrivalStanceDelay - dt);
+                    if (arrivalStanceDelay == 0)
+                        artwork.flipX = exit.x < transform.position.x;
+                }
             }
             artwork.sortingOrder = Mathf.RoundToInt(-transform.position.y * 20);
             return resistance <= 0 && (transform.position - exit).sqrMagnitude < .02f;
