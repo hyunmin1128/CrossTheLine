@@ -14,6 +14,9 @@ namespace CrossTheLine.Minigames.Temple
 
         public SpriteRenderer artwork;
         int resistance;
+        public int Resistance => resistance;
+        public float ExitWaitingY => retreatTarget.y;
+        public int StartingResistance { get; private set; }
         const float FlinchSeconds = .12f;
         float exitSpeed, feedback, flinchDirection;
         Vector3 artworkRestLocalPosition;
@@ -27,6 +30,7 @@ namespace CrossTheLine.Minigames.Temple
         int releasedDoveHp;
         Vector2 retreatTarget;
         Vector2 arrivalTarget;
+        Vector2? arrivalContinuation;
         bool arriving;
         float arrivalStanceDelay, arrivalDelay;
         bool doveReleased, relocating;
@@ -34,6 +38,7 @@ namespace CrossTheLine.Minigames.Temple
         Sprite fragmentSprite;
         public TempleClearingGame.Role Role { get; private set; }
         public bool IsLeaving => resistance <= 0;
+        public bool IsEntering => arriving;
         public bool HasTakenPressure { get; private set; }
 
         public void HoldPosition() => relocating = false;
@@ -43,7 +48,7 @@ namespace CrossTheLine.Minigames.Temple
             Role = role;
             artworkRestLocalPosition = artwork.transform.localPosition;
             this.pixelSize = pixelSize;
-            resistance = appearance.resistance;
+            resistance = StartingResistance = appearance.resistance;
             exitSpeed = appearance.exitSpeed;
             if (appearance.sprites.Length > 0) artwork.sprite = appearance.sprites[variant % appearance.sprites.Length];
             idleSprite = artwork.sprite;
@@ -110,15 +115,16 @@ namespace CrossTheLine.Minigames.Temple
             return new Vector3(flinchDirection * pixels, pixels > 1 ? 1 : 0, 0) * pixelSize;
         }
 
-        public void EnterCourtyard(Vector2 destination, float stanceDelay = 0, float delay = 0)
+        public void EnterCourtyard(Vector2 destination, float stanceDelay = 0, float delay = 0, Vector2? continuation = null)
         {
             arrivalTarget = destination;
+            arrivalContinuation = continuation;
             arrivalStanceDelay = stanceDelay;
             arrivalDelay = delay;
             arriving = true;
         }
 
-        public bool ApplyPressure(Rect playBounds, Vector2 exit, float attackerX, float retreatScale = 1f)
+        public bool ApplyPressure(Rect playBounds, Vector2 exit, float attackerX, float retreatScale = 1f, float? exitWaitingY = null)
         {
             if (IsLeaving) return false;
             bool keepEntering = arriving && Role == TempleClearingGame.Role.Dove &&
@@ -126,6 +132,7 @@ namespace CrossTheLine.Minigames.Temple
             if (!keepEntering)
             {
                 arriving = false;
+                arrivalContinuation = null;
                 arrivalStanceDelay = arrivalDelay = 0;
             }
             HasTakenPressure = true;
@@ -149,17 +156,17 @@ namespace CrossTheLine.Minigames.Temple
                 }
             }
             if (IsLeaving) relocating = false;
-            else if (resistance == 1) HeadForExit(playBounds, exit);
+            else if (resistance == 1) HeadForExit(playBounds, exit, exitWaitingY);
             else StartRetreat(playBounds, retreatScale);
             return true;
         }
 
-        void HeadForExit(Rect bounds, Vector2 exit)
+        void HeadForExit(Rect bounds, Vector2 exit, float? waitingY)
         {
             float inward = exit.x < bounds.center.x ? 1 : -1;
             retreatTarget = new Vector2(
                 Mathf.Clamp(exit.x + inward * Random.Range(1.2f, 1.9f), bounds.xMin + .65f, bounds.xMax - .65f),
-                Mathf.Clamp(exit.y + Random.Range(-.6f, .6f), bounds.yMin + .45f, bounds.yMax - .45f));
+                waitingY ?? Mathf.Clamp(exit.y + Random.Range(-.6f, .6f), bounds.yMin + .45f, bounds.yMax - .45f));
             relocating = true;
         }
 
@@ -198,12 +205,19 @@ namespace CrossTheLine.Minigames.Temple
                 arrivalDelay = Mathf.Max(0, arrivalDelay - dt);
                 if (dt > previousDelay) MoveAway(dt - previousDelay, arrivalTarget, 2.8f);
                 arriving = ((Vector2)transform.position - arrivalTarget).sqrMagnitude > .0025f;
+                if (!arriving && arrivalContinuation.HasValue)
+                {
+                    arrivalTarget = arrivalContinuation.Value;
+                    arrivalContinuation = null;
+                    arriving = true;
+                }
             }
             else
             {
                 if (showingMovement)
                 {
                     showingMovement = false;
+                    if (Role == TempleClearingGame.Role.MoneyChanger) artwork.flipX = !artwork.flipX;
                     movementSeconds = 0;
                     artwork.sprite = idleSprite;
                     FitArtwork();
@@ -222,8 +236,15 @@ namespace CrossTheLine.Minigames.Temple
         void MoveAway(float dt, Vector3 target, float speed)
         {
             float horizontal = target.x - transform.position.x;
+            // The money changer walk sheet faces the opposite way from its idle artwork.
+            bool reverseWalkFacing = movement != null && Role == TempleClearingGame.Role.MoneyChanger;
             if (Mathf.Abs(horizontal) > .02f)
-                artwork.flipX = Role is TempleClearingGame.Role.Cow or TempleClearingGame.Role.Sheep ? horizontal > 0 : horizontal < 0;
+            {
+                bool facesLeftByDefault = Role is TempleClearingGame.Role.Cow or TempleClearingGame.Role.Sheep;
+                artwork.flipX = (horizontal < 0) != (facesLeftByDefault || reverseWalkFacing);
+            }
+            else if (reverseWalkFacing && !showingMovement)
+                artwork.flipX = !artwork.flipX;
             transform.position = Vector3.MoveTowards(transform.position, target, speed * dt);
             if (doveReleased) flapTime += dt;
             if (movement == null) return;

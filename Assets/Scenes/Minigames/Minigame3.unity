@@ -248,31 +248,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.Temple.TempleClearingGame
   waves:
   - sets: 2
-    additionalPeople: 0300000008000000090000000000000001000000i
+    additionalPeople: 030000000800000009000000000000000100000003000000080000000000000001000000i
     walkInFromAlternatingSides: 1
+    lastGroupEntersFromRight: 1
     separateDovesAndMerchants: 0
     herdAnimalsAboveMerchants: 0
-    arrivalOrder: 
+    arrivalOrder: 0000000001000000090000000200000001000000020000000000000001000000020000000300000008000000090000000000000001000000030000000800000000000000010000000000000002000000i
     finalHighPriestStanceDelay: 0
+    specialistEntryGap: 0
     retreatDistanceScale: 1
     entryBatchSize: 0
     entryBatchInterval: 0
-    arrivalGroupSizes: {x: 6, y: 8, z: 0}
+    arrivalGroupSizes: {x: 6, y: 7, z: 7}
     fourthArrivalGroupSize: 0
     timeLimit: 150
     lastArrival: 105
-    arrivalGroups: 2
+    arrivalGroups: 3
   - sets: 5
     additionalPeople: 080000000400000003000000080000000000000001000000i
     walkInFromAlternatingSides: 1
+    lastGroupEntersFromRight: 0
     separateDovesAndMerchants: 0
     herdAnimalsAboveMerchants: 0
-    arrivalOrder: 
+    arrivalOrder: 090000000200000000000000010000000200000000000000010000000900000002000000030000000400000000000000000000000100000002000000020000000800000008000000040000000100000003000000000000000100000003000000i
     finalHighPriestStanceDelay: 0
+    specialistEntryGap: 1.7
     retreatDistanceScale: 1
     entryBatchSize: 0
     entryBatchInterval: 0
-    arrivalGroupSizes: {x: 7, y: 9, z: 8}
+    arrivalGroupSizes: {x: 8, y: 8, z: 8}
     fourthArrivalGroupSize: 0
     timeLimit: 180
     lastArrival: 105
@@ -280,14 +284,16 @@ MonoBehaviour:
   - sets: 4
     additionalPeople: 090000000400000005000000030000000800000009000000000000000100000002000000i
     walkInFromAlternatingSides: 1
+    lastGroupEntersFromRight: 0
     separateDovesAndMerchants: 1
     herdAnimalsAboveMerchants: 0
-    arrivalOrder: 
+    arrivalOrder: 0300000000000000080000000100000009000000020000000100000004000000000000000400000000000000000000000500000002000000010000000200000000000000010000000800000002000000090000000300000008000000050000000000000001000000020000000300000004000000i
     finalHighPriestStanceDelay: 0
+    specialistEntryGap: 1.7
     retreatDistanceScale: 1
     entryBatchSize: 0
     entryBatchInterval: 0
-    arrivalGroupSizes: {x: 7, y: 8, z: 9}
+    arrivalGroupSizes: {x: 9, y: 10, z: 10}
     fourthArrivalGroupSize: 0
     timeLimit: 180
     lastArrival: 105
@@ -295,14 +301,16 @@ MonoBehaviour:
   - sets: 5
     additionalPeople: 0300000004000000050000000600000003000000080000000900000000000000000000000100000002000000i
     walkInFromAlternatingSides: 1
+    lastGroupEntersFromRight: 0
     separateDovesAndMerchants: 0
     herdAnimalsAboveMerchants: 1
-    arrivalOrder: 0200000000000000020000000100000003000000000000000900000000000000010000000000000001000000030000000800000009000000050000000600000002000000020000000100000002000000000000000000000001000000000000000100000004000000030000000800000009000000i
+    arrivalOrder: 020000000000000002000000010000000300000009000000040000000500000008000000000000000100000000000000010000000300000004000000090000000500000002000000030000000600000002000000020000000100000002000000000000000400000005000000000000000100000000000000010000000800000005000000080000000400000006000000i
     finalHighPriestStanceDelay: 0
+    specialistEntryGap: 2
     retreatDistanceScale: 0.8
     entryBatchSize: 4
     entryBatchInterval: 2
-    arrivalGroupSizes: {x: 7, y: 7, z: 7}
+    arrivalGroupSizes: {x: 9, y: 9, z: 9}
     fourthArrivalGroupSize: 0
     timeLimit: 180
     lastArrival: 105
@@ -310,18 +318,20 @@ MonoBehaviour:
   - sets: 6
     additionalPeople: 0800000004000000050000000600000003000000080000000900000000000000010000000200000007000000i
     walkInFromAlternatingSides: 1
+    lastGroupEntersFromRight: 0
     separateDovesAndMerchants: 0
     herdAnimalsAboveMerchants: 0
-    arrivalOrder: 
+    arrivalOrder: 030000000000000008000000010000000900000002000000000000000400000005000000060000000200000000000000040000000100000002000000000000000100000002000000050000000600000003000000050000000400000000000000060000000700000001000000020000000000000001000000080000000900000004000000050000000300000007000000060000000800000009000000000000000100000002000000i
     finalHighPriestStanceDelay: 0.4
+    specialistEntryGap: 0
     retreatDistanceScale: 1
     entryBatchSize: 3
     entryBatchInterval: 1.35
-    arrivalGroupSizes: {x: 7, y: 8, z: 8}
-    fourthArrivalGroupSize: 8
+    arrivalGroupSizes: {x: 10, y: 11, z: 11}
+    fourthArrivalGroupSize: 0
     timeLimit: 180
     lastArrival: 105
-    arrivalGroups: 5
+    arrivalGroups: 4
   appearances:
   - sprites:
     - {fileID: 6074242386326212031, guid: f4d4ed259dc6f894fae6255f18f50e1b, type: 3}
@@ -497,6 +507,7 @@ MonoBehaviour:
   guardPaymentCoin: {fileID: -4198184146685591615, guid: bf2886f27b26e44f8ba3f5dcecef419a, type: 3}
   scribePaper: {fileID: 3632145661140911371, guid: ee5d04cc73c54114ea27b72449a4cbac, type: 3}
   highPriestBarrier: {fileID: -3680617297647841430, guid: ed97fc7bb77cbb24388660d23dcff4cd, type: 3}
+  highPriestBarrierBreak: {fileID: 8300000, guid: d9957fea7a35c3048a90d06f826422cc, type: 3}
   highPriestBarrierSeconds: 0.8
   whipSwingFrames:
   - {fileID: -1975179400201368428, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}

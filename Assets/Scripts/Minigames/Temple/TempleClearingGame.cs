@@ -17,10 +17,12 @@ namespace CrossTheLine.Minigames.Temple
             [Min(1)] public int sets = 1;
             public Role[] additionalPeople;
             public bool walkInFromAlternatingSides;
+            public bool lastGroupEntersFromRight;
             public bool separateDovesAndMerchants;
             public bool herdAnimalsAboveMerchants;
             public Role[] arrivalOrder;
             [Min(0)] public float finalHighPriestStanceDelay;
+            [Min(0)] public float specialistEntryGap;
             [Range(.2f, 1f)] public float retreatDistanceScale = 1f;
             [Min(0)] public int entryBatchSize;
             [Min(0)] public float entryBatchInterval;
@@ -58,6 +60,7 @@ namespace CrossTheLine.Minigames.Temple
         public Sprite whipSprite;
         [SerializeField] Sprite guardPaymentCoin;
         [SerializeField] Sprite scribePaper, highPriestBarrier;
+        [SerializeField] AudioClip highPriestBarrierBreak;
         [SerializeField, Min(0)] float highPriestBarrierSeconds = .8f;
         [SerializeField] Sprite[] whipSwingFrames;
         [SerializeField] Vector2 whipHandAnchor = new Vector2(.75f, .44f);
@@ -88,6 +91,7 @@ namespace CrossTheLine.Minigames.Temple
         public int Remaining => arrivals.Count - spawned + crowd.Count;
         public int InCourtyard => crowd.Count;
         public int Incoming => arrivals.Count - spawned;
+        bool OnlyDepartingActors => Incoming == 0 && crowd.Count > 0 && crowd.TrueForAll(actor => actor.IsLeaving);
         public float WaveElapsed { get; private set; }
         float runElapsed;
         int peopleExited;
@@ -98,21 +102,46 @@ namespace CrossTheLine.Minigames.Temple
         int groupsSpawned, releasingGroupStart;
         float nextEntryBatchAt;
         bool releasingGroup;
-        TempleCrowdActor guardedMerchant, calledAnimal;
+        sealed class GuardCall
+        {
+            public TempleCrowdActor Merchant, Animal, Owner;
+            public SpriteRenderer Coin;
+            public Vector2 Start;
+            public float Elapsed, ExpiresAt;
+            public bool Paid;
+        }
+
+        sealed class PaperDelivery
+        {
+            public TempleCrowdActor Sender, Recipient;
+            public SpriteRenderer Art;
+            public Vector2 Start;
+            public float Elapsed;
+        }
+
+        sealed class PriestBarrier
+        {
+            public TempleCrowdActor Priest;
+            public SpriteRenderer Art;
+            public float ExpiresAt;
+        }
+
+        sealed class BarrierBurst
+        {
+            public readonly SpriteRenderer[] Sparks = new SpriteRenderer[5];
+            public Vector2 Origin;
+            public float Elapsed;
+        }
+
+        readonly List<GuardCall> guardCalls = new();
+        readonly List<PaperDelivery> paperDeliveries = new();
+        readonly List<PriestBarrier> priestBarriers = new();
+        readonly List<BarrierBurst> barrierBursts = new();
+        const float GuardPaymentCueSeconds = .1f;
         const float GuardPaymentSeconds = .4f;
-        float guardExpiresAt, guardPaymentElapsed;
-        TempleCrowdActor guardOwner;
-        SpriteRenderer paymentArt;
-        Vector2 paymentStart;
-        TempleCrowdActor paperSender, paperRecipient, protectedPriest;
-        SpriteRenderer paperArt, barrierArt;
-        Vector2 paperStart;
-        float paperElapsed, barrierUntil;
         const float BarrierSparkSeconds = .22f;
-        readonly SpriteRenderer[] barrierSparks = new SpriteRenderer[5];
         Sprite barrierSparkSprite;
-        Vector2 barrierSparkOrigin;
-        float barrierSparkElapsed;
+
         float lastGroupTime;
         const int EarlyArrivalThreshold = 2;
         const float MinimumGroupGap = 2;
@@ -121,6 +150,7 @@ namespace CrossTheLine.Minigames.Temple
         float nextAnimalCall;
         int nextCallingRole;
         float transition, cooldown, attackTime = -1;
+        float finalExitHold;
         Vector2 facing = Vector2.right, strikeFacing;
         SpriteRenderer whipArt;
         SpriteRenderer swingArtwork;
@@ -319,9 +349,8 @@ namespace CrossTheLine.Minigames.Temple
             releasingGroup = false;
             ClearSpecialEffects();
             ClearGuardPayment();
-            guardedMerchant = calledAnimal = null;
             lastGroupTime = 0;
-            WaveElapsed = cooldown = 0;
+            WaveElapsed = cooldown = finalExitHold = 0;
             clockWarningPlayed = false;
             nextCrowdSound = 0;
             nextAnimalCall = .45f;
@@ -342,7 +371,22 @@ namespace CrossTheLine.Minigames.Temple
             }
             if (State != Phase.Active) return;
 
-            WaveElapsed += dt;
+            if (finalExitHold > 0)
+            {
+                runElapsed += dt;
+                finalExitHold -= dt;
+                if (finalExitHold <= 0)
+                {
+                    State = Phase.Complete;
+                    if (endingPanel) endingPanel.Show(runElapsed, WaveIndex + 1, waves.Length, peopleExited, animalsExited);
+                    musicPlayback?.Stop();
+                    Refresh();
+                }
+                return;
+            }
+
+            if (!OnlyDepartingActors)
+                WaveElapsed = Mathf.Min(WaveElapsed + dt, waves[WaveIndex].timeLimit);
             AdvanceGuardPayment(dt);
             AdvanceSpecialEffects(dt);
             runElapsed += dt;
@@ -373,8 +417,10 @@ namespace CrossTheLine.Minigames.Temple
             playerArt.sortingOrder = Mathf.RoundToInt(-player.position.y * 20);
             AdvanceSwing(dt);
 
+            bool finalWave = WaveIndex + 1 == waves.Length;
             for (int i = crowd.Count - 1; i >= 0; i--)
-                if (crowd[i].Advance(dt, exit.position))
+                if (crowd[i].Advance(dt, finalWave && crowd[i].Role == Role.HighPriest
+                    ? exit.position + Vector3.left * .65f : exit.position))
                 {
                     int role = (int)crowd[i].Role;
                     if (role < animalsExited.Length) animalsExited[role]++;
@@ -385,15 +431,17 @@ namespace CrossTheLine.Minigames.Temple
             SpawnArrivals();
             if (Remaining == 0)
             {
-                State = WaveIndex + 1 == waves.Length ? Phase.Complete : Phase.Intermission;
-                transition = 2;
+                if (finalWave) finalExitHold = .5f;
+                else
+                {
+                    State = Phase.Intermission;
+                    transition = 2;
+                }
                 if (attackAudio) attackAudio.Stop();
                 PlaySound(waveClearClip, .65f);
-                if (State == Phase.Complete && endingPanel)
-                    endingPanel.Show(runElapsed, WaveIndex + 1, waves.Length, peopleExited, animalsExited);
-                if (State == Phase.Complete) musicPlayback?.Stop();
+
             }
-            else if (WaveElapsed >= waves[WaveIndex].timeLimit)
+            else if (!OnlyDepartingActors && WaveElapsed >= waves[WaveIndex].timeLimit)
             {
                 ClearGuardPayment();
                 ClearSpecialEffects();
@@ -401,7 +449,7 @@ namespace CrossTheLine.Minigames.Temple
                 musicPlayback?.Stop();
                 if (attackAudio) attackAudio.Stop();
             }
-            else if (!clockWarningPlayed && clockWarningSeconds > 0 && waves[WaveIndex].timeLimit - WaveElapsed <= clockWarningSeconds)
+            else if (!OnlyDepartingActors && !clockWarningPlayed && clockWarningSeconds > 0 && waves[WaveIndex].timeLimit - WaveElapsed <= clockWarningSeconds)
             {
                 clockWarningPlayed = true;
                 PlaySound(clockClip, .4f);
@@ -594,38 +642,83 @@ namespace CrossTheLine.Minigames.Temple
         void ApplyWhipPressure(TempleCrowdActor actor)
         {
             struck.Add(actor);
-            if (actor == protectedPriest && WaveElapsed < barrierUntil)
+            var barrier = priestBarriers.Find(effect => effect.Priest == actor && WaveElapsed < effect.ExpiresAt);
+            if (barrier != null)
             {
+                priestBarriers.Remove(barrier);
+                RemoveSpecialSprite(ref barrier.Art);
                 BreakPriestBarrier(actor.artwork.bounds.center);
                 return;
             }
-            if (actor == guardedMerchant && !guardOwner && calledAnimal && !calledAnimal.IsLeaving && WaveElapsed < guardExpiresAt)
+
+            var call = guardCalls.Find(effect => effect.Merchant == actor && effect.Paid &&
+                effect.Animal && !effect.Animal.IsLeaving && !effect.Animal.IsEntering && WaveElapsed < effect.ExpiresAt);
+            if (call != null)
             {
                 Vector2 towardPlayer = (player.position - actor.transform.position).normalized;
-                Vector2 guardOffset = calledAnimal.transform.position - actor.transform.position;
+                Vector2 guardOffset = call.Animal.transform.position - actor.transform.position;
                 float ahead = Vector2.Dot(guardOffset, towardPlayer);
                 if (ahead > .25f && ahead <= 1.45f &&
                     (guardOffset - towardPlayer * ahead).sqrMagnitude < .45f * .45f)
                 {
-                    var guard = calledAnimal;
-                    calledAnimal = null;
-                    if (struck.Add(guard) && guard.ApplyPressure(playBounds, exit.position, player.position.x, waves[WaveIndex].retreatDistanceScale))
-                        PlayCrowdSound(guard);
+                    var guard = call.Animal;
+                    guardCalls.Remove(call);
+                    if (struck.Add(guard) && ApplyActorPressure(guard))
+                        PlayCrowdSound(guard, force: true);
                     return;
                 }
             }
 
             bool firstHit = !actor.HasTakenPressure;
-            if (!actor.ApplyPressure(playBounds, exit.position, player.position.x, waves[WaveIndex].retreatDistanceScale)) return;
+            int resistanceBefore = actor.Resistance;
+            if (!ApplyActorPressure(actor)) return;
             PlayCrowdSound(actor);
-            if (!firstHit || actor.IsLeaving) return;
+            if (actor.IsLeaving) return;
+            if (actor.Role == Role.Pharisee)
+            {
+                int halfResistance = actor.StartingResistance / 2;
+                if (firstHit || (resistanceBefore > halfResistance && actor.Resistance <= halfResistance))
+                    SplitCrowd(actor);
+                return;
+            }
+            if (!firstHit) return;
             switch (actor.Role)
             {
                 case Role.MoneyChanger: CallAnimalGuard(actor); break;
                 case Role.Scribe: SendScribePaper(actor); break;
-                case Role.Pharisee: SplitCrowd(actor); break;
                 case Role.HighPriest: RaisePriestBarrier(actor); break;
             }
+        }
+
+        bool ApplyActorPressure(TempleCrowdActor actor)
+        {
+            float? waitingY = actor.Resistance == 2 ? FindExitWaitingY(actor) : null;
+            return actor.ApplyPressure(playBounds, exit.position, player.position.x,
+                waves[WaveIndex].retreatDistanceScale, waitingY);
+        }
+
+        float FindExitWaitingY(TempleCrowdActor actor)
+        {
+            const int slots = 5;
+            float bottom = playBounds.yMin + .55f;
+            float top = playBounds.yMax - .55f;
+            float bestY = bottom;
+            int bestOccupancy = int.MaxValue;
+            float bestTravel = float.PositiveInfinity;
+            for (int i = 0; i < slots; i++)
+            {
+                float y = Mathf.Lerp(bottom, top, i / (float)(slots - 1));
+                int occupancy = 0;
+                foreach (var other in crowd)
+                    if (other != actor && other.Resistance == 1 && Mathf.Abs(other.ExitWaitingY - y) < .3f)
+                        occupancy++;
+                float travel = Mathf.Abs(actor.transform.position.y - y);
+                if (occupancy > bestOccupancy || (occupancy == bestOccupancy && travel >= bestTravel)) continue;
+                bestOccupancy = occupancy;
+                bestTravel = travel;
+                bestY = y;
+            }
+            return bestY;
         }
 
         List<TempleCrowdActor> NearbyPeople(TempleCrowdActor leader)
@@ -645,13 +738,17 @@ namespace CrossTheLine.Minigames.Temple
         void SendScribePaper(TempleCrowdActor scribe)
         {
             var nearby = NearbyPeople(scribe);
-            if (nearby.Count == 0) return;
-            paperSender = scribe;
-            paperRecipient = nearby[0];
-            paperElapsed = 0;
-            paperStart = scribe.artwork.bounds.center;
-            paperArt = CreateSpecialSprite("Scribe Paper", scribePaper, .45f);
-            if (paperArt) paperArt.transform.position = paperStart;
+            var recipient = nearby.Find(person => !paperDeliveries.Exists(delivery => delivery.Recipient == person));
+            if (!recipient) return;
+            var delivery = new PaperDelivery
+            {
+                Sender = scribe,
+                Recipient = recipient,
+                Start = scribe.artwork.bounds.center,
+                Art = CreateSpecialSprite("Scribe Paper", scribePaper, .45f)
+            };
+            if (delivery.Art) delivery.Art.transform.position = delivery.Start;
+            paperDeliveries.Add(delivery);
             scribe.HoldPosition();
         }
 
@@ -666,7 +763,12 @@ namespace CrossTheLine.Minigames.Temple
             for (int i = 0; i < count; i++) center += (Vector2)nearby[i].transform.position;
             center = KeepInsideCourtyard(center / count);
             pharisee.HoldPosition();
-            pharisee.EnterCourtyard(center, delay: .35f);
+            Vector2 headingThrough = (center - (Vector2)pharisee.transform.position).normalized;
+            if (headingThrough.sqrMagnitude < .01f) headingThrough = Vector2.up;
+            var beyond = KeepInsideCourtyard(center + headingThrough * 2);
+            if ((beyond - center).sqrMagnitude < .64f)
+                beyond = KeepInsideCourtyard(center + (center.y > playBounds.center.y ? Vector2.down : Vector2.up) * 1.6f);
+            pharisee.EnterCourtyard(center, delay: .35f, continuation: beyond);
             for (int i = 0; i < count; i++)
             {
                 var person = nearby[i];
@@ -680,54 +782,60 @@ namespace CrossTheLine.Minigames.Temple
         void RaisePriestBarrier(TempleCrowdActor priest)
         {
             if (highPriestBarrierSeconds <= 0) return;
-            protectedPriest = priest;
-            barrierUntil = WaveElapsed + highPriestBarrierSeconds;
-            barrierArt = CreateSpecialSprite("High Priest Barrier", highPriestBarrier, 1.9f);
-            if (barrierArt)
+            var barrier = new PriestBarrier
             {
-                barrierArt.color = new Color(1f, .89f, .53f, .84f);
-                barrierArt.transform.position = priest.artwork.bounds.center;
+                Priest = priest,
+                ExpiresAt = WaveElapsed + highPriestBarrierSeconds,
+                Art = CreateSpecialSprite("High Priest Barrier", highPriestBarrier, 1.9f)
+            };
+            if (barrier.Art)
+            {
+                barrier.Art.color = new Color(1f, .89f, .53f, .84f);
+                barrier.Art.transform.position = priest.artwork.bounds.center;
             }
+            priestBarriers.Add(barrier);
         }
 
         void BreakPriestBarrier(Vector2 center)
         {
-            protectedPriest = null;
-            RemoveSpecialSprite(ref barrierArt);
+            PlaySound(highPriestBarrierBreak, .4f);
             if (!barrierSparkSprite)
                 barrierSparkSprite = Sprite.Create(Texture2D.whiteTexture,
                     new Rect(0, 0, Texture2D.whiteTexture.width, Texture2D.whiteTexture.height), Vector2.one * .5f);
-            barrierSparkOrigin = center;
-            barrierSparkElapsed = 0;
-            for (int i = 0; i < barrierSparks.Length; i++)
+            var burst = new BarrierBurst { Origin = center };
+            for (int i = 0; i < burst.Sparks.Length; i++)
             {
-                RemoveSpecialSprite(ref barrierSparks[i]);
                 var spark = CreateSpecialSprite("Barrier Spark", barrierSparkSprite, WorldPixelSize * 2);
                 spark.color = new Color(1f, .78f, .32f);
                 spark.transform.position = center;
-                barrierSparks[i] = spark;
+                burst.Sparks[i] = spark;
             }
+            barrierBursts.Add(burst);
         }
 
         void AdvanceBarrierSparks(float dt)
         {
-            if (!barrierSparks[0]) return;
-            barrierSparkElapsed += dt;
-            float t = Mathf.Clamp01(barrierSparkElapsed / BarrierSparkSeconds);
-            for (int i = 0; i < barrierSparks.Length; i++)
+            for (int index = barrierBursts.Count - 1; index >= 0; index--)
             {
-                if (t >= 1)
+                var burst = barrierBursts[index];
+                burst.Elapsed += dt;
+                float t = Mathf.Clamp01(burst.Elapsed / BarrierSparkSeconds);
+                for (int i = 0; i < burst.Sparks.Length; i++)
                 {
-                    RemoveSpecialSprite(ref barrierSparks[i]);
-                    continue;
+                    if (t >= 1)
+                    {
+                        RemoveSpecialSprite(ref burst.Sparks[i]);
+                        continue;
+                    }
+                    float angle = i * Mathf.PI * 2 / burst.Sparks.Length;
+                    var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                    var offset = direction * (.35f + t * .7f);
+                    float pixel = WorldPixelSize;
+                    offset = new Vector2(Mathf.Round(offset.x / pixel), Mathf.Round(offset.y / pixel)) * pixel;
+                    burst.Sparks[i].transform.position = burst.Origin + offset;
+                    burst.Sparks[i].color = new Color(1f, .78f, .32f, 1f - t);
                 }
-                float angle = i * Mathf.PI * 2 / barrierSparks.Length;
-                var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                var offset = direction * (.35f + t * .7f);
-                float pixel = WorldPixelSize;
-                offset = new Vector2(Mathf.Round(offset.x / pixel), Mathf.Round(offset.y / pixel)) * pixel;
-                barrierSparks[i].transform.position = barrierSparkOrigin + offset;
-                barrierSparks[i].color = new Color(1f, .78f, .32f, 1f - t);
+                if (t >= 1) barrierBursts.RemoveAt(index);
             }
         }
 
@@ -745,46 +853,52 @@ namespace CrossTheLine.Minigames.Temple
         void AdvanceSpecialEffects(float dt)
         {
             AdvanceBarrierSparks(dt);
-            if (paperRecipient && paperSender)
+            for (int i = paperDeliveries.Count - 1; i >= 0; i--)
             {
-                paperElapsed += dt;
-                float t = Mathf.Clamp01(paperElapsed / .45f);
-                if (paperArt)
-                    paperArt.transform.position = Vector2.Lerp(paperStart, paperRecipient.artwork.bounds.center, t)
-                        + Vector2.up * (Mathf.Sin(t * Mathf.PI) * .5f);
-                if (t >= 1 || paperSender.IsLeaving || paperRecipient.IsLeaving)
+                var delivery = paperDeliveries[i];
+                var sender = delivery.Sender;
+                var recipient = delivery.Recipient;
+                if (sender && !sender.IsLeaving && recipient && !recipient.IsLeaving)
                 {
-                    if (!paperSender.IsLeaving && !paperRecipient.IsLeaving)
-                    {
-                        Vector2 center = paperSender.transform.position;
-                        Vector2 side = ((Vector2)paperRecipient.transform.position - center).normalized;
-                        paperRecipient.HoldPosition();
-                        if (Mathf.Abs(side.x) > .02f) paperRecipient.artwork.flipX = side.x > 0;
-                        paperRecipient.EnterCourtyard(KeepInsideCourtyard(center + side * 1.45f), delay: .12f);
-                    }
-                    RemoveSpecialSprite(ref paperArt);
-                    paperRecipient = paperSender = null;
-                }
-            }
-            else RemoveSpecialSprite(ref paperArt);
+                    delivery.Elapsed += dt;
+                    float t = Mathf.Clamp01(delivery.Elapsed / .45f);
+                    if (delivery.Art)
+                        delivery.Art.transform.position = Vector2.Lerp(delivery.Start, recipient.artwork.bounds.center, t)
+                            + Vector2.up * (Mathf.Sin(t * Mathf.PI) * .5f);
+                    if (t < 1) continue;
 
-            if (protectedPriest && WaveElapsed < barrierUntil)
-            {
-                if (barrierArt) barrierArt.transform.position = protectedPriest.artwork.bounds.center;
+                    Vector2 center = sender.transform.position;
+                    Vector2 side = ((Vector2)recipient.transform.position - center).normalized;
+                    recipient.HoldPosition();
+                    if (Mathf.Abs(side.x) > .02f) recipient.artwork.flipX = side.x > 0;
+                    recipient.EnterCourtyard(KeepInsideCourtyard(center + side * 1.45f), delay: .24f);
+                }
+                RemoveSpecialSprite(ref delivery.Art);
+                paperDeliveries.RemoveAt(i);
             }
-            else
+
+            for (int i = priestBarriers.Count - 1; i >= 0; i--)
             {
-                protectedPriest = null;
-                RemoveSpecialSprite(ref barrierArt);
+                var barrier = priestBarriers[i];
+                if (barrier.Priest && WaveElapsed < barrier.ExpiresAt)
+                {
+                    if (barrier.Art) barrier.Art.transform.position = barrier.Priest.artwork.bounds.center;
+                    continue;
+                }
+                RemoveSpecialSprite(ref barrier.Art);
+                priestBarriers.RemoveAt(i);
             }
         }
 
         void ClearSpecialEffects()
         {
-            for (int i = 0; i < barrierSparks.Length; i++) RemoveSpecialSprite(ref barrierSparks[i]);
-            paperSender = paperRecipient = protectedPriest = null;
-            RemoveSpecialSprite(ref paperArt);
-            RemoveSpecialSprite(ref barrierArt);
+            foreach (var burst in barrierBursts)
+                for (int i = 0; i < burst.Sparks.Length; i++) RemoveSpecialSprite(ref burst.Sparks[i]);
+            foreach (var delivery in paperDeliveries) RemoveSpecialSprite(ref delivery.Art);
+            foreach (var barrier in priestBarriers) RemoveSpecialSprite(ref barrier.Art);
+            paperDeliveries.Clear();
+            priestBarriers.Clear();
+            barrierBursts.Clear();
         }
 
         void RemoveSpecialSprite(ref SpriteRenderer art)
@@ -804,7 +918,8 @@ namespace CrossTheLine.Minigames.Temple
             foreach (var actor in crowd)
             {
                 if (!actor || actor.IsLeaving || struck.Contains(actor) ||
-                    actor.Role is not (Role.Cow or Role.Sheep or Role.Dove)) continue;
+                    actor.Role is not (Role.Cow or Role.Sheep or Role.Dove) ||
+                    guardCalls.Exists(call => call.Animal == actor)) continue;
                 float distance = (actor.transform.position - merchant.transform.position).sqrMagnitude;
                 if (distance >= closest) continue;
                 closest = distance;
@@ -818,6 +933,7 @@ namespace CrossTheLine.Minigames.Temple
                 Role.Sheep => Role.SheepOwner,
                 _ => Role.DoveOwner
             };
+            TempleCrowdActor guardOwner = null;
             float bestOwnerScore = float.PositiveInfinity;
             foreach (var actor in crowd)
             {
@@ -831,54 +947,53 @@ namespace CrossTheLine.Minigames.Temple
             }
             if (!guardOwner) return;
 
-            guardedMerchant = merchant;
-            calledAnimal = nearest;
             merchant.HoldPosition();
-            guardPaymentElapsed = 0;
-            paymentStart = merchant.artwork.bounds.center;
-            if (guardPaymentCoin)
+            if (!playBounds.Contains(merchant.transform.position))
+                merchant.EnterCourtyard(KeepInsideCourtyard(merchant.transform.position));
+            var call = new GuardCall
             {
-                paymentArt = new GameObject("Guard Payment Coin").AddComponent<SpriteRenderer>();
-                paymentArt.transform.SetParent(transform);
-                paymentArt.sprite = guardPaymentCoin;
-                paymentArt.sortingOrder = 1000;
-                var bounds = guardPaymentCoin.bounds.size;
-                paymentArt.transform.localScale = Vector3.one * (.42f / Mathf.Max(bounds.x, bounds.y));
-                paymentArt.transform.position = paymentStart;
-            }
+                Merchant = merchant,
+                Animal = nearest,
+                Owner = guardOwner,
+                Start = merchant.artwork.bounds.center + Vector3.up * .22f,
+                Coin = CreateSpecialSprite("Guard Payment Coin", guardPaymentCoin, .42f)
+            };
+            if (call.Coin) call.Coin.transform.position = call.Start;
+            guardCalls.Add(call);
         }
 
         void AdvanceGuardPayment(float dt)
         {
-            if (!guardOwner && !paymentArt) return;
-            if (!guardOwner || guardOwner.IsLeaving || !guardedMerchant || guardedMerchant.IsLeaving ||
-                !calledAnimal || calledAnimal.IsLeaving)
+            for (int i = guardCalls.Count - 1; i >= 0; i--)
             {
-                ClearGuardPayment();
-                calledAnimal = null;
-                return;
+                var call = guardCalls[i];
+                if (!call.Merchant || call.Merchant.IsLeaving || !call.Animal || call.Animal.IsLeaving ||
+                    (call.Paid ? WaveElapsed >= call.ExpiresAt : !call.Owner || call.Owner.IsLeaving))
+                {
+                    RemoveSpecialSprite(ref call.Coin);
+                    guardCalls.RemoveAt(i);
+                    continue;
+                }
+                if (call.Paid) continue;
+
+                call.Elapsed += dt;
+                float t = Mathf.Clamp01((call.Elapsed - GuardPaymentCueSeconds) / GuardPaymentSeconds);
+                if (call.Coin)
+                    call.Coin.transform.position = Vector2.Lerp(call.Start, call.Owner.artwork.bounds.center, t)
+                        + Vector2.up * (Mathf.Sin(t * Mathf.PI) * .55f);
+                if (t < 1) continue;
+
+                RemoveSpecialSprite(ref call.Coin);
+                MoveAnimalIntoGuardPosition(call.Merchant, call.Animal);
+                call.Paid = true;
+                call.ExpiresAt = WaveElapsed + 3f;
             }
-
-            guardPaymentElapsed += dt;
-            float t = Mathf.Clamp01(guardPaymentElapsed / GuardPaymentSeconds);
-            if (paymentArt)
-                paymentArt.transform.position = Vector2.Lerp(paymentStart, guardOwner.artwork.bounds.center, t)
-                    + Vector2.up * (Mathf.Sin(t * Mathf.PI) * .55f);
-            if (t < 1) return;
-
-            ClearGuardPayment();
-            MoveAnimalIntoGuardPosition(guardedMerchant, calledAnimal);
         }
 
         void ClearGuardPayment()
         {
-            guardOwner = null;
-            if (paymentArt)
-            {
-                paymentArt.enabled = false;
-                Destroy(paymentArt.gameObject);
-                paymentArt = null;
-            }
+            foreach (var call in guardCalls) RemoveSpecialSprite(ref call.Coin);
+            guardCalls.Clear();
         }
 
         void MoveAnimalIntoGuardPosition(TempleCrowdActor merchant, TempleCrowdActor nearest)
@@ -891,7 +1006,6 @@ namespace CrossTheLine.Minigames.Temple
             destination.y = Mathf.Clamp(destination.y, playBounds.yMin + .45f, playBounds.yMax - .45f);
             nearest.HoldPosition();
             nearest.EnterCourtyard(destination);
-            guardExpiresAt = WaveElapsed + 3f;
             PlaySound(AnimalCall(nearest.Role), .6f);
         }
 
@@ -900,9 +1014,9 @@ namespace CrossTheLine.Minigames.Temple
             if (attackAudio && clip) attackAudio.PlayOneShot(clip, volume);
         }
 
-        void PlayCrowdSound(TempleCrowdActor actor)
+        void PlayCrowdSound(TempleCrowdActor actor, bool force = false)
         {
-            if (actor.Role != Role.Dove && WaveElapsed < nextCrowdSound) return;
+            if (!force && actor.Role != Role.Dove && WaveElapsed < nextCrowdSound) return;
             var clip = actor.Role == Role.Dove && actor.IsLeaving ? doveFlyingClip : AnimalCall(actor.Role);
             if (!clip) return;
             PlaySound(clip, .65f);
@@ -973,6 +1087,8 @@ namespace CrossTheLine.Minigames.Temple
 
             if (!releasingGroup) releasingGroupStart = spawned;
             int groupStart = releasingGroupStart;
+            bool finalRightEntry = wave.lastGroupEntersFromRight && groupsSpawned == groups - 1;
+            bool fromRight = groupsSpawned % 2 == 1 || finalRightEntry;
             bool useBatches = groupsSpawned > 0 && wave.entryBatchSize > 0 && wave.entryBatchInterval > 0;
             int batchEnd = useBatches ? Mathf.Min(groupEnd, spawned + wave.entryBatchSize) : groupEnd;
             while (spawned < batchEnd)
@@ -980,10 +1096,10 @@ namespace CrossTheLine.Minigames.Temple
                 Role role = arrivals[spawned];
                 var appearance = appearances[(int)role];
                 bool walkIn = wave.walkInFromAlternatingSides && groupsSpawned > 0;
-                var position = walkIn ? ReinforcementPosition(spawned - groupStart, groupEnd - groupStart, customGroups) : ArrivalPosition();
+                var position = walkIn ? ReinforcementPosition(spawned - groupStart, groupEnd - groupStart, customGroups, fromRight) : ArrivalPosition();
                 bool separate = wave.separateDovesAndMerchants;
                 if (separate) position.y = SeparatedArrivalHeight(role, position.y);
-                bool herdEntrance = wave.herdAnimalsAboveMerchants && walkIn && groupsSpawned % 2 == 1;
+                bool herdEntrance = wave.herdAnimalsAboveMerchants && walkIn && fromRight;
                 int bandIndex = spawned - groupStart;
                 if (herdEntrance)
                 {
@@ -991,8 +1107,15 @@ namespace CrossTheLine.Minigames.Temple
                     position.y = playBounds.yMin + playBounds.height * (herd
                         ? .72f + .045f * (bandIndex % 4)
                         : .14f + .105f * (bandIndex % 4));
+                    if (!herd && groupEnd - groupStart > 8)
+                        position.y = Mathf.Lerp(playBounds.yMin, playBounds.yMax,
+                            Mathf.Lerp(.12f, .46f, (bandIndex - 4f) / (groupEnd - groupStart - 5f)));
                     position.x = playBounds.xMax + .55f + (herd ? .33f : .58f) * (bandIndex % 4);
                 }
+                bool separatedSpecialist = wave.specialistEntryGap > 0 && (WaveIndex, role) is
+                    (1, Role.MoneyChanger) or (2, Role.Scribe) or (3, Role.Pharisee);
+                if (separatedSpecialist && walkIn)
+                    position.x += (fromRight ? 1 : -1) * wave.specialistEntryGap * .5f;
                 var actor = Instantiate(actorPrefab, position, Quaternion.identity, crowdRoot);
                 actor.name = role.ToString();
                 actor.Setup(role, appearance, spawned, sceneCamera ? WorldPixelSize : 0);
@@ -1013,20 +1136,25 @@ namespace CrossTheLine.Minigames.Temple
                 if (role == Role.Dove) actor.SetDoveFlight(doveFlightSprite, releasedDoveHp, separate);
                 if (walkIn)
                 {
-                    float inward = groupsSpawned % 2 == 1 ? -1 : 1;
+                    float inward = fromRight ? -1 : 1;
                     int rank = (spawned - groupStart) % 3;
                     var destination = position + Vector2.right * inward * (1.5f + .45f * rank);
-                    if (customGroups && groupsSpawned == 2)
+                    if (customGroups && groupsSpawned == 2 && !fromRight)
                     {
                         destination.x = Mathf.Lerp(playBounds.xMin, playBounds.xMax, .38f + .07f * rank);
                         destination.y = Mathf.Lerp(destination.y, playBounds.yMax - .65f, .35f);
                     }
+                    if (finalRightEntry)
+                        destination.x = Mathf.Lerp(playBounds.xMin, playBounds.xMax, .58f + .07f * rank);
                     if (separate) destination.y = SeparatedArrivalHeight(role, destination.y);
                     if (herdEntrance)
                         destination.x = playBounds.xMax - (role is Role.Cow or Role.Sheep ? 2.3f : 2.7f)
                             - (role is Role.Cow or Role.Sheep ? .4f : 1f) * (bandIndex % 4);
+                    if (separatedSpecialist)
+                        destination.x = Mathf.Clamp(destination.x + inward * wave.specialistEntryGap * 1.5f,
+                            playBounds.xMin + .6f, playBounds.xMax - .6f);
                     bool finalHighPriest = wave.finalHighPriestStanceDelay > 0 &&
-                        role == Role.HighPriest && spawned == arrivals.Count - 1;
+                        role == Role.HighPriest && groupsSpawned == groups - 1;
                     if (finalHighPriest)
                         destination = new Vector2(playBounds.center.x, Mathf.Lerp(playBounds.yMin, playBounds.yMax, .68f));
                     actor.EnterCourtyard(destination, finalHighPriest ? wave.finalHighPriestStanceDelay : 0);
@@ -1054,10 +1182,9 @@ namespace CrossTheLine.Minigames.Temple
             return y;
         }
 
-        Vector2 ReinforcementPosition(int index, int count, bool splitRightGroup)
+        Vector2 ReinforcementPosition(int index, int count, bool splitRightGroup, bool fromRight)
         {
             float y = Mathf.Lerp(playBounds.yMin + .65f, playBounds.yMax - .55f, (index + 1f) / (count + 1f));
-            bool fromRight = groupsSpawned % 2 == 1;
             if (fromRight && splitRightGroup)
             {
                 int lowerCount = count / 2;
@@ -1099,7 +1226,7 @@ namespace CrossTheLine.Minigames.Temple
             {
                 Phase.Introduction => "Move: WASD / Arrow Keys    Pressure: Space    Start: Enter",
                 Phase.Intermission => "Courtyard cleared. Next wave incoming.",
-                Phase.Failed => "Time is up. Press R to retry.",
+                Phase.Failed => $"Wave {WaveIndex + 1} timed out. In courtyard: {InCourtyard}. Incoming: {Incoming}. Press R to retry.",
                 Phase.Complete => "All waves cleared. Press R to play again.",
                 _ => Incoming > 0 && InCourtyard == 0 ? "More arrivals incoming..." : ""
             };
