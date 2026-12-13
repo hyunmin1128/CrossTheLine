@@ -19,8 +19,10 @@ namespace CrossTheLine.Minigames.Fishing
         public Vector2 throwingCrewOffsetPixels;
         public Sprite[] throwingFrames,bubbleFrames;
         public Sprite submergedNet,legendFish;
+        [Tooltip("Center of the water-entry net relative to the casting sprite pivot, in pixels.")]
+        public Vector2 waterEntryOffsetPixels;
         public TMP_Text fishWarningText;
-        Vector3 castLanding;
+        Vector3 castLanding, castWaterEntry;
         [Header("Canvas 화면")]
         public GameObject introduction,fightPanel,resultPanel,completePanel,pausePanel;
         public TMP_Text countText,promptText,biteText,resultText,completeText,timerText;
@@ -152,6 +154,8 @@ namespace CrossTheLine.Minigames.Fishing
             if (!Session.Cast(legend, CurrentFishIndex)) return false;
             nextFishOverride = null;
             castLanding=GetCastLanding();
+            if (waterEntryOffsetPixels != Vector2.zero)
+                castWaterEntry = GetNetWaterEntry();
             if (castSounds != null && castSounds.Length > 0)
             {
                 AudioPlayback.PlayEffect(castSounds[nextCastSound], castEffectVolume);
@@ -161,6 +165,8 @@ namespace CrossTheLine.Minigames.Fishing
         }
         Vector3 GetCastLanding()
         {
+            if (waterEntryOffsetPixels != Vector2.zero)
+                return GetNetWaterEntry() + new Vector3(.18f, -.4f);
             Vector3 spot=fishingSpots[ActiveSpot].position;
             float edge=Mathf.Max(.1f,sceneCamera.orthographicSize*sceneCamera.aspect-.65f);
             float x=boat.position.x+Mathf.Clamp(Mathf.Abs(spot.x-boat.position.x),.65f,1.05f);
@@ -168,6 +174,16 @@ namespace CrossTheLine.Minigames.Fishing
             float y=Mathf.Max(bottom,boat.position.y-1.3f);
             return new Vector3(Mathf.Clamp(x,-edge,edge),y,0);
         }
+        Vector3 GetNetWaterEntry()
+        {
+            var pose = throwingFrames[throwingFrames.Length - 1];
+            Vector3 restingWorld = crewBody.transform.parent.TransformPoint(crewRest);
+            Vector3 entry = restingWorld
+                + crewBody.transform.parent.TransformVector((Vector3)throwingCrewOffsetPixels / pose.pixelsPerUnit)
+                + crewBody.transform.TransformVector((Vector3)waterEntryOffsetPixels / pose.pixelsPerUnit);
+            return entry;
+        }
+
         void SelectFish(bool legend)
         {
             if(legend)
@@ -404,10 +420,19 @@ namespace CrossTheLine.Minigames.Fishing
             if(castNet.gameObject.activeSelf&&fishingSpots.Length>0)
             {
                 float sink=state==NetFishingSession.Phase.Bite?1:Mathf.Clamp01(Session.PhaseTime/.65f);
-                Vector3 waterEntry=castLanding+Vector3.up*.45f;
+                bool alignedEntry = waterEntryOffsetPixels != Vector2.zero;
+                if (alignedEntry) sink = Mathf.SmoothStep(0f, 1f, sink);
+                Vector3 waterEntry=alignedEntry ? castWaterEntry : castLanding+Vector3.up*.45f;
                 castNet.position=Vector3.Lerp(waterEntry,castLanding,sink);
                 var renderer=castNet.GetComponent<SpriteRenderer>();
                 if(submergedNet)renderer.sprite=submergedNet;
+                if (alignedEntry)
+                {
+                    Vector3 scale = crewBody.transform.lossyScale;
+                    var parentScale = castNet.parent ? castNet.parent.lossyScale : Vector3.one;
+                    castNet.localScale = new Vector3(scale.x / parentScale.x, scale.y / parentScale.y, 1)
+                        * Mathf.Lerp(1f, .86f, sink);
+                }
                 if(crewBody)renderer.sortingOrder=crewBody.sortingOrder-2;
                 renderer.flipX=false;
                 renderer.color=Color.Lerp(Color.white,new Color(.55f,.78f,1,.67f),sink);
