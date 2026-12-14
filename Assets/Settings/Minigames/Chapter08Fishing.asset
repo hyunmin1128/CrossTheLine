@@ -21,22 +21,23 @@ MonoBehaviour:
     x: -4.1
     y: -2
     width: 8.2
-    height: 3
-  castRadius: 0.9
+    height: 3.55
+  castRadius: 0.32
   spotLifetimeSeconds: 15
-  castSeconds: 1.1
+  castSeconds: 0.595
   biteDelay: {x: 1, y: 10}
   biteNoticeSeconds: 3
   maximumCatchSeconds: 40
   catchZoneHeight: 0.34
   tapLift: 0.2
+  tapSlideSeconds: 0.1
   zoneFallSpeed: 0.52
   minimumTapInterval: 0.1
   startingProgress: 0.28
   progressGainPerSecond: 0.054
   fastProgressGainPerSecond: 0.049
   expertProgressGainPerSecond: 0.045
-  legendProgressGainPerSecond: 0.040
+  legendProgressGainPerSecond: 0.04
   progressLossPerSecond: 0.035
   fishSpeed: 0.27
   fastCatchSeconds: 35

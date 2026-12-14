@@ -1674,7 +1674,7 @@ Transform:
   m_GameObject: {fileID: 2229464690137608442}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.4, y: 1.2, z: 0}
+  m_LocalPosition: {x: 3.4, y: 0.35, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5049,7 +5049,7 @@ Transform:
   m_GameObject: {fileID: 5085214966498015452}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.2, y: 1.1, z: 0}
+  m_LocalPosition: {x: -0.6, y: 0.8, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6168,14 +6168,13 @@ MonoBehaviour:
   crewThrow: {fileID: -1435823807, guid: 9bb081a40a293ec4eb486bfe03bf8bd3, type: 3}
   throwingCrewOffsetPixels: {x: 0, y: 0}
   throwingFrames:
-  - {fileID: -2031750569, guid: 8f491c40e27f8724eacf711011831265, type: 3}
-  - {fileID: 150742176, guid: 8f491c40e27f8724eacf711011831265, type: 3}
-  - {fileID: -57001924, guid: 8f491c40e27f8724eacf711011831265, type: 3}
-  - {fileID: -514152618, guid: 8f491c40e27f8724eacf711011831265, type: 3}
-  - {fileID: -177755591, guid: 8f491c40e27f8724eacf711011831265, type: 3}
-  - {fileID: -69101792, guid: 8f491c40e27f8724eacf711011831265, type: 3}
-  - {fileID: 659274739, guid: 8f491c40e27f8724eacf711011831265, type: 3}
-  - {fileID: -2110414669, guid: 8f491c40e27f8724eacf711011831265, type: 3}
+  - {fileID: -1435823807, guid: 9bb081a40a293ec4eb486bfe03bf8bd3, type: 3}
+  - {fileID: 654394472, guid: 9bb081a40a293ec4eb486bfe03bf8bd3, type: 3}
+  - {fileID: -67429904, guid: 9bb081a40a293ec4eb486bfe03bf8bd3, type: 3}
+  - {fileID: -1777355150, guid: 9bb081a40a293ec4eb486bfe03bf8bd3, type: 3}
+  - {fileID: -1801440650, guid: 9bb081a40a293ec4eb486bfe03bf8bd3, type: 3}
+  - {fileID: 1062672455, guid: 9bb081a40a293ec4eb486bfe03bf8bd3, type: 3}
+  - {fileID: 1507324961, guid: 9bb081a40a293ec4eb486bfe03bf8bd3, type: 3}
   bubbleFrames:
   - {fileID: 21300000, guid: 461d21589c0a9544f98ed8f78e1d01e3, type: 3}
   - {fileID: 21300000, guid: 7c17f3597a29d9d4bac9ff0c835bc4a0, type: 3}
@@ -6184,9 +6183,27 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 4116264cef6ad8c4f8ca2d35898ac602, type: 3}
   - {fileID: 21300000, guid: 8a3dd5de5b7faa345938275572e008b1, type: 3}
   - {fileID: 21300000, guid: aaa470f62d91039498b19c9a29b014e4, type: 3}
+  throwingFrameSeconds:
+  - 0.1
+  - 0.075
+  - 0.075
+  - 0.075
+  - 0.08
+  - 0.09
+  - 0.1
+  holdingNetFrames:
+  - {fileID: 201689671, guid: deee7a6de7fb6ed41b01e2f8e08ce8d4, type: 3}
+  - {fileID: 1942326766, guid: deee7a6de7fb6ed41b01e2f8e08ce8d4, type: 3}
+  - {fileID: -562435662, guid: deee7a6de7fb6ed41b01e2f8e08ce8d4, type: 3}
+  - {fileID: 1688800180, guid: deee7a6de7fb6ed41b01e2f8e08ce8d4, type: 3}
+  - {fileID: 1241896732, guid: deee7a6de7fb6ed41b01e2f8e08ce8d4, type: 3}
+  - {fileID: -376769172, guid: deee7a6de7fb6ed41b01e2f8e08ce8d4, type: 3}
+  - {fileID: 167703198, guid: deee7a6de7fb6ed41b01e2f8e08ce8d4, type: 3}
+  holdingNetFramesPerSecond: 10
+  heldNetCenterPixels: {x: 89, y: -14}
   submergedNet: {fileID: 21300000, guid: 820771eab46abcf4f98fdffccf4fc8b6, type: 3}
   legendFish: {fileID: 23003187561649143, guid: f884156a3fbfcc44c861756ac8a83ddf, type: 3}
-  waterEntryOffsetPixels: {x: 63, y: -9}
+  waterEntryOffsetPixels: {x: 73, y: -9}
   fishWarningText: {fileID: 8109053302546438116}
   introduction: {fileID: 8211352434036680578}
   fightPanel: {fileID: 3659796771561095296}
@@ -7596,7 +7613,7 @@ Transform:
   m_GameObject: {fileID: 7857102175022533501}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.5, y: 0.7, z: 0}
+  m_LocalPosition: {x: -0.35, y: -0.55, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

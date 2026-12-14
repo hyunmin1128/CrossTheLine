@@ -18,11 +18,16 @@ namespace CrossTheLine.Minigames.Fishing
         public Sprite crewIdle,crewThrow;
         public Vector2 throwingCrewOffsetPixels;
         public Sprite[] throwingFrames,bubbleFrames;
+        [SerializeField] float[] throwingFrameSeconds;
+        [SerializeField] Sprite[] holdingNetFrames;
+        [SerializeField, Min(1f)] float holdingNetFramesPerSecond = 10f;
+        [SerializeField] Vector2 heldNetCenterPixels = new Vector2(103f, -35f);
         public Sprite submergedNet,legendFish;
         [Tooltip("Center of the water-entry net relative to the casting sprite pivot, in pixels.")]
         public Vector2 waterEntryOffsetPixels;
         public TMP_Text fishWarningText;
         Vector3 castLanding, castWaterEntry;
+        [SerializeField, Min(0f)] float netDepthBelowBubble = .55f;
         [Header("Canvas 화면")]
         public GameObject introduction,fightPanel,resultPanel,completePanel,pausePanel;
         public TMP_Text countText,promptText,biteText,resultText,completeText,timerText;
@@ -130,7 +135,11 @@ namespace CrossTheLine.Minigames.Fishing
         public bool TryCast()
         {
             if(Session==null||Session.State!=NetFishingSession.Phase.Exploring||fishingSpots.Length==0)return false;
-            if(Vector2.Distance(boat.position,fishingSpots[ActiveSpot].position)>settings.castRadius)return false;
+            Vector3 spot = fishingSpots[ActiveSpot].position;
+            Vector3 landing = spot - Vector3.up * netDepthBelowBubble;
+            Vector3 castPosition = GetCastBoatPosition(landing);
+            float distance = GetCastApproachDistance(castPosition);
+            if (distance > settings.castRadius) return false;
             bool legend;
             int index = nextFishOverride.GetValueOrDefault() - 1;
             if (nextFishOverride == 0 && legendFish)
@@ -153,8 +162,8 @@ namespace CrossTheLine.Minigames.Fishing
 
             if (!Session.Cast(legend, CurrentFishIndex)) return false;
             nextFishOverride = null;
-            castLanding=GetCastLanding();
-            if (waterEntryOffsetPixels != Vector2.zero)
+            castLanding = landing;
+            if (waterEntryOffsetPixels != Vector2.zero && throwingFrames != null && throwingFrames.Length > 0)
                 castWaterEntry = GetNetWaterEntry();
             if (castSounds != null && castSounds.Length > 0)
             {
@@ -163,17 +172,44 @@ namespace CrossTheLine.Minigames.Fishing
             }
             return true;
         }
-        Vector3 GetCastLanding()
+        Vector3 GetCastBoatPosition(Vector3 landing)
         {
-            if (waterEntryOffsetPixels != Vector2.zero)
-                return GetNetWaterEntry() + new Vector3(.18f, -.4f);
-            Vector3 spot=fishingSpots[ActiveSpot].position;
-            float edge=Mathf.Max(.1f,sceneCamera.orthographicSize*sceneCamera.aspect-.65f);
-            float x=boat.position.x+Mathf.Clamp(Mathf.Abs(spot.x-boat.position.x),.65f,1.05f);
-            float bottom=sceneCamera.transform.position.y-sceneCamera.orthographicSize+.45f;
-            float y=Mathf.Max(bottom,boat.position.y-1.3f);
-            return new Vector3(Mathf.Clamp(x,-edge,edge),y,0);
+            if (!crewBody || holdingNetFrames == null || holdingNetFrames.Length == 0 || !holdingNetFrames[0])
+                return new Vector3(landing.x, landing.y, boat.position.z);
+
+            float ppu = holdingNetFrames[0].pixelsPerUnit;
+            var parent = crewBody.transform.parent;
+            Vector3 holdingCenter = parent.TransformPoint(crewRest)
+                + parent.TransformVector((Vector3)throwingCrewOffsetPixels / ppu)
+                + crewBody.transform.TransformVector((Vector3)heldNetCenterPixels / ppu);
+            Vector3 position = boat.position + landing - holdingCenter;
+            position.z = boat.position.z;
+            return position;
         }
+
+        float GetCastApproachDistance(Vector3 position)
+        {
+            const float tolerance = .001f;
+            var bounds = settings.boatBounds;
+            if (position.x < bounds.xMin - tolerance || position.x > bounds.xMax + tolerance ||
+                position.y < bounds.yMin - tolerance || position.y > bounds.yMax + tolerance)
+                return float.PositiveInfinity;
+            return Vector2.Distance(boat.position, position);
+        }
+        int GetThrowingFrame(int count)
+        {
+            if (throwingFrameSeconds == null || throwingFrameSeconds.Length != count)
+                return Mathf.Clamp(Mathf.FloorToInt(Session.PhaseTime / Mathf.Max(.01f, settings.castSeconds) * count), 0, count - 1);
+
+            float elapsed = Session.PhaseTime;
+            for (int frame = 0; frame < count - 1; frame++)
+            {
+                elapsed -= throwingFrameSeconds[frame];
+                if (elapsed < 0f) return frame;
+            }
+            return count - 1;
+        }
+
         Vector3 GetNetWaterEntry()
         {
             var pose = throwingFrames[throwingFrames.Length - 1];
@@ -231,12 +267,12 @@ namespace CrossTheLine.Minigames.Fishing
             {
                 var p=boat.position+(Vector3)Vector2.ClampMagnitude(direction,1)*settings.boatSpeed*dt;
                 p.x=Mathf.Clamp(p.x,settings.boatBounds.xMin,settings.boatBounds.xMax);p.y=Mathf.Clamp(p.y,settings.boatBounds.yMin,settings.boatBounds.yMax);boat.position=p;
-                if (fishingSpots.Length > 1)
+                bool startedCast = cast && TryCast();
+                if (!startedCast && fishingSpots.Length > 1)
                 {
                     SpotSecondsRemaining -= dt;
                     if (SpotSecondsRemaining <= 0) ChooseNextSpot();
                 }
-                if(cast)TryCast();
             }
             if (tap && Session.State == NetFishingSession.Phase.Fighting)
             {
@@ -311,10 +347,12 @@ namespace CrossTheLine.Minigames.Fishing
         {
             if(Session==null)return;
             var state=Session.State;bool fighting=state==NetFishingSession.Phase.Fighting;
+            bool waitingForBite = state == NetFishingSession.Phase.Waiting || state == NetFishingSession.Phase.Bite;
+            bool showHoldingNet = waitingForBite && crewBody && holdingNetFrames != null && holdingNetFrames.Length > 0;
             if(resultFishImage)resultFishImage.gameObject.SetActive(state==NetFishingSession.Phase.Result&&Session.LastCatch>0&&CurrentFish);
             if(worldRoot)worldRoot.SetActive(!fighting&&state!=NetFishingSession.Phase.Result&&state!=NetFishingSession.Phase.Replacing&&state!=NetFishingSession.Phase.Complete);
-            bool showSpotTimer = state == NetFishingSession.Phase.Exploring && fishingSpots.Length > 1 && !Paused;
-            promptText.gameObject.SetActive(showSpotTimer);
+            bool showCastGuide = state == NetFishingSession.Phase.Exploring && fishingSpots.Length > 0 && !Paused;
+            promptText.gameObject.SetActive(showCastGuide);
             if(tearLeft)tearLeft.gameObject.SetActive(state==NetFishingSession.Phase.Replacing);
             if(tearRight)tearRight.gameObject.SetActive(state==NetFishingSession.Phase.Replacing);
             if(crewBody)
@@ -326,10 +364,16 @@ namespace CrossTheLine.Minigames.Fishing
                     int count=throwingFrames?.Length??0;
                     if(count>0)
                     {
-                        int frame=Mathf.Min(count-1,Mathf.FloorToInt(Session.PhaseTime/Mathf.Max(.01f,settings.castSeconds)*count));
+                        int frame=GetThrowingFrame(count);
                         crewBody.sprite=throwingFrames[frame];
                     }
                     else if(Session.PhaseTime<.35f)crewBody.sprite=crewThrow;
+                }
+                else if (showHoldingNet)
+                {
+                    float elapsed = Mathf.Max(0f, Session.CastElapsed - settings.castSeconds);
+                    int frame = Mathf.FloorToInt(elapsed * holdingNetFramesPerSecond) % holdingNetFrames.Length;
+                    crewBody.sprite = holdingNetFrames[frame];
                 }
                 var pose=crewBody.sprite;
                 crewBody.transform.localPosition=crewRest;
@@ -399,24 +443,42 @@ namespace CrossTheLine.Minigames.Fishing
             if (state == NetFishingSession.Phase.Result || (state == NetFishingSession.Phase.Replacing && Session.PhaseTime >= settings.replacementSeconds))
                 resultText.text += "\nPress Space to continue";
             if (state == NetFishingSession.Phase.Complete) RefreshEnding();
-            if (showSpotTimer)
-            {
-                var point = sceneCamera.WorldToViewportPoint(fishingSpots[ActiveSpot].position);
-                var label = promptText.rectTransform;
-                label.anchorMin = label.anchorMax = new Vector2(Mathf.Clamp(point.x, .08f, .92f), Mathf.Min(.84f, point.y + .18f));
-                label.anchoredPosition = Vector2.zero;
-                promptText.text = $"Spot: {Mathf.CeilToInt(SpotSecondsRemaining)}s";
-            }
-            bool preview=state==NetFishingSession.Phase.Exploring&&fishingSpots.Length>0&&Vector2.Distance(boat.position,fishingSpots[ActiveSpot].position)<=settings.castRadius;
-            biteText.text=preview?"◎":state==NetFishingSession.Phase.Waiting?new string('.',1+Mathf.FloorToInt(Session.PhaseTime*2)%3):
+            biteText.text=state==NetFishingSession.Phase.Waiting?new string('.',1+Mathf.FloorToInt(Session.PhaseTime*2)%3):
                 state==NetFishingSession.Phase.Bite?$"{(Session.IsLegend ? "!!" : "!")}\nSpace · {Mathf.Max(0, settings.biteNoticeSeconds - Session.PhaseTime):0.0}s":"";
-            if(fishingSpots.Length>0)
+            if (showCastGuide)
             {
-                var target=preview?GetCastLanding():state==NetFishingSession.Phase.Waiting||state==NetFishingSession.Phase.Bite?castLanding:fishingSpots[ActiveSpot].position;
-                var view=sceneCamera.WorldToViewportPoint(target);
-                var r=(RectTransform)biteText.transform;r.anchorMin=r.anchorMax=new Vector2(view.x,view.y);r.anchoredPosition=new Vector2(0,preview?0:38);
+                Vector3 spot = fishingSpots[ActiveSpot].position;
+                Vector3 landing = spot - Vector3.up * netDepthBelowBubble;
+                Vector3 castPosition = GetCastBoatPosition(landing);
+                float distance = GetCastApproachDistance(castPosition);
+                bool ready = distance <= settings.castRadius;
+                var point = sceneCamera.WorldToViewportPoint(spot);
+                var label = promptText.rectTransform;
+                label.anchorMin = label.anchorMax = new Vector2(Mathf.Clamp(point.x, .14f, .86f), Mathf.Min(.92f, point.y + .08f));
+                label.anchoredPosition = Vector2.zero;
+                label.sizeDelta = new Vector2(230, 50);
+                string time = fishingSpots.Length > 1 ? $"{Mathf.CeilToInt(SpotSecondsRemaining)}s" : "";
+                string hint = "";
+                if (ready)
+                {
+                    hint = "E / Space";
+                }
+                else if (distance <= 1.35f)
+                {
+                    Vector2 offset = castPosition - boat.position;
+                    hint = Mathf.Abs(offset.x) >= Mathf.Abs(offset.y)
+                        ? (offset.x < 0f ? "Left" : "Right")
+                        : (offset.y < 0f ? "Down" : "Up");
+                }
+                promptText.text = hint.Length == 0 ? time : (time.Length == 0 ? hint : $"{time}  {hint}");
             }
-            castNet.gameObject.SetActive(state==NetFishingSession.Phase.Waiting||state==NetFishingSession.Phase.Bite);
+            if(waitingForBite && fishingSpots.Length>0)
+            {
+                var target=fishingSpots[ActiveSpot].position;
+                var view=sceneCamera.WorldToViewportPoint(target);
+                var r=(RectTransform)biteText.transform;r.anchorMin=r.anchorMax=new Vector2(view.x,view.y);r.anchoredPosition=new Vector2(0,38);
+            }
+            castNet.gameObject.SetActive(waitingForBite && !showHoldingNet);
             if(castNet.gameObject.activeSelf&&fishingSpots.Length>0)
             {
                 float sink=state==NetFishingSession.Phase.Bite?1:Mathf.Clamp01(Session.PhaseTime/.65f);
