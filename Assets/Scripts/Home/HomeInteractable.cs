@@ -9,7 +9,10 @@ public class HomeInteractable : MonoBehaviour
     [TextArea(2, 4)]
     public string prompt = "[E]\nTalk";
     public string sceneName = "MainScene1";
+    public AudioClip sceneEnterSound;
+    [Min(0)] public float sceneFadeSeconds;
     public HomeDialogueLine[] lines;
+    public AudioClip textBlip;
     public HomeDialogueLine[] afterDialogue = { new HomeDialogueLine { content = "See you later." } };
     public Transform speechAnchor;
     public Vector3 bubbleOffset = new Vector3(0, 0.5f, 0);
@@ -43,10 +46,22 @@ public class HomeInteractable : MonoBehaviour
             if (ui && lines != null && lines.Length > 0)
             {
                 activeDialogue = ui;
-                ui.Begin(lines, FinishDialogue);
+                ui.Begin(lines, FinishDialogue, textBlip);
             }
         }
-        else if (!loading && Application.CanStreamedLevelBeLoaded(sceneName)) { loading = true; SceneManager.LoadSceneAsync(sceneName); }
+        else if (Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            loading = true;
+            if (sceneEnterSound)
+            {
+                var audio = gameObject.AddComponent<AudioSource>();
+                audio.playOnAwake = false;
+                audio.spatialBlend = 0;
+                audio.PlayOneShot(sceneEnterSound);
+            }
+            if (sceneFadeSeconds > 0) SceneFadeTransition.Load(sceneName, sceneFadeSeconds);
+            else SceneManager.LoadSceneAsync(sceneName);
+        }
     }
     void FinishDialogue()
     {

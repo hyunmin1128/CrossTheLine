@@ -1063,6 +1063,8 @@ MonoBehaviour:
 
     Enter'
   sceneName: MainScene1
+  sceneEnterSound: {fileID: 8300000, guid: 7e65a8b8c2aa14f209e9212a071b3248, type: 3}
+  sceneFadeSeconds: 0.65
   lines:
   - onFinished:
       m_PersistentCalls:

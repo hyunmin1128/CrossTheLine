@@ -17,9 +17,20 @@ public class JesusController : MonoBehaviour
     readonly HashSet<HomeInteractable> nearby = new HashSet<HomeInteractable>();
     HomeInteractable[] interactables;
     float input;
+    bool forwardOnly;
+    float forwardSpeedScale = 1f;
     public bool MovementLocked { get; private set; }
     public float ScriptedMove { get; set; }
     public void SetMovementLocked(bool locked) { MovementLocked = locked; input = 0; if (body) body.linearVelocity = Vector2.zero; }
+    public void SetForwardOnly(bool enabled, float speedScale = 1f)
+    {
+        forwardOnly = enabled;
+        forwardSpeedScale = enabled ? Mathf.Clamp01(speedScale) : 1f;
+        if (!enabled || MovementLocked) return;
+        input = Mathf.Max(0, input);
+        if (body && body.linearVelocity.x < 0)
+            body.linearVelocity = new Vector2(0, body.linearVelocity.y);
+    }
     [Min(0)] public float groundSnapDistance = 0.3f;
     void Awake()
     {
@@ -33,7 +44,8 @@ public class JesusController : MonoBehaviour
         bool talking = dialogueUI && dialogueUI.IsOpen;
         input = 0;
         if (keyboard != null && !talking && !MovementLocked)
-            input = ((keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) ? 1 : 0) - ((keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) ? 1 : 0);
+            input = ((keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) ? 1 : 0) -
+                ((!forwardOnly && (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed)) ? 1 : 0);
         if (MovementLocked) input = ScriptedMove;
         if (animator) animator.SetBool("IsWalking", input != 0);
         if (characterSprite && input != 0) characterSprite.flipX = input < 0;
@@ -54,6 +66,7 @@ public class JesusController : MonoBehaviour
     }
     void FixedUpdate()
     {
+        float speed = moveSpeed * (MovementLocked ? 1f : forwardSpeedScale);
         var filter = new ContactFilter2D(); filter.SetLayerMask(groundLayers); filter.useTriggers = false;
         int count = body.Cast(Vector2.down, filter, hits, groundSnapDistance);
         Vector2 normal = Vector2.up;
@@ -63,11 +76,11 @@ public class JesusController : MonoBehaviour
         if (grounded)
         {
             var tangent = new Vector2(normal.y, -normal.x);
-            body.linearVelocity = tangent * (input * moveSpeed);
+            body.linearVelocity = tangent * (input * speed);
             if (input != 0) body.position += Vector2.down * Mathf.Max(0, groundDistance - 0.02f);
             body.gravityScale = input == 0 ? 0 : 1;
         }
-        else { body.gravityScale = 1; body.linearVelocity = new Vector2(input * moveSpeed, body.linearVelocity.y); }
+        else { body.gravityScale = 1; body.linearVelocity = new Vector2(input * speed, body.linearVelocity.y); }
     }
     void OnTriggerEnter2D(Collider2D other) { var item = other.GetComponentInParent<HomeInteractable>(); if (item) nearby.Add(item); }
     void OnTriggerExit2D(Collider2D other) { var item = other.GetComponentInParent<HomeInteractable>(); if (item) nearby.Remove(item); }

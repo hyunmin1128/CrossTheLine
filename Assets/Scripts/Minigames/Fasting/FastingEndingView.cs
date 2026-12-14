@@ -6,11 +6,10 @@ namespace CrossTheLine.Minigames
 {
     public sealed class FastingEndingView : MonoBehaviour
     {
-        [SerializeField] TMP_Text elapsedText, prayerText, hitsText, mostHitText;
+        [SerializeField] TMP_Text elapsedText, prayerText, hitsText, mostHitText, mostHitCountText;
         [SerializeField] Image obstacleImage, walker;
         [SerializeField] Sprite[] walkFrames;
         [SerializeField, Min(1)] float walkFramesPerSecond = 8;
-        [SerializeField] Button retry;
 
         public void Show(FastingTopDownGame game, Sprite obstacle, FastingTopDownHazard.Kind obstacleKind, int count)
         {
@@ -18,11 +17,10 @@ namespace CrossTheLine.Minigames
             elapsedText.SetText($"Time elapsed  {seconds / 60:00}:{seconds % 60:00}");
             prayerText.SetText($"Time spent praying  {game.DirectPrayerSeconds:0.0}s");
             hitsText.SetText($"Obstacle hits  {game.DamageHitCount}");
-            mostHitText.SetText(count > 0 ? $"{ObstacleLabel(obstacleKind)}  ×{count}" : "No obstacle hits");
+            mostHitText.SetText(count > 0 ? ObstacleLabel(obstacleKind) : "No obstacle hits");
+            mostHitCountText.SetText(count > 0 ? $"x{count}" : string.Empty);
             obstacleImage.sprite = obstacle;
-            obstacleImage.enabled = obstacle;
-            retry.onClick.RemoveListener(game.Begin);
-            retry.onClick.AddListener(game.Begin);
+            obstacleImage.enabled = count > 0 && obstacle;
             foreach (var label in GetComponentsInChildren<TMP_Text>(true))
                 label.font = JourneyRuntimeFonts.Resolve(label.font);
         }

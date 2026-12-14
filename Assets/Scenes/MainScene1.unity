@@ -4660,17 +4660,42 @@ MonoBehaviour:
   black: {fileID: 1459610856}
   firstCaption: {fileID: 1022343108}
   secondCaption: {fileID: 1684175714}
+  tiredEffectSprite: {fileID: -2110053421634141319, guid: b75c2e2755e6c466bbb382cfa1f83400, type: 3}
+  tiredLeadDistance: 7.5
+  tiredSeconds: 3
+  tiredEffectHeadGap: 0.08
+  tiredSpeedScale: 0.5
   collapseFrames:
   - {fileID: -3878005407163930785, guid: ca2a5c3adb6b940d4b699c5861c714c7, type: 3}
   - {fileID: -898787312087625566, guid: ca2a5c3adb6b940d4b699c5861c714c7, type: 3}
   - {fileID: -636549207009925545, guid: ca2a5c3adb6b940d4b699c5861c714c7, type: 3}
   - {fileID: -8253249319757766408, guid: ca2a5c3adb6b940d4b699c5861c714c7, type: 3}
-  collapseFrameSeconds: 0.1
-  collapseHoldSeconds: 0.4
+  collapseFrameSeconds: 0.12
+  collapseHoldSeconds: 0.85
   fadeSeconds: 1.2
   captionFadeSeconds: 0.7
-  secondCaptionDelay: 1.2
-  readingSeconds: 4
+  secondCaptionDelay: 3
+  readingSeconds: 1.9
+  interludeNarration: {fileID: 8300000, guid: 7a0e127e3296243f589c0e6a79e933a0, type: 3}
+  wildernessMonologue:
+  - onFinished:
+      m_PersistentCalls:
+        m_Calls: []
+    portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
+    speakerName: Jesus
+    content: Where am I?
+  - onFinished:
+      m_PersistentCalls:
+        m_Calls: []
+    portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
+    speakerName: Jesus
+    content: I was just walking through the village...
+  - onFinished:
+      m_PersistentCalls:
+        m_Calls: []
+    portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
+    speakerName: Jesus
+    content: Is this another trial from my Father?
 --- !u!1 &752442925
 GameObject:
   m_ObjectHideFlags: 0
@@ -5653,6 +5678,7 @@ MonoBehaviour:
     portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
     speakerName: Jesus
     content: Of course.
+  textBlip: {fileID: 0}
   afterDialogue:
   - onFinished:
       m_PersistentCalls:
@@ -6094,6 +6120,7 @@ MonoBehaviour:
     portrait: {fileID: 0}
     speakerName: Carpenter
     content: Bah... Young people these days speak nothing but nonsense.
+  textBlip: {fileID: 8300000, guid: c6ddc707ac834abca710a075256c1d3c, type: 3}
   afterDialogue:
   - onFinished:
       m_PersistentCalls:
@@ -6555,7 +6582,7 @@ Transform:
   m_GameObject: {fileID: 1779484828}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -57.43692, y: 0.01999998, z: -10}
+  m_LocalPosition: {x: -57.435555, y: 0.01999998, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6649,7 +6676,7 @@ Transform:
   m_GameObject: {fileID: 1829946722}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -55.37777, y: 0.0200004, z: -10}
+  m_LocalPosition: {x: -55.373684, y: 0.0200004, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

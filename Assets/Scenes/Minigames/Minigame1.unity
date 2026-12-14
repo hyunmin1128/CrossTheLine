@@ -522,11 +522,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneSequenceLink
   condition: 2
-  nextScene: MainScene2
+  nextScene: SatanTest
   cutscene: {fileID: 0}
   fasting: {fileID: 1922565230}
   advanceAfterFasting: 0
-  completionDelay: 1.5
+  confirmAfterFasting: 1
+  completionDelay: 0.25
   fadeSeconds: 0.7
 --- !u!4 &302832529
 Transform:
@@ -1286,6 +1287,143 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6363478579680509151, guid: bad25d0ab65d39f41b3a96c366c110c3, type: 3}
   m_PrefabInstance: {fileID: 509022943}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &523994377
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 523994380}
+  - component: {fileID: 523994379}
+  - component: {fileID: 523994378}
+  m_Layer: 0
+  m_Name: Instructions
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &523994378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 523994377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Use WASD to move.
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: b6111c28c66934b97aee73d8a058aae7, type: 2}
+  m_sharedMaterial: {fileID: 7217155759149098191, guid: b6111c28c66934b97aee73d8a058aae7, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: 0
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 18
+  m_fontSizeBase: 18
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 1
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &523994379
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 523994377}
+  m_CullTransparentMesh: 1
+--- !u!224 &523994380
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 523994377}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 771084423}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 460, y: 72}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!1 &528587642
 GameObject:
   m_ObjectHideFlags: 0
@@ -1716,6 +1854,126 @@ SpriteRenderer:
   m_CorrespondingSourceObject: {fileID: 4730262774404054689, guid: 8e71402280fb25242a71f09e3e18c9dd, type: 3}
   m_PrefabInstance: {fileID: 747589368}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &771084421
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 771084423}
+  - component: {fileID: 771084425}
+  - component: {fileID: 771084424}
+  - component: {fileID: 771084422}
+  - component: {fileID: 771084426}
+  m_Layer: 0
+  m_Name: Fasting Tutorial
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &771084422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 771084421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1207615aa3c48439c8e3bf582b18b777, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.FastingTutorial
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.68}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  waterskin: {fileID: 236123008}
+  prayerGauge: {fileID: 1930655396}
+  instructions: {fileID: 523994378}
+  movementText: Use WASD to move.
+  waterText: 'Press E to drink water and restore health.
+
+    Refill your waterskin at an oasis.'
+  prayerText: 'Hold the Space bar to pray.
+
+    Prayer is more effective during Fever Time.'
+  outline: {r: 1, g: 0.8862745, b: 0.59607846, a: 1}
+--- !u!224 &771084423
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 771084421}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 523994380}
+  m_Father: {fileID: 1048331193}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &771084424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 771084421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!223 &771084425
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 771084421}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
+  m_AdditionalShaderChannelsFlag: 25
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 10
+  m_TargetDisplay: 0
+--- !u!222 &771084426
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 771084421}
+  m_CullTransparentMesh: 1
 --- !u!1 &821523037
 GameObject:
   m_ObjectHideFlags: 0
@@ -3073,11 +3331,12 @@ MonoBehaviour:
   ruinsMusic: {fileID: 8300000, guid: 09c6fdbe9574c814ebd818727eb4cfa7, type: 3}
   finalMusic: {fileID: 8300000, guid: 912fdf855e80ce7409ae7fb5c0340efb, type: 3}
   alternateFinalMusic: {fileID: 8300000, guid: 54b4bffa72bf5c74b9f05336b04c93b2, type: 3}
+  stageMusicVolume: 0.42
   waterDrink: {fileID: 8300000, guid: 3b7b546bc04b38d4d83216047a17ca4a, type: 3}
   shieldBreak: {fileID: 8300000, guid: d9957fea7a35c3048a90d06f826422cc, type: 3}
   successStage: {fileID: 8300000, guid: 3fe489746f0d1514ba87c2ba1ff1c571, type: 3}
   changeStage: {fileID: 8300000, guid: dfc51d5c43956074d9a75542a1f6b8ef, type: 3}
-  completeMinigame: {fileID: 8300000, guid: d1a870de01225a84b9a3a96c40bce432, type: 3}
+  completeMinigame: {fileID: 8300000, guid: 7cba995a72a5f4cd4a0398059ccbe7e6, type: 3}
   getItem: {fileID: 8300000, guid: 3d6f644069e20124cbfdb0388616e26c, type: 3}
   feverLoop: {fileID: 8300000, guid: 3a2c5a3ba52fd0243ac7126a275b5b69, type: 3}
   prayerLoop: {fileID: 8300000, guid: 1350f14ffafee324daaf53cb37f374b5, type: 3}
@@ -3171,6 +3430,7 @@ MonoBehaviour:
   resultPanel: {fileID: 1516994465012675559}
   startButton: {fileID: 1148707928}
   retryButton: {fileID: 1516994465012675557}
+  tutorial: {fileID: 771084422}
 --- !u!4 &1922565231
 Transform:
   m_ObjectHideFlags: 0
@@ -3213,6 +3473,11 @@ MonoBehaviour:
     y: -0.90625
     width: 0.875
     height: 1.78125
+--- !u!224 &1930655396 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2348890035528716547, guid: 171a63b0fc82f9d4db354e81291ee278, type: 3}
+  m_PrefabInstance: {fileID: 1516994465012675555}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1956279283 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5985170751512744151, guid: 42e93d0320b98414d88ef8e3bf3dc810, type: 3}
@@ -4423,6 +4688,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2629434899396034843, guid: 171a63b0fc82f9d4db354e81291ee278, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1148707927}
+    - targetCorrespondingSourceObject: {fileID: 2629434899396034843, guid: 171a63b0fc82f9d4db354e81291ee278, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 771084423}
     - targetCorrespondingSourceObject: {fileID: 8019899417773857065, guid: 171a63b0fc82f9d4db354e81291ee278, type: 3}
       insertIndex: -1
       addedObject: {fileID: 821523038}

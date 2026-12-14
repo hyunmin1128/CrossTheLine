@@ -12,6 +12,7 @@ public class HomeDialogueLine
 
 public class HomeDialogueUI : MonoBehaviour
 {
+    const string DefaultTextBlipPath = "Dialogue/TextBlip";
     [Tooltip("Pause for interaction between sentences as well as dialogue entries.")]
     public bool splitSentences = true;
     public GameObject panel;
@@ -50,6 +51,10 @@ public class HomeDialogueUI : MonoBehaviour
     float blinkElapsed;
     bool wasComplete;
     HomeDialogueLine[] lines;
+    AudioClip textBlip;
+    AudioSource blipSource;
+    int blipCharacters;
+    float nextBlipAt;
     int index;
     int page = 1;
     public bool CanAdvance => IsOpen && !IsSuspended && (dialogueText.maxVisibleCharacters < CurrentPageEnd || page < dialogueText.textInfo.pageCount || index < lines.Length - 1);
@@ -82,10 +87,11 @@ public class HomeDialogueUI : MonoBehaviour
         if (speakerText) speakerText.text = line.speakerName;
         dialogueText.text = line.content;
     }
-    public void Begin(HomeDialogueLine[] dialogue, System.Action onCompleted = null)
+    public void Begin(HomeDialogueLine[] dialogue, System.Action onCompleted = null, AudioClip blip = null)
     {
         if (dialogue == null || dialogue.Length == 0) return;
         completed = onCompleted;
+        textBlip = blip ? blip : Resources.Load<AudioClip>(DefaultTextBlipPath);
         lines = splitSentences ? SentenceLines(dialogue) : dialogue; index = 0; IsOpen = true; panel.SetActive(true); ShowLine();
     }
     public static HomeDialogueLine[] SentenceLines(HomeDialogueLine[] dialogue)
@@ -112,6 +118,43 @@ public class HomeDialogueUI : MonoBehaviour
         dialogueText.maxVisibleCharacters = 0;
         dialogueText.ForceMeshUpdate();
         if (continueArrow) continueArrow.gameObject.SetActive(false);
+        ResetTextBlip();
+    }
+    void ResetTextBlip()
+    {
+        if (blipSource) blipSource.Stop();
+        blipCharacters = 0;
+        nextBlipAt = 0;
+    }
+    void PlayTextBlip(int first, int end)
+    {
+        if (!textBlip || charactersPerSecond <= 0 || first >= end) return;
+        bool play = false;
+        for (int i = first; i < end; i++)
+        {
+            var character = dialogueText.textInfo.characterInfo[i];
+            if (character.isVisible && char.IsLetterOrDigit(character.character))
+                play |= blipCharacters++ % 3 == 0;
+        }
+        if (!play || Time.unscaledTime < nextBlipAt || blipSource && blipSource.isPlaying) return;
+        if (!blipSource)
+        {
+            blipSource = gameObject.AddComponent<AudioSource>();
+            blipSource.playOnAwake = false;
+            blipSource.spatialBlend = 0;
+            blipSource.volume = .50f;
+        }
+        blipSource.clip = textBlip;
+        blipSource.pitch = lines[index].speakerName switch
+        {
+            "Jesus" => .94f,
+            "Mary" => 1.17f,
+            "John" => 1.05f,
+            "Carpenter" => .84f,
+            _ => 1f
+        };
+        blipSource.Play();
+        nextBlipAt = Time.unscaledTime + .075f;
     }
     public void Advance()
     {
@@ -119,9 +162,10 @@ public class HomeDialogueUI : MonoBehaviour
         dialogueText.ForceMeshUpdate();
         int end = CurrentPageEnd;
         if (dialogueText.maxVisibleCharacters < end)
-        { visible = end; dialogueText.maxVisibleCharacters = end; return; }
+        { ResetTextBlip(); visible = end; dialogueText.maxVisibleCharacters = end; return; }
         if (page < dialogueText.textInfo.pageCount)
         {
+            ResetTextBlip();
             page++;
             dialogueText.pageToDisplay = page;
             visible = dialogueText.textInfo.pageInfo[page - 1].firstCharacterIndex;
@@ -136,15 +180,28 @@ public class HomeDialogueUI : MonoBehaviour
     {
         if (++index < lines.Length) ShowLine(); else { var callback = completed; Close(); callback?.Invoke(); }
     }
-    public void SetSuspended(bool suspended) { IsSuspended = suspended; panel.SetActive(!suspended && IsOpen); }
+    public void SetSuspended(bool suspended)
+    {
+        if (suspended) ResetTextBlip();
+        IsSuspended = suspended;
+        panel.SetActive(!suspended && IsOpen);
+    }
     public void ResumeAfterEvent() { if (!IsOpen || !IsSuspended) return; SetSuspended(false); NextLine(); }
-    public void Close() { IsSuspended = false; completed = null; IsOpen = false; if (panel) panel.SetActive(false); }
+    public void Close()
+    {
+        ResetTextBlip();
+        IsSuspended = false; completed = null; IsOpen = false;
+        if (panel) panel.SetActive(false);
+    }
+    void OnDisable() => ResetTextBlip();
     void Update()
     {
         if (!IsOpen || IsSuspended) return;
+        int previousVisible = dialogueText.maxVisibleCharacters;
         visible = Mathf.Min(CurrentPageEnd, visible + (charactersPerSecond <= 0 ? 100000 : Time.unscaledDeltaTime * charactersPerSecond));
         dialogueText.maxVisibleCharacters = Mathf.FloorToInt(visible);
         dialogueText.ForceMeshUpdate();
+        PlayTextBlip(previousVisible, dialogueText.maxVisibleCharacters);
         bool complete = dialogueText.maxVisibleCharacters >= CurrentPageEnd;
         if (complete && !wasComplete) blinkElapsed = 0;
         else if (complete) blinkElapsed += Time.unscaledDeltaTime;

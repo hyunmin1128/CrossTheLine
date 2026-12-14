@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 public class SceneFadeTransition : MonoBehaviour
 {
     static SceneFadeTransition active;
+    public static bool IsTransitioning => active != null;
     CanvasGroup group;
     string destination, queuedScene;
     float queuedDuration;

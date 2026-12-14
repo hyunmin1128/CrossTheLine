@@ -115,16 +115,82 @@ namespace CrossTheLine.Minigames
         float thornSlow;float wave,grace,slow,root,prayerLock,vision,buff,fever,swap,waterGrace,restart,waterNotice;
         int flames,waveNumber,lastVisionWave; float cameraY; public float CurrentSpeed=>settings.StageSpeed(StageIndex)*settings.scrollSpeedMultiplier; public int FlameStacks=>flames; public bool FeverActive=>fever>0; public float FeverRemaining=>fever; public float FireGauge=>FeverActive?Mathf.Clamp01(fever/settings.feverSeconds):Mathf.Clamp01((float)flames/Mathf.Max(1,settings.flamesForFever));
         bool failed; float waterBoost,reverse; bool gateArmed; Vector3[] entityStarts,backgroundStarts; public bool GateVisible=>gateArmed;
-        void Start(){InitializeStageConfigurations();CacheMapStarts();Application.runInBackground=true;JourneyRuntimeFonts.Apply(gameObject.scene);startButton.onClick.AddListener(Begin);retryButton.onClick.AddListener(Begin);ResetState();introduction.SetActive(true);Running=false;Refresh();}
+        static string beginOnArrivalScene;
+        bool beginAfterArrivalFade;
+        [SerializeField] FastingTutorial tutorial;
+
+        public static void BeginOnArrival(string sceneName) => beginOnArrivalScene = sceneName;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetArrival() => beginOnArrivalScene = null;
+
+        void Start()
+        {
+            InitializeStageConfigurations();
+            CacheMapStarts();
+            Application.runInBackground = true;
+            JourneyRuntimeFonts.Apply(gameObject.scene);
+            startButton.onClick.AddListener(Begin);
+            retryButton.onClick.AddListener(Begin);
+            ResetState();
+            beginAfterArrivalFade = gameObject.scene.name == beginOnArrivalScene;
+            if (beginAfterArrivalFade) beginOnArrivalScene = null;
+            introduction.SetActive(!beginAfterArrivalFade);
+            Running = false;
+            Refresh();
+        }
         void OnDestroy(){ReleaseStageConfigurations();if(startButton)startButton.onClick.RemoveListener(Begin);if(retryButton)retryButton.onClick.RemoveListener(Begin);}
         int testStartStage;
-        public void BeginStageForTesting(int stage){testStartStage=Mathf.Clamp(stage,0,3);Begin();}
-        public void Begin(){ResetState();if(testStartStage>0){StageIndex=testStartStage;ApplyStage(true);}introduction.SetActive(false);Running=true;UpdateStageMusic();Refresh();}
+        public void BeginStageForTesting(int stage){testStartStage=Mathf.Clamp(stage,0,3);PrepareRun(false);}
+        public void Begin() => PrepareRun(true);
+
+        void PrepareRun(bool showTutorial)
+        {
+            if (tutorial && tutorial.gameObject.activeSelf) tutorial.gameObject.SetActive(false);
+            ResetState();
+            if (testStartStage > 0)
+            {
+                StageIndex = testStartStage;
+                ApplyStage(true);
+            }
+            introduction.SetActive(false);
+            Running = false;
+            if (showTutorial && StageIndex == 0 && tutorial && tutorial.TryOpen(this))
+            {
+                Refresh();
+                return;
+            }
+            StartGameplay();
+        }
+
+        void StartGameplay()
+        {
+            Running = true;
+            UpdateStageMusic();
+            Refresh();
+        }
         void ClearHazards(){ReleaseCarryingBat();foreach(var h in hazards)if(h)Destroy(h.gameObject);hazards.Clear();}
         void ResetState(){lastMazePage=-1;audioPlayback?.SetEffectLoop(null);ResetBalance();if(caveVisionMask)caveVisionMask.Clear();thornSlow=0;ResetRunStatistics();if(endingView)endingView.gameObject.SetActive(false);if(hitVignette)hitVignette.Clear();prayerHeldFor=0;grace=0;RefreshInvulnerability();if(screenHitFeedback)screenHitFeedback.Clear();if(hitFeedback)hitFeedback.Clear();ClearHazards();StageIndex=0;ApplyStageConfiguration();Health=settings.maximumHealth;Prayer=0;Elapsed=0;ResetShields();HasWater=true;Complete=false;failed=false;Praying=false;restart=0;flames=0;waveNumber=0;buff=fever=grace=slow=root=prayerLock=vision=swap=waterGrace=0;waterBoost=reverse=0;wave=2;Message="WASD 이동 · Space 기도 · E 수통";resultPanel.SetActive(false);player.position=Vector3.zero;ApplyStage(true);}
         void Update()
         {
+            if (beginAfterArrivalFade)
+            {
+                if (SceneFadeTransition.IsTransitioning) return;
+                beginAfterArrivalFade = false;
+                Begin();
+                return;
+            }
+
             var keyboard = Keyboard.current;
+            if (tutorial && tutorial.isActiveAndEnabled)
+            {
+                if (InteractionInput.ConfirmPressed(keyboard) && tutorial.AdvanceStep())
+                    StartGameplay();
+                return;
+            }
+
+            if (Complete) return;
+
             if (keyboard != null)
             {
                 int stage = ReadStageShortcut(keyboard);
