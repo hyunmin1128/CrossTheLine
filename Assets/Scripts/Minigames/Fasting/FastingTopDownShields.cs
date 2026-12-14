@@ -25,9 +25,10 @@ namespace CrossTheLine.Minigames
             shieldOrbit.Refresh();Refresh();
         }
         void ResetShields(){ShieldCount=0;if(shieldOrbit)shieldOrbit.Clear();if(playerAura)playerAura.Clear();}
-        void BreakShield()
+        void BreakShield(bool consumeAll)
         {
-            AudioPlayback.PlayEffect(shieldBreak,shieldBreakVolume);EnsureShieldVisuals();shieldOrbit.Break(ShieldCount-1);ShieldCount--;
+            AudioPlayback.PlayEffect(shieldBreak,shieldBreakVolume);EnsureShieldVisuals();shieldOrbit.Break(ShieldCount-1);
+            ShieldCount=consumeAll?0:ShieldCount-1;
             if(playerAura)playerAura.BreakShield();if(hitVignette)hitVignette.Play(true);
             // One shared timer controls both white flashing and rejection of every hit.
             grace=Mathf.Max(settings.hitGrace,FastingShieldBreakGraphic.MinimumProtectionSeconds);

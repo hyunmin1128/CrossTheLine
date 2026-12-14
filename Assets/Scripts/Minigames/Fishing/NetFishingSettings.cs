@@ -40,7 +40,6 @@ namespace CrossTheLine.Minigames.Fishing
         public Vector3Int lateFishWeights = new Vector3Int(29, 62, 32);
         [Range(0, 1)] public float normalFishNetDamageMultiplier = .55f;
         [Min(1)] public int legendCatch=25;
-        [Range(.05f,.8f)] public float legendZoneHeight=.24f;
         [Min(1)] public float legendFishSpeedMultiplier=3.1f;
         [Min(.1f)] public float legendProgressRequired=1f;
         [Min(.1f)] public float normalProgressRequired=.90f;

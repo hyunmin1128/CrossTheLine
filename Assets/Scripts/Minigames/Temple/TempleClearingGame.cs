@@ -43,6 +43,7 @@ namespace CrossTheLine.Minigames.Temple
 
         public Wave[] waves;
         public Appearance[] appearances;
+        [SerializeField, Min(1f)] float specialAbilityCooldownSeconds = 12f;
         [SerializeField] Sprite doveFlightSprite;
         [SerializeField] TempleCrowdActor.Movement merchantWalk, cowWalk, sheepWalk, doveFlight;
         [SerializeField] TempleCrowdActor.Movement sheepOwnerWalk, doveOwnerWalk, moneyChangerWalk;
@@ -75,6 +76,13 @@ namespace CrossTheLine.Minigames.Temple
         [Min(.1f)] public float attackRange = 2;
         [Min(.05f)] public float swingDuration = .18f;
         public Animator attackAnimator;
+        [Header("Whip Impact")]
+        [SerializeField, Min(0f)] float hitStopSeconds = .09f;
+        [SerializeField, Min(0f)] float hitSlowSeconds = .23f;
+        [SerializeField, Range(.1f, 1f)] float hitSlowSpeed = .32f;
+        [SerializeField, Min(0f)] float hitKnockbackDistance = .6f;
+        Material whipHitFlashMaterial;
+        float hitStopRemaining, hitSlowRemaining;
         [Header("Temple Sound Effects")]
         [SerializeField] AudioClip fightMusic;
         [SerializeField, Range(0,1)] float fightMusicVolume = .42f;
@@ -170,6 +178,8 @@ namespace CrossTheLine.Minigames.Temple
 
         void Start()
         {
+            var whipFlashShader = Resources.Load<Shader>("Temple/WhipHitWhite");
+            if (whipFlashShader) whipHitFlashMaterial = new Material(whipFlashShader);
             CreatePixelView();
             if (playerArt) playerIdleSprite = playerArt.sprite;
             if (sceneCamera && playerArt && playerArt.sprite)
@@ -282,10 +292,35 @@ namespace CrossTheLine.Minigames.Temple
             fit.aspectRatio = 320f / 180f;
         }
 
-        void OnDisable() => musicPlayback?.Stop();
+        void OnDisable()
+        {
+            musicPlayback?.Stop();
+            ClearWhipImpact();
+        }
+
+        void ClearWhipImpact()
+        {
+            hitStopRemaining = hitSlowRemaining = 0;
+            UpdateWhipAnimationSpeed();
+        }
+
+        void StartWhipImpact()
+        {
+            if (hitStopRemaining > 0) return;
+            hitStopRemaining = hitStopSeconds;
+            hitSlowRemaining = hitSlowSeconds;
+            UpdateWhipAnimationSpeed();
+        }
+
+        void UpdateWhipAnimationSpeed()
+        {
+            if (attackAnimator)
+                attackAnimator.speed = hitStopRemaining > 0 ? 0 : hitSlowRemaining > 0 ? hitSlowSpeed : 1;
+        }
 
         void OnDestroy()
         {
+            if (whipHitFlashMaterial) Destroy(whipHitFlashMaterial);
             if (barrierSparkSprite) Destroy(barrierSparkSprite);
             if (!worldTexture) return;
             if (sceneCamera && sceneCamera.targetTexture == worldTexture) sceneCamera.targetTexture = null;
@@ -298,6 +333,12 @@ namespace CrossTheLine.Minigames.Temple
         {
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
+            int testWave = ReadWaveShortcut(keyboard);
+            if (testWave >= 0 && testWave < waves.Length)
+            {
+                StartRun(testWave);
+                return;
+            }
             if (State == Phase.Introduction && keyboard.enterKey.wasPressedThisFrame) Begin();
             if ((State == Phase.Failed || State == Phase.Complete) && keyboard.rKey.wasPressedThisFrame) Begin();
             Vector2 move = new Vector2(
@@ -306,7 +347,19 @@ namespace CrossTheLine.Minigames.Temple
             Tick(Time.deltaTime, move, keyboard.spaceKey.wasPressedThisFrame);
         }
 
-        public void Begin()
+        static int ReadWaveShortcut(Keyboard keyboard)
+        {
+            if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) return 0;
+            if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) return 1;
+            if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) return 2;
+            if (keyboard.digit4Key.wasPressedThisFrame || keyboard.numpad4Key.wasPressedThisFrame) return 3;
+            if (keyboard.digit5Key.wasPressedThisFrame || keyboard.numpad5Key.wasPressedThisFrame) return 4;
+            return -1;
+        }
+
+        public void Begin() => StartRun(0);
+
+        void StartRun(int waveIndex)
         {
             if (introductionPanel) introductionPanel.SetActive(false);
             if (endingPanel) endingPanel.gameObject.SetActive(false);
@@ -320,7 +373,7 @@ namespace CrossTheLine.Minigames.Temple
                 Destroy(actor.gameObject);
             }
             crowd.Clear();
-            WaveIndex = 0;
+            WaveIndex = waveIndex;
             player.position = new Vector3(-5,-2);
             facing = Vector2.right;
             UpdatePlayerWalk(0, false);
@@ -331,6 +384,7 @@ namespace CrossTheLine.Minigames.Temple
 
         void StartWave()
         {
+            ClearWhipImpact();
             arrivals.Clear();
             var wave = waves[WaveIndex];
             for (int i = 0; i < wave.sets; i++)
@@ -363,6 +417,13 @@ namespace CrossTheLine.Minigames.Temple
 
         public void Tick(float dt, Vector2 move, bool attack)
         {
+            float stopped = Mathf.Min(hitStopRemaining, dt);
+            hitStopRemaining -= stopped;
+            float slowed = Mathf.Min(hitSlowRemaining, dt - stopped);
+            hitSlowRemaining -= slowed;
+            UpdateWhipAnimationSpeed();
+            if (stopped > 0 && stopped >= dt) return;
+            dt -= stopped + slowed * (1f - hitSlowSpeed);
             if (State == Phase.Intermission)
             {
                 runElapsed += dt;
@@ -389,6 +450,7 @@ namespace CrossTheLine.Minigames.Temple
                 WaveElapsed = Mathf.Min(WaveElapsed + dt, waves[WaveIndex].timeLimit);
             AdvanceGuardPayment(dt);
             AdvanceSpecialEffects(dt);
+            foreach (var actor in crowd) TryUseSpecialAbility(actor);
             runElapsed += dt;
             cooldown = Mathf.Max(0, cooldown - dt);
             move = Vector2.ClampMagnitude(move, 1);
@@ -416,6 +478,7 @@ namespace CrossTheLine.Minigames.Temple
             UpdatePlayerWalk(dt, attackTime < 0 && (player.position - previousPosition).sqrMagnitude > 0);
             playerArt.sortingOrder = Mathf.RoundToInt(-player.position.y * 20);
             AdvanceSwing(dt);
+            if (hitStopRemaining > 0) return;
 
             bool finalWave = WaveIndex + 1 == waves.Length;
             for (int i = crowd.Count - 1; i >= 0; i--)
@@ -648,6 +711,7 @@ namespace CrossTheLine.Minigames.Temple
                 priestBarriers.Remove(barrier);
                 RemoveSpecialSprite(ref barrier.Art);
                 BreakPriestBarrier(actor.artwork.bounds.center);
+                StartWhipImpact();
                 return;
             }
 
@@ -669,32 +733,40 @@ namespace CrossTheLine.Minigames.Temple
                 }
             }
 
-            bool firstHit = !actor.HasTakenPressure;
-            int resistanceBefore = actor.Resistance;
             if (!ApplyActorPressure(actor)) return;
             PlayCrowdSound(actor);
-            if (actor.IsLeaving) return;
-            if (actor.Role == Role.Pharisee)
-            {
-                int halfResistance = actor.StartingResistance / 2;
-                if (firstHit || (resistanceBefore > halfResistance && actor.Resistance <= halfResistance))
-                    SplitCrowd(actor);
-                return;
-            }
-            if (!firstHit) return;
+            TryUseSpecialAbility(actor);
+        }
+
+        void TryUseSpecialAbility(TempleCrowdActor actor)
+        {
+            if (!actor || !actor.HasTakenPressure || actor.IsLeaving ||
+                WaveElapsed < actor.NextAbilityAt) return;
+
+            bool activated;
             switch (actor.Role)
             {
-                case Role.MoneyChanger: CallAnimalGuard(actor); break;
-                case Role.Scribe: SendScribePaper(actor); break;
-                case Role.HighPriest: RaisePriestBarrier(actor); break;
+                case Role.MoneyChanger: activated = CallAnimalGuard(actor); break;
+                case Role.Scribe: activated = SendScribePaper(actor); break;
+                case Role.Pharisee: activated = SplitCrowd(actor); break;
+                case Role.HighPriest: activated = RaisePriestBarrier(actor); break;
+                default: return;
             }
+
+            actor.NextAbilityAt = WaveElapsed + (activated ? Mathf.Max(1f, specialAbilityCooldownSeconds) : .35f);
         }
 
         bool ApplyActorPressure(TempleCrowdActor actor)
         {
             float? waitingY = actor.Resistance == 2 ? FindExitWaitingY(actor) : null;
-            return actor.ApplyPressure(playBounds, exit.position, player.position.x,
-                waves[WaveIndex].retreatDistanceScale, waitingY);
+            if (!actor.ApplyPressure(playBounds, exit.position, player.position.x,
+                waves[WaveIndex].retreatDistanceScale, waitingY)) return false;
+            Vector2 away = actor.transform.position - player.position;
+            if (away.sqrMagnitude < .001f) away = strikeFacing;
+            actor.ShowWhipFlash(whipHitFlashMaterial);
+            actor.BeginWhipKnockback(KeepInsideCourtyard((Vector2)actor.transform.position + away.normalized * hitKnockbackDistance));
+            StartWhipImpact();
+            return true;
         }
 
         float FindExitWaitingY(TempleCrowdActor actor)
@@ -721,10 +793,10 @@ namespace CrossTheLine.Minigames.Temple
             return bestY;
         }
 
-        List<TempleCrowdActor> NearbyPeople(TempleCrowdActor leader)
+        List<TempleCrowdActor> NearbyPeople(TempleCrowdActor leader, bool includeAnimals = false)
         {
             var nearby = crowd.FindAll(actor => actor && actor != leader && !actor.IsLeaving &&
-                (int)actor.Role >= (int)Role.CowOwner &&
+                !actor.IsSplittingCrowd && (includeAnimals || (int)actor.Role >= (int)Role.CowOwner) &&
                 (actor.transform.position - leader.transform.position).sqrMagnitude <= 36);
             nearby.Sort((a, b) => (a.transform.position - leader.transform.position).sqrMagnitude
                 .CompareTo((b.transform.position - leader.transform.position).sqrMagnitude));
@@ -735,11 +807,11 @@ namespace CrossTheLine.Minigames.Temple
             Mathf.Clamp(point.x, playBounds.xMin + .55f, playBounds.xMax - .55f),
             Mathf.Clamp(point.y, playBounds.yMin + .55f, playBounds.yMax - .55f));
 
-        void SendScribePaper(TempleCrowdActor scribe)
+        bool SendScribePaper(TempleCrowdActor scribe)
         {
             var nearby = NearbyPeople(scribe);
             var recipient = nearby.Find(person => !paperDeliveries.Exists(delivery => delivery.Recipient == person));
-            if (!recipient) return;
+            if (!recipient || paperDeliveries.Exists(delivery => delivery.Sender == scribe)) return false;
             var delivery = new PaperDelivery
             {
                 Sender = scribe,
@@ -750,38 +822,45 @@ namespace CrossTheLine.Minigames.Temple
             if (delivery.Art) delivery.Art.transform.position = delivery.Start;
             paperDeliveries.Add(delivery);
             scribe.HoldPosition();
+            return true;
         }
 
-        void SplitCrowd(TempleCrowdActor pharisee)
+        bool SplitCrowd(TempleCrowdActor pharisee)
         {
-            var nearby = NearbyPeople(pharisee);
+            var nearby = NearbyPeople(pharisee, includeAnimals: true);
             if (nearby.Count > 4) nearby.RemoveRange(4, nearby.Count - 4);
             int count = nearby.Count;
-            if (count < 2) return;
+            if (count < 2 || pharisee.IsSplittingCrowd) return false;
             nearby.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
             Vector2 center = Vector2.zero;
             for (int i = 0; i < count; i++) center += (Vector2)nearby[i].transform.position;
             center = KeepInsideCourtyard(center / count);
+            float corridorInset = Mathf.Min(2.5f, playBounds.width * .5f);
+            center.x = Mathf.Clamp(center.x, playBounds.xMin + corridorInset, playBounds.xMax - corridorInset);
             pharisee.HoldPosition();
             Vector2 headingThrough = (center - (Vector2)pharisee.transform.position).normalized;
             if (headingThrough.sqrMagnitude < .01f) headingThrough = Vector2.up;
             var beyond = KeepInsideCourtyard(center + headingThrough * 2);
             if ((beyond - center).sqrMagnitude < .64f)
                 beyond = KeepInsideCourtyard(center + (center.y > playBounds.center.y ? Vector2.down : Vector2.up) * 1.6f);
-            pharisee.EnterCourtyard(center, delay: .35f, continuation: beyond);
+            pharisee.EnterCourtyard(center, delay: .55f, continuation: beyond, crowdSplit: true);
             for (int i = 0; i < count; i++)
             {
                 var person = nearby[i];
                 float side = i < (count + 1) / 2 ? -1 : 1;
                 person.HoldPosition();
-                person.EnterCourtyard(KeepInsideCourtyard(center + new Vector2(
-                    side * (1.8f + .7f * (i % 2)), Mathf.Clamp(person.transform.position.y - center.y, -.9f, .9f))));
+                Vector2 start = person.transform.position;
+                float edge = center.x + side * (2.2f + .55f * (i % 2));
+                float outward = start.x + side * 1.75f;
+                float targetX = side < 0 ? Mathf.Min(edge, outward) : Mathf.Max(edge, outward);
+                person.EnterCourtyard(KeepInsideCourtyard(new Vector2(targetX, start.y)), crowdSplit: true);
             }
+            return true;
         }
 
-        void RaisePriestBarrier(TempleCrowdActor priest)
+        bool RaisePriestBarrier(TempleCrowdActor priest)
         {
-            if (highPriestBarrierSeconds <= 0) return;
+            if (highPriestBarrierSeconds <= 0 || priestBarriers.Exists(effect => effect.Priest == priest)) return false;
             var barrier = new PriestBarrier
             {
                 Priest = priest,
@@ -794,6 +873,7 @@ namespace CrossTheLine.Minigames.Temple
                 barrier.Art.transform.position = priest.artwork.bounds.center;
             }
             priestBarriers.Add(barrier);
+            return true;
         }
 
         void BreakPriestBarrier(Vector2 center)
@@ -911,8 +991,9 @@ namespace CrossTheLine.Minigames.Temple
             art = null;
         }
 
-        void CallAnimalGuard(TempleCrowdActor merchant)
+        bool CallAnimalGuard(TempleCrowdActor merchant)
         {
+            if (guardCalls.Exists(call => call.Merchant == merchant)) return false;
             TempleCrowdActor nearest = null;
             float closest = 5f * 5f;
             foreach (var actor in crowd)
@@ -925,7 +1006,7 @@ namespace CrossTheLine.Minigames.Temple
                 closest = distance;
                 nearest = actor;
             }
-            if (!nearest) return;
+            if (!nearest) return false;
 
             Role preferredOwner = nearest.Role switch
             {
@@ -945,7 +1026,7 @@ namespace CrossTheLine.Minigames.Temple
                 bestOwnerScore = score;
                 guardOwner = actor;
             }
-            if (!guardOwner) return;
+            if (!guardOwner) return false;
 
             merchant.HoldPosition();
             if (!playBounds.Contains(merchant.transform.position))
@@ -960,6 +1041,7 @@ namespace CrossTheLine.Minigames.Temple
             };
             if (call.Coin) call.Coin.transform.position = call.Start;
             guardCalls.Add(call);
+            return true;
         }
 
         void AdvanceGuardPayment(float dt)

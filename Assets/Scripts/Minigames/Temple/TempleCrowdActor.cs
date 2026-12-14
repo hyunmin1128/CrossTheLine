@@ -19,6 +19,11 @@ namespace CrossTheLine.Minigames.Temple
         public int StartingResistance { get; private set; }
         const float FlinchSeconds = .12f;
         float exitSpeed, feedback, flinchDirection;
+        Material previousHitMaterial;
+        bool showingHitFlash;
+        float knockbackRemaining;
+        Vector2 knockbackStart, knockbackTarget;
+        const float KnockbackSeconds = .085f;
         Vector3 artworkRestLocalPosition;
         bool pixelAligned;
         float pixelSize, flapTime;
@@ -31,7 +36,7 @@ namespace CrossTheLine.Minigames.Temple
         Vector2 retreatTarget;
         Vector2 arrivalTarget;
         Vector2? arrivalContinuation;
-        bool arriving;
+        bool arriving, splittingCrowd;
         float arrivalStanceDelay, arrivalDelay;
         bool doveReleased, relocating;
         bool flyUpOnRelease;
@@ -39,6 +44,8 @@ namespace CrossTheLine.Minigames.Temple
         public TempleClearingGame.Role Role { get; private set; }
         public bool IsLeaving => resistance <= 0;
         public bool IsEntering => arriving;
+        public bool IsSplittingCrowd => arriving && splittingCrowd;
+        internal float NextAbilityAt { get; set; }
         public bool HasTakenPressure { get; private set; }
 
         public void HoldPosition() => relocating = false;
@@ -115,20 +122,22 @@ namespace CrossTheLine.Minigames.Temple
             return new Vector3(flinchDirection * pixels, pixels > 1 ? 1 : 0, 0) * pixelSize;
         }
 
-        public void EnterCourtyard(Vector2 destination, float stanceDelay = 0, float delay = 0, Vector2? continuation = null)
+        public void EnterCourtyard(Vector2 destination, float stanceDelay = 0, float delay = 0, Vector2? continuation = null, bool crowdSplit = false)
         {
             arrivalTarget = destination;
             arrivalContinuation = continuation;
             arrivalStanceDelay = stanceDelay;
             arrivalDelay = delay;
+            splittingCrowd = crowdSplit;
             arriving = true;
         }
 
         public bool ApplyPressure(Rect playBounds, Vector2 exit, float attackerX, float retreatScale = 1f, float? exitWaitingY = null)
         {
             if (IsLeaving) return false;
-            bool keepEntering = arriving && Role == TempleClearingGame.Role.Dove &&
-                !doveReleased && flightSprite && resistance > 1;
+            bool keepSplitting = IsSplittingCrowd && resistance > 2;
+            bool keepEntering = keepSplitting || (arriving && Role == TempleClearingGame.Role.Dove &&
+                !doveReleased && flightSprite && resistance > 1);
             if (!keepEntering)
             {
                 arriving = false;
@@ -155,6 +164,7 @@ namespace CrossTheLine.Minigames.Temple
                     return true;
                 }
             }
+            if (keepSplitting) return true;
             if (IsLeaving) relocating = false;
             else if (resistance == 1) HeadForExit(playBounds, exit, exitWaitingY);
             else StartRetreat(playBounds, retreatScale);
@@ -185,11 +195,42 @@ namespace CrossTheLine.Minigames.Temple
             relocating = (retreatTarget - start).sqrMagnitude > .0025f;
         }
 
+        public void ShowWhipFlash(Material flashMaterial)
+        {
+            if (!flashMaterial) return;
+            if (!showingHitFlash) previousHitMaterial = artwork.sharedMaterial;
+            showingHitFlash = true;
+            artwork.sharedMaterial = flashMaterial;
+            artwork.color = Color.white;
+        }
+
+        public void BeginWhipKnockback(Vector2 target)
+        {
+            knockbackStart = transform.position;
+            knockbackTarget = target;
+            knockbackRemaining = KnockbackSeconds;
+        }
+
         public bool Advance(float dt, Vector3 exit)
         {
             feedback = Mathf.Max(0, feedback - dt);
-            artwork.color = feedback > 0 ? new Color(1, .8f, .54f) :
-                IsLeaving ? new Color(.72f, .9f, 1) : relocating ? new Color(1, .88f, .55f) : Color.white;
+            if (showingHitFlash && feedback <= 0)
+            {
+                artwork.sharedMaterial = previousHitMaterial;
+                showingHitFlash = false;
+            }
+            artwork.color = IsLeaving && !showingHitFlash ? new Color(.72f, .9f, 1) : Color.white;
+            if (knockbackRemaining > 0)
+            {
+                float knockbackStep = Mathf.Min(dt, knockbackRemaining);
+                knockbackRemaining -= knockbackStep;
+                Vector2 at = Vector2.Lerp(knockbackStart, knockbackTarget,
+                    Mathf.SmoothStep(0, 1, 1 - knockbackRemaining / KnockbackSeconds));
+                transform.position = new Vector3(at.x, at.y, transform.position.z);
+                artwork.sortingOrder = Mathf.RoundToInt(-at.y * 20);
+                dt -= knockbackStep;
+                if (dt <= 0) return false;
+            }
             if (relocating)
             {
                 MoveAway(dt, retreatTarget, Mathf.Max(2.7f, exitSpeed * 1.5f));
@@ -203,7 +244,7 @@ namespace CrossTheLine.Minigames.Temple
             {
                 float previousDelay = arrivalDelay;
                 arrivalDelay = Mathf.Max(0, arrivalDelay - dt);
-                if (dt > previousDelay) MoveAway(dt - previousDelay, arrivalTarget, 2.8f);
+                if (dt > previousDelay) MoveAway(dt - previousDelay, arrivalTarget, splittingCrowd ? 5f : 2.8f);
                 arriving = ((Vector2)transform.position - arrivalTarget).sqrMagnitude > .0025f;
                 if (!arriving && arrivalContinuation.HasValue)
                 {

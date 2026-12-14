@@ -58,7 +58,7 @@ namespace CrossTheLine.Minigames.Fishing
         public bool LegendWarning { get; private set; }
         public int JourneyLeg => Mathf.Min(3, FishCaught / 50 + 1);
         public bool ReachedMilestone { get; private set; }
-        public float ZoneHeight=>IsLegend?settings.legendZoneHeight:settings.catchZoneHeight;
+        public float ZoneHeight=>settings.catchZoneHeight;
         public float ProgressRequired=>IsLegend?settings.legendProgressRequired:settings.normalProgressRequired;
         bool ExpertFish => FishType >= 8;
         bool FastFish => FishType >= 4;
