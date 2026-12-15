@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: Scene_MoonlitValley
     originalName: 
-    pivot: {x: 0.5, y: 0}
+    pivot: {x: 0.5180723, y: 0}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,7 +137,7 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 480
+      width: 498
       height: 270
     spriteID: 3f12d7ad69d4d41e7aec550b2b9595f7
     spriteBone: []
@@ -177,7 +177,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
+      x: 330
       y: 560
       width: 99
       height: 61
@@ -189,7 +189,28 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -59, y: 560}
+    uvTransform: {x: 267, y: 560}
+  - name: Frame_1
+    originalName: 
+    pivot: {x: 0.8113208, y: -0.15315315}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 560
+      width: 318
+      height: 222
+    spriteID: 82d7b10d4316a4be0a7a044610b48f71
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 560}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -209,13 +230,13 @@ ScriptedImporter:
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
-        x: 0
+        x: -18
         y: 0
-        width: 480
+        width: 498
         height: 270
       spriteId: 3f12d7ad69d4d41e7aec550b2b9595f7
-    - name: Frame_2
-      frameIndex: 2
+    - name: Frame_3
+      frameIndex: 3
       additiveSortOrder: 0
       cellRect:
         x: 0
@@ -223,8 +244,8 @@ ScriptedImporter:
         width: 480
         height: 270
       spriteId: 5de7382889aac46b281381b4cc4e8971
-    - name: Frame_1
-      frameIndex: 1
+    - name: Frame_2
+      frameIndex: 2
       additiveSortOrder: 0
       cellRect:
         x: 0
@@ -232,6 +253,15 @@ ScriptedImporter:
         width: 167
         height: 61
       spriteId: 6c5c367284cb240cc9b395e7cf99ae0e
+    - name: Frame_1
+      frameIndex: 1
+      additiveSortOrder: 0
+      cellRect:
+        x: -18
+        y: 34
+        width: 318
+        height: 222
+      spriteId: 82d7b10d4316a4be0a7a044610b48f71
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
