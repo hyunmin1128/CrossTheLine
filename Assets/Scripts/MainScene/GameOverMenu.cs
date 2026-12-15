@@ -14,13 +14,14 @@ public sealed class GameOverMenu : MonoBehaviour
     [SerializeField] string titleScene = "TitleMenu";
     [SerializeField, Min(.01f)] float fadeSeconds = .35f;
 
+    CrossTheLine.Minigames.MinigameAudio fadedAudio;
     Action retry, beforeExit;
     bool yesSelected;
     int firstInputFrame = int.MaxValue;
 
-    public static GameOverMenu Open(Action retry, string detail = null, Action beforeExit = null)
+    public static GameOverMenu Open(Action retry, string detail = null, Action beforeExit = null, string resourcePath = "UI/GameOverMenu")
     {
-        var prefab = Resources.Load<GameObject>("UI/GameOverMenu");
+        var prefab = Resources.Load<GameObject>(resourcePath);
         if (!prefab || !prefab.TryGetComponent<GameOverMenu>(out var view))
         {
             Debug.LogError("Missing shared GameOverMenu prefab.");
@@ -67,10 +68,15 @@ public sealed class GameOverMenu : MonoBehaviour
         if (left != right && left != yesSelected)
         {
             SetSelection(left);
-            menuAudio.PlayOneShot(moveSound, moveVolume);
+            PlayMenuSound(moveSound, moveVolume);
         }
 
         if (InteractionInput.ConfirmPressed(keyboard)) Submit(yesSelected);
+    }
+
+    void PlayMenuSound(AudioClip clip, float volume)
+    {
+        (fadedAudio ??= new CrossTheLine.Minigames.MinigameAudio(gameObject, menuAudio)).PlayEffect(clip, volume);
     }
 
     void SetSelection(bool chooseYes)
@@ -80,11 +86,15 @@ public sealed class GameOverMenu : MonoBehaviour
         noCursor.SetActive(!chooseYes);
     }
 
+    public void SubmitRetry() => Submit(true);
+    public void SubmitTitle() => Submit(false);
+
     void Submit(bool chooseYes)
     {
+        if (Time.frameCount < firstInputFrame) return;
         firstInputFrame = int.MaxValue;
         SetSelection(chooseYes);
-        menuAudio.PlayOneShot(selectSound, selectVolume);
+        PlayMenuSound(selectSound, selectVolume);
         beforeExit?.Invoke();
         if (chooseYes)
             retry?.Invoke();

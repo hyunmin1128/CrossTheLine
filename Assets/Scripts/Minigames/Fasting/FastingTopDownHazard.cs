@@ -9,12 +9,14 @@ namespace CrossTheLine.Minigames
         [Tooltip("처음 화면에 들어올 때 한 번 재생합니다.")]
         public AudioClip appearanceSound;
         [Range(0,1)] public float appearanceSoundVolume = .35f;
-        [Tooltip("장애물이 게임 화면에서 벗어나면 등장음을 멈춥니다.")]
+        [Tooltip("장애물이 게임 화면에서 벗어나면 등장음을 서서히 줄입니다.")]
         public bool stopAppearanceSoundOffscreen;
         [Range(0,1)] public float appearanceExitFadeFraction;
         Camera appearanceCamera;
-        AudioSource appearanceSource;
+        MinigameFadeVoice appearanceFade;
         float visibleSoundVolume;
+
+
         bool appearancePlayed;
         public AudioClip hitSound;
         [Range(0,1)] public float hitSoundVolume = .65f;
@@ -58,34 +60,49 @@ namespace CrossTheLine.Minigames
                 gain = Mathf.Max(gain, AppearanceGain(secondBody));
             if (gain <= 0)
             {
-                if (appearanceSource && appearanceSource.isPlaying) appearanceSource.Stop();
+                FadeAppearanceSound();
                 return;
             }
-            if (appearanceSource)
+            if (appearanceFade)
             {
-                appearanceSource.volume = visibleSoundVolume * gain;
+                // Fast sandstorms can cross the distance-based fade in a few frames.
+                // Their volume follows the timed envelope instead.
+                if (kind != Kind.Sand)
+                    appearanceFade.Gain = Mathf.MoveTowards(appearanceFade.Gain, visibleSoundVolume * gain,
+                        visibleSoundVolume * Time.unscaledDeltaTime / MinigameFadeVoice.AtmosphereFadeOut);
                 return;
             }
             if (appearancePlayed || !appearanceSound) return;
 
-            appearancePlayed = true;
             PlayVisibleSound(appearanceCamera, appearanceSound, appearanceSoundVolume);
         }
 
         internal void PlayVisibleSound(Camera camera, AudioClip clip, float volume)
         {
             if (!clip || !camera) return;
+            appearancePlayed = true;
             appearanceCamera = camera;
-            if (!appearanceSource)
-            {
-                appearanceSource = gameObject.AddComponent<AudioSource>();
-                appearanceSource.playOnAwake = false;
-                appearanceSource.spatialBlend = 0;
-            }
+            FadeAppearanceSound();
+            var audioObject = new GameObject(kind + " Appearance Audio");
+            audioObject.transform.SetParent(camera.transform, false);
+            var source = audioObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0;
+            appearanceFade = audioObject.AddComponent<MinigameFadeVoice>();
+            appearanceFade.Bind(source);
+            appearanceFade.DestroyAfterPlayback = true;
             visibleSoundVolume = volume;
-            appearanceSource.clip = clip;
-            appearanceSource.volume = volume * AppearanceGain(body);
-            appearanceSource.Play();
+            appearanceFade.Play(clip, kind == Kind.Sand ? volume : volume * AppearanceGain(body),
+                fadeIn: MinigameFadeVoice.AtmosphereFadeIn,
+                fadeOut: MinigameFadeVoice.AtmosphereFadeOut);
+        }
+
+        void OnDisable() => FadeAppearanceSound();
+
+        void FadeAppearanceSound()
+        {
+            if (appearanceFade) appearanceFade.FadeOut(MinigameFadeVoice.AtmosphereFadeOut);
+            appearanceFade = null;
         }
 
         float AppearanceGain(SpriteRenderer renderer)

@@ -29,6 +29,8 @@ namespace CrossTheLine.Minigames.Temple
         float pixelSize, flapTime;
         Sprite flightSprite;
         Sprite idleSprite;
+        Sprite[] idleFrames;
+        float idleFrameSeconds, idleElapsed;
         Movement movement;
         float movementSeconds, movementDuration;
         bool showingMovement;
@@ -60,6 +62,26 @@ namespace CrossTheLine.Minigames.Temple
             exitSpeed = appearance.exitSpeed;
             if (appearance.sprites.Length > 0) artwork.sprite = appearance.sprites[variant % appearance.sprites.Length];
             idleSprite = artwork.sprite;
+            FitArtwork();
+        }
+
+        public void SetIdle(Sprite[] frames, float frameSeconds, int phaseOffset)
+        {
+            if (frames == null || frames.Length == 0) return;
+            idleFrames = frames;
+            idleFrameSeconds = Mathf.Max(.02f, frameSeconds);
+            idleElapsed = phaseOffset % frames.Length * idleFrameSeconds;
+            UpdateIdle(0);
+        }
+
+        void UpdateIdle(float dt)
+        {
+            if (idleFrames == null) return;
+            idleElapsed = Mathf.Repeat(idleElapsed + dt, idleFrameSeconds * idleFrames.Length);
+            int frame = Mathf.Min(idleFrames.Length - 1, Mathf.FloorToInt(idleElapsed / idleFrameSeconds));
+            var sprite = idleFrames[frame];
+            if (!sprite || artwork.sprite == sprite) return;
+            artwork.sprite = sprite;
             FitArtwork();
         }
 
@@ -264,6 +286,7 @@ namespace CrossTheLine.Minigames.Temple
                     artwork.sprite = idleSprite;
                     FitArtwork();
                 }
+                UpdateIdle(dt);
                 if (arrivalStanceDelay > 0)
                 {
                     arrivalStanceDelay = Mathf.Max(0, arrivalStanceDelay - dt);

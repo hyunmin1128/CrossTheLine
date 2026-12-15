@@ -46,6 +46,9 @@ namespace CrossTheLine.Minigames.Temple
         [SerializeField, Min(1f)] float specialAbilityCooldownSeconds = 7f;
         [SerializeField, Range(0f, 1f)] float repeatSpecialAbilityChance = .85f;
         [SerializeField] Sprite doveFlightSprite;
+        [SerializeField] Sprite[] cowIdle, sheepIdle, cowOwnerIdle, sheepOwnerIdle, doveOwnerIdle;
+        [SerializeField] Sprite[] moneyChangerIdle, scribeIdle, phariseeIdle, highPriestIdle;
+        [SerializeField, Min(.02f)] float idleFrameSeconds = .18f;
         [SerializeField] TempleCrowdActor.Movement merchantWalk, cowWalk, sheepWalk, doveFlight;
         [SerializeField] TempleCrowdActor.Movement sheepOwnerWalk, doveOwnerWalk, moneyChangerWalk;
         [SerializeField] TempleCrowdActor.Movement scribeWalk, phariseeWalk, highPriestWalk;
@@ -105,7 +108,7 @@ namespace CrossTheLine.Minigames.Temple
         public AudioClip[] cowClips, sheepClips;
         [Min(0)] public float clockWarningSeconds = 10;
         [Min(.5f)] public float animalCallInterval = 2.5f;
-        MinigameAudio musicPlayback;
+        MinigameAudio musicPlayback, attackPlayback;
 
         public Phase State { get; private set; }
         public int WaveIndex { get; private set; }
@@ -524,7 +527,7 @@ namespace CrossTheLine.Minigames.Temple
                     State = Phase.Intermission;
                     transition = 2;
                 }
-                if (attackAudio) attackAudio.Stop();
+                attackPlayback?.StopTransientEffects();
                 PlaySound(waveClearClip, .65f);
 
             }
@@ -534,7 +537,7 @@ namespace CrossTheLine.Minigames.Temple
                 ClearSpecialEffects();
                 State = Phase.Failed;
                 musicPlayback?.Stop();
-                if (attackAudio) attackAudio.Stop();
+                attackPlayback?.StopTransientEffects();
             }
             else if (!OnlyDepartingActors && !clockWarningPlayed && clockWarningSeconds > 0 && waves[WaveIndex].timeLimit - WaveElapsed <= clockWarningSeconds)
             {
@@ -1331,7 +1334,7 @@ namespace CrossTheLine.Minigames.Temple
 
         void PlaySound(AudioClip clip, float volume)
         {
-            if (attackAudio && clip) attackAudio.PlayOneShot(clip, volume);
+            if (attackAudio && clip) (attackPlayback ??= new MinigameAudio(gameObject, attackAudio)).PlayEffect(clip, volume);
         }
 
         void PlayCrowdSound(TempleCrowdActor actor, bool force = false)
@@ -1439,6 +1442,19 @@ namespace CrossTheLine.Minigames.Temple
                 var actor = Instantiate(actorPrefab, position, Quaternion.identity, crowdRoot);
                 actor.name = role.ToString();
                 actor.Setup(role, appearance, spawned, sceneCamera ? WorldPixelSize : 0);
+                actor.SetIdle(role switch
+                {
+                    Role.Cow => cowIdle,
+                    Role.Sheep => sheepIdle,
+                    Role.CowOwner => cowOwnerIdle,
+                    Role.SheepOwner => sheepOwnerIdle,
+                    Role.DoveOwner => doveOwnerIdle,
+                    Role.MoneyChanger => moneyChangerIdle,
+                    Role.Scribe => scribeIdle,
+                    Role.Pharisee => phariseeIdle,
+                    Role.HighPriest => highPriestIdle,
+                    _ => null
+                }, idleFrameSeconds, spawned);
                 actor.SetMovement(role switch
                 {
                     Role.CowOwner => merchantWalk,

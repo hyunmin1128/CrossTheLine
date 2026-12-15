@@ -10,6 +10,12 @@ namespace CrossTheLine.Minigames
         [Header("배경음 · 공통 효과음")]
         [SerializeField] AudioClip desertMusic, caveMusic, ruinsMusic, finalMusic, alternateFinalMusic;
         [SerializeField, Range(0,1)] float stageMusicVolume = .42f;
+        [SerializeField] AudioClip stage1Music, stage2Music, stage3Music, stage4Music;
+        [SerializeField, Range(0,1), UnityEngine.Serialization.FormerlySerializedAs("stageMusicLayerVolume"),
+            UnityEngine.Serialization.FormerlySerializedAs("stage1MusicVolume")] float stage1MusicVolume = .25f;
+        [SerializeField, Range(0,1)] float stage2MusicVolume = .25f;
+        [SerializeField, Range(0,1)] float stage3MusicVolume = .25f;
+        [SerializeField, Range(0,1)] float stage4MusicVolume = .25f;
         [SerializeField] AudioClip waterDrink, shieldBreak, ruinsWallBreak;
         [Header("미니게임 진행 효과음")]
         [SerializeField] AudioClip successStage, changeStage, completeMinigame, getItem, feverLoop;
@@ -18,17 +24,19 @@ namespace CrossTheLine.Minigames
         [SerializeField, Range(0,1)] float feverLoopVolume = .3f;
         [SerializeField, Range(0,1)] float shieldBreakVolume = .4f;
         bool useAlternateFinalMusic, useAlternateLaugh;
-        MinigameAudio audioPlayback;
+        MinigameAudio audioPlayback, stageMusicLayerPlayback;
         MinigameAudio AudioPlayback => audioPlayback ??= new MinigameAudio(gameObject);
 
         AudioSource prayerAudio;
-        const float PrayerFadeInSeconds = .10f;
-        const float PrayerFadeOutSeconds = .40f;
+        float prayerFadeStart, prayerFadeTarget, prayerFadeElapsed;
+
 
         void OnDisable()
         {
             if (prayerAudio) prayerAudio.Stop();
+            prayerFadeStart = prayerFadeTarget = prayerFadeElapsed = 0;
             audioPlayback?.Stop();
+            stageMusicLayerPlayback?.Stop();
         }
 
         void SyncPrayerAudio(float deltaTime)
@@ -52,9 +60,17 @@ namespace CrossTheLine.Minigames
                 }
             }
 
-            float duration = shouldPlay ? PrayerFadeInSeconds : PrayerFadeOutSeconds;
-            prayerAudio.volume = Mathf.MoveTowards(prayerAudio.volume, shouldPlay ? prayerLoopVolume : 0,
-                Mathf.Max(prayerAudio.volume, prayerLoopVolume) * deltaTime / duration);
+            float target = shouldPlay ? prayerLoopVolume : 0;
+            if (!Mathf.Approximately(target, prayerFadeTarget))
+            {
+                prayerFadeStart = prayerAudio.volume;
+                prayerFadeTarget = target;
+                prayerFadeElapsed = 0;
+            }
+
+            float duration = shouldPlay ? MinigameFadeVoice.AtmosphereFadeIn : MinigameFadeVoice.AtmosphereFadeOut;
+            prayerFadeElapsed = Mathf.Min(duration, prayerFadeElapsed + deltaTime);
+            prayerAudio.volume = Mathf.SmoothStep(prayerFadeStart, prayerFadeTarget, prayerFadeElapsed / duration);
             if (!shouldPlay && prayerAudio.volume <= 0 && prayerAudio.isPlaying) prayerAudio.Stop();
         }
         internal void PlayReaperLaugh(FastingReaperSweep reaper)
@@ -246,7 +262,7 @@ namespace CrossTheLine.Minigames
         {
             if(!Running)return;dt=Mathf.Clamp(dt,0,.1f);Elapsed+=dt;CurrentBalance.seconds+=dt;grace=Mathf.Max(0,grace-dt);RefreshInvulnerability();
             if(caveVisionMask)caveVisionMask.Advance(dt);if(failed)return;
-            if(swap>0){ConsumeFever(dt);swap-=dt;transition.color=new Color(.04f,.03f,.04f,Mathf.Sin(Mathf.Clamp01(swap/.6f)*Mathf.PI));if(swap<=0){StageIndex++;Health=Mathf.Min(settings.maximumHealth,Health+1);Prayer=0;player.position=Vector3.zero;ApplyStage(false);}Refresh();return;}
+            if (swap > 0) { AdvanceStageBlink(dt); return; }
             thornSlow=Mathf.Max(0,thornSlow-dt);slow=Mathf.Max(0,slow-dt);root=Mathf.Max(0,root-dt);prayerLock=Mathf.Max(0,prayerLock-dt);vision=Mathf.Max(0,vision-dt);buff=Mathf.Max(0,buff-dt);waterGrace=Mathf.Max(0,waterGrace-dt);waterNotice=Mathf.Max(0,waterNotice-dt);waterBoost=Mathf.Max(0,waterBoost-dt);reverse=Mathf.Max(0,reverse-dt);if(reverse>0)direction=-direction;
             Vector2 from=player.position;
             bool prayerEngaged=legacyPrayerInput&&Prayer<PrayerTarget&&PrayerBlockRemaining<=0;
@@ -311,7 +327,7 @@ namespace CrossTheLine.Minigames
                 else
                 {
                     AudioPlayback.PlayEffect(changeStage);
-                    swap = .6f;
+                    swap = StageBlinkSeconds;
                     ClearHazards();
                     Message = "기도 완료 · 다음 장소로 이동";
                 }
@@ -329,6 +345,7 @@ namespace CrossTheLine.Minigames
             resultPanel.SetActive(false);
             AudioPlayback.SetEffectLoop(null);
             AudioPlayback.SetMusic(null);
+            stageMusicLayerPlayback?.SetMusic(null);
             AudioPlayback.PlayEffect(completeMinigame);
             ShowCompletedRun();
         }
@@ -371,9 +388,10 @@ namespace CrossTheLine.Minigames
             Running = false;
             AudioPlayback.SetEffectLoop(null);
             AudioPlayback.SetMusic(null);
+            stageMusicLayerPlayback?.SetMusic(null);
             result.text = BuildRunResult(false);
             Message = "지침 소진";
-            defeatMenu = GameOverMenu.Open(RetryRun);
+            defeatMenu = GameOverMenu.Open(RetryRun, resourcePath: "UI/Minigame1GameOver");
             if (defeatMenu)
                 defeatMenu.EnableChoices();
             else
@@ -578,6 +596,15 @@ namespace CrossTheLine.Minigames
             };
             if (StageIndex == 3) useAlternateFinalMusic = !useAlternateFinalMusic;
             AudioPlayback.SetMusic(clip, stageMusicVolume);
+            var (layer, volume) = StageIndex switch
+            {
+                0 => (stage1Music, stage1MusicVolume),
+                1 => (stage2Music, stage2MusicVolume),
+                2 => (stage3Music, stage3MusicVolume),
+                _ => (stage4Music, stage4MusicVolume)
+            };
+            if (layer || stageMusicLayerPlayback != null)
+                (stageMusicLayerPlayback ??= new MinigameAudio(gameObject)).SetMusic(layer, volume);
         }
 
         void ApplyStage(bool first){ApplyStageConfiguration();batDragRemaining=0;ResetCaveOpening();if(!first)UpdateStageMusic();if(caveVisionMask)caveVisionMask.Clear();thornSlow=0;prayerHeldFor=0;Praying=false;CacheMapStarts();gateArmed=false;gate.gameObject.SetActive(false);for(int n=0;n<entities.Length;n++)if(entities[n])entities[n].transform.position=entityStarts[n];for(int n=0;n<backgrounds.Length;n++)if(backgrounds[n])backgrounds[n].transform.position=backgroundStarts[n];ClearHazards();cameraY=2.5f;wave=1.5f;waveNumber=lastVisionWave=0;slow=root=prayerLock=vision=0;SetStageEyelids(0);gate.position=new Vector3(0,settings.stageLength);foreach(var e in entities){if(!e)continue;e.SetUsed(false);e.gameObject.SetActive(false);if(e.stage==StageIndex)PlaceEntity(e,true);}if(encounterDirector)encounterDirector.ResetEncounter();Color[] colors={Color.white,new Color(.4f,.45f,.62f),new Color(.65f,.59f,.55f),new Color(.75f,.37f,.28f)};ApplyStageBackgrounds(colors[StageIndex]);Message=first?"WASD 이동 · Space 기도 · E 수통":$"{settings.places[StageIndex]} · 지침 1칸 회복";Follow();}
@@ -599,24 +626,22 @@ namespace CrossTheLine.Minigames
             float elapsed = StageBlinkSeconds - swap;
             if (previous < StageBlinkClosedAt && elapsed >= StageBlinkClosedAt)
             {
-                if (StageIndex == 3)
-                {
-                    Complete = true;
-                    Running = false;
-                    swap = 0;
-                    AudioPlayback.SetEffectLoop(null);
-                    AudioPlayback.SetMusic(null);
-                    AudioPlayback.PlayEffect(completeMinigame);
-                    ShowCompletedRun();
-                    SetStageEyelids(0);
-                    return;
-                }
+                AdvanceTransitionWalk(StageBlinkClosedAt - previous);
+                var cameraOffset = player.position.y - cameraY;
+                var position = player.position;
 
                 StageIndex++;
                 Health = Mathf.Min(settings.maximumHealth, Health + 1);
                 Prayer = 0;
-                player.position = Vector3.zero;
                 ApplyStage(false);
+                position.y = Mathf.Max(0, cameraY + cameraOffset);
+                player.position = position;
+                KeepInsideCamera();
+                AdvanceTransitionWalk(elapsed - StageBlinkClosedAt);
+            }
+            else
+            {
+                AdvanceTransitionWalk(elapsed - previous);
             }
 
             float closed = elapsed <= StageBlinkClosedAt
@@ -624,6 +649,15 @@ namespace CrossTheLine.Minigames
                 : 1 - Mathf.InverseLerp(StageBlinkOpenAt, StageBlinkSeconds, elapsed);
             SetStageEyelids(Mathf.SmoothStep(0, 1, closed));
             Refresh();
+        }
+
+        void AdvanceTransitionWalk(float dt)
+        {
+            float distance = CurrentSpeed * dt;
+            cameraY += distance;
+            player.position += Vector3.up * distance;
+            Follow();
+            RecycleMap();
         }
 
         void SetStageEyelids(float closed)

@@ -14,7 +14,7 @@ namespace CrossTheLine.Minigames
         [SerializeField, Min(.01f)] float growSeconds = .55f;
         [SerializeField, Range(.1f, 1)] float artworkStartScale = .55f;
 
-        AudioSource clearAudio;
+        MinigameAudio clearAudio;
         RectTransform screen;
         bool shown;
         bool ready;
@@ -25,11 +25,7 @@ namespace CrossTheLine.Minigames
 
         void Awake()
         {
-            clearAudio = gameObject.AddComponent<AudioSource>();
-            clearAudio.playOnAwake = false;
-            clearAudio.spatialBlend = 0;
-            clearAudio.clip = clearSound;
-            clearAudio.volume = .42f;
+            clearAudio = new MinigameAudio(gameObject);
             if (clearSound && clearSound.loadState == AudioDataLoadState.Unloaded)
                 clearSound.LoadAudioData();
         }
@@ -72,7 +68,7 @@ namespace CrossTheLine.Minigames
             black.raycastTarget = false;
             prompt.gameObject.SetActive(false);
             if (clearSound)
-                clearAudio.Play();
+                clearAudio.PlayEffect(clearSound, .42f);
             StartCoroutine(Animate(black, picture, prompt));
         }
 

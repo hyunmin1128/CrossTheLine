@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CrossTheLine.Minigames
@@ -5,68 +6,46 @@ namespace CrossTheLine.Minigames
     internal sealed class MinigameAudio
     {
         readonly GameObject owner;
-        AudioSource music;
-        AudioSource effects;
-        AudioSource[] responsiveEffects;
-        int nextResponsiveEffect;
-        AudioSource cue;
+        readonly AudioSource template;
+        readonly List<MinigameFadeVoice> transients = new();
+        MinigameFadeVoice music, cue, phaseAudio, effectLoop;
         double cueEnd;
-        AudioSource phaseAudio;
-        AudioSource effectLoop;
 
-        public void SetEffectLoop(AudioClip clip, float volume = .3f)
-        {
-            if (!clip)
-            {
-                if (effectLoop) effectLoop.Stop();
-                return;
-            }
-            if (!effectLoop) effectLoop = CreateSource();
-            effectLoop.loop = true;
-            effectLoop.volume = volume;
-            if (effectLoop.clip == clip && effectLoop.isPlaying) return;
-            effectLoop.clip = clip;
-            effectLoop.Play();
-        }
-
-        public MinigameAudio(GameObject owner)
+        public MinigameAudio(GameObject owner, AudioSource template = null)
         {
             this.owner = owner;
+            this.template = template;
         }
 
-        public void SetMusic(AudioClip clip, float volume = .3f)
+        public void SetEffectLoop(AudioClip clip, float volume = .3f) =>
+            SetLoop(ref effectLoop, clip, volume);
+
+        public void SetMusic(AudioClip clip, float volume = .3f) =>
+            SetLoop(ref music, clip, volume);
+
+        void SetLoop(ref MinigameFadeVoice voice, AudioClip clip, float volume)
         {
-            if (!clip)
+            if (voice && voice.Active && voice.Source.clip == clip)
             {
-                if (music) music.Stop();
+                voice.Gain = volume;
                 return;
             }
 
-            if (!music)
-            {
-                music = CreateSource();
-                music.loop = true;
-            }
-
-            music.volume = volume;
-            if (music.clip == clip && music.isPlaying) return;
-            music.clip = clip;
-            music.Play();
+            if (voice) voice.FadeOut(MinigameFadeVoice.AtmosphereFadeOut);
+            voice = null;
+            if (!clip) return;
+            voice = BorrowVoice();
+            voice.Play(clip, volume, loop: true, fadeIn: MinigameFadeVoice.AtmosphereFadeIn);
         }
 
         public void PlayEffect(AudioClip clip, float volume = .65f)
         {
-            if (!clip) return;
-            if (!effects) effects = CreateSource();
-            effects.PlayOneShot(clip, volume);
+            if (clip) BorrowVoice().Play(clip, volume);
         }
 
         public void PrepareResponsiveEffects(int voiceCount, params AudioClip[] clips)
         {
-            responsiveEffects = new AudioSource[voiceCount];
-            for (int i = 0; i < voiceCount; i++)
-                responsiveEffects[i] = CreateSource();
-
+            for (int i = transients.Count; i < voiceCount; i++) CreateVoice();
             foreach (AudioClip clip in clips)
                 if (clip && clip.loadState == AudioDataLoadState.Unloaded)
                     clip.LoadAudioData();
@@ -75,88 +54,73 @@ namespace CrossTheLine.Minigames
         public void PlayResponsiveEffect(AudioClip clip, float volume, float pitch = 1,
             float startSeconds = 0, double scheduledTime = 0)
         {
-            if (!clip) return;
-            AudioSource source = responsiveEffects[nextResponsiveEffect];
-            nextResponsiveEffect = (nextResponsiveEffect + 1) % responsiveEffects.Length;
-            source.Stop();
-            source.clip = clip;
-            source.volume = volume;
-            source.pitch = pitch;
-            source.timeSamples = Mathf.Clamp(Mathf.RoundToInt(startSeconds * clip.frequency), 0, clip.samples - 1);
-            if (scheduledTime > 0)
-                source.PlayScheduled(scheduledTime);
-            else
-                source.Play();
+            if (clip) BorrowVoice().Play(clip, volume, pitch: pitch, offset: startSeconds,
+                scheduledTime: scheduledTime, fadeIn: .03f, fadeOut: .12f);
         }
 
         public void PlayCue(AudioClip clip, float maximumSeconds, float volume = .65f, bool replace = true)
         {
-            if (!clip) return;
-            if (!replace && AudioSettings.dspTime < cueEnd) return;
-            if (!cue) cue = CreateSource();
-            cue.Stop();
-            cue.clip = clip;
-            cue.volume = volume;
+            if (!clip || maximumSeconds <= 0 || (!replace && AudioSettings.dspTime < cueEnd)) return;
+            if (cue) cue.FadeOut(.16f);
+            cue = BorrowVoice();
             double start = AudioSettings.dspTime + .05;
             cueEnd = start + Mathf.Min(clip.length, maximumSeconds);
-            cue.PlayScheduled(start);
-            if (clip.length > maximumSeconds) cue.SetScheduledEndTime(cueEnd);
+            cue.Play(clip, volume, scheduledTime: start, limit: maximumSeconds);
         }
 
         public void SetPhaseAudio(AudioClip clip, float volume = .4f)
         {
-            if (phaseAudio)
-            {
-                phaseAudio.Stop();
-                phaseAudio.clip = null;
-            }
+            if (phaseAudio) phaseAudio.FadeOut(.4f);
+            phaseAudio = null;
             if (!clip) return;
-
-            if (!phaseAudio) phaseAudio = CreateSource();
-            phaseAudio.clip = clip;
-            phaseAudio.volume = volume;
-            phaseAudio.Play();
+            phaseAudio = BorrowVoice();
+            phaseAudio.Play(clip, volume, fadeIn: .22f, fadeOut: .4f);
         }
 
         public void SetPaused(bool paused)
         {
-            if (phaseAudio && phaseAudio.clip)
-            {
-                if (paused) phaseAudio.Pause();
-                else if (phaseAudio.clip) phaseAudio.UnPause();
-            }
-            if (music)
-            {
-                if (paused) music.Pause();
-                else music.UnPause();
-            }
+            if (phaseAudio) phaseAudio.SetPaused(paused);
+            if (music) music.SetPaused(paused);
+            if (effectLoop) effectLoop.SetPaused(paused);
             StopTransientEffects();
         }
 
         public void StopTransientEffects()
         {
-            if (effects) effects.Stop();
-            if (responsiveEffects != null)
-                foreach (AudioSource source in responsiveEffects)
-                    source.Stop();
-            if (cue) cue.Stop();
+            foreach (var voice in transients)
+                if (voice && voice != music && voice != phaseAudio && voice != effectLoop)
+                    voice.FadeOut(.18f);
+            cue = null;
             cueEnd = 0;
         }
 
         public void Stop()
         {
-            if (effectLoop) effectLoop.Stop();
-            if (phaseAudio) { phaseAudio.Stop(); phaseAudio.clip = null; }
-            if (music) music.Stop();
+            if (phaseAudio) phaseAudio.FadeOut(.4f);
+            SetMusic(null);
+            SetEffectLoop(null);
             StopTransientEffects();
+            phaseAudio = null;
         }
 
-        AudioSource CreateSource()
+        MinigameFadeVoice BorrowVoice()
+        {
+            foreach (var voice in transients)
+                if (voice && !voice.Active && voice != music && voice != phaseAudio && voice != effectLoop && voice != cue)
+                    return voice;
+            return CreateVoice();
+        }
+
+        MinigameFadeVoice CreateVoice()
         {
             var source = owner.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0;
-            return source;
+            if (template) source.outputAudioMixerGroup = template.outputAudioMixerGroup;
+            var voice = owner.AddComponent<MinigameFadeVoice>();
+            voice.Bind(source);
+            transients.Add(voice);
+            return voice;
         }
     }
 }

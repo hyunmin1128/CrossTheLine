@@ -1,3 +1,4 @@
+using CrossTheLine.Minigames;
 using System;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -45,9 +46,10 @@ namespace CrossTheLine.Cana
             public CanaSoundSetting setting;
             public MonoBehaviour cleaner;
             public bool active, paused, ui, fading;
-            public float age, fadeElapsed, fadeDuration, endAt;
+            public float age, fadeElapsed, fadeDuration, fadeStartVolume, endAt;
         }
         Voice[] voices;
+        MinigameFadeVoice musicFade;
         static bool IsUI(CanaSound sound) => sound == CanaSound.Pop || sound == CanaSound.Bubble || sound == CanaSound.Money || sound == CanaSound.LockOn || sound == CanaSound.Error || sound == CanaSound.Wow || sound == CanaSound.GameOver || sound == CanaSound.StoreOpen;
         void Awake()
         {
@@ -76,10 +78,9 @@ namespace CrossTheLine.Cana
                 musicSource.spatialBlend = 0;
                 musicSource.dopplerLevel = 0;
                 musicSource.ignoreListenerPause = true;
-                musicSource.loop = true;
-                musicSource.clip = musicClip;
-                musicSource.volume = masterVolume * musicVolume;
-                musicSource.Play();
+                musicFade = musicSource.gameObject.AddComponent<MinigameFadeVoice>();
+                musicFade.Bind(musicSource);
+                musicFade.Play(musicClip, masterVolume * musicVolume, loop: true, fadeIn: MinigameFadeVoice.AtmosphereFadeIn);
             }
         }
         public static void Play(CanaSound sound) { if (Instance) Instance.PlaySound(sound); }
@@ -95,12 +96,14 @@ namespace CrossTheLine.Cana
             source.clip = setting.clip;
             source.volume = masterVolume * uiVolume * setting.volume;
             source.outputAudioMixerGroup = outputGroup;
-            PlayFromCueStart(source, setting);
+            var fade = tail.AddComponent<MinigameFadeVoice>();
+            fade.Bind(source);
+            fade.Play(setting.clip, source.volume, offset: setting.startSeconds);
             PlayedCounts[(int)sound]++;
             LastPitch = source.pitch;
             LastPlayFrame = Time.frameCount;
             SoundPlayed?.Invoke(sound);
-            Destroy(tail, setting.clip.length - source.time + .1f);
+            Destroy(tail, Mathf.Max(0, setting.clip.length - setting.startSeconds) + .1f);
         }
 
         static void PlayFromCueStart(AudioSource source, CanaSoundSetting setting)
@@ -165,7 +168,7 @@ namespace CrossTheLine.Cana
             voice.source.clip = setting.clip;
             voice.source.pitch = Mathf.Clamp(pitch, .1f, 3);
             LastPitch = voice.source.pitch;
-            voice.source.volume = Gain(voice);
+            voice.source.volume = 0;
             PlayFromCueStart(voice.source, setting);
             PlayedCounts[(int)sound]++;
             LastPlayFrame = Time.frameCount;
@@ -183,40 +186,44 @@ namespace CrossTheLine.Cana
         {
             if (!Instance || Instance.voices == null) return;
             foreach (var v in Instance.voices)
-                if (v.active && v.source.loop && v.cleaner == cleaner && !v.fading) Instance.Fade(v, Instance.mopFadeSeconds);
+                if (v.active && v.source.loop && v.cleaner == cleaner && !v.fading) Instance.Fade(v, Mathf.Max(Instance.mopFadeSeconds, MinigameFadeVoice.AtmosphereFadeOut));
         }
         void Fade(Voice voice, float seconds)
         {
             voice.fading = true;
             voice.fadeElapsed = 0;
+            voice.fadeStartVolume = voice.source.volume;
             voice.fadeDuration = Mathf.Max(.01f, seconds);
         }
         void Update()
         {
-            if (musicSource) musicSource.volume = masterVolume * musicVolume;
+            if (musicFade) musicFade.Gain = masterVolume * musicVolume;
             foreach (var voice in voices)
             {
                 if (!voice.active) continue;
                 if (voice.source.loop && (!voice.cleaner || !voice.cleaner.gameObject.activeInHierarchy || (round && round.Finished)) && !voice.fading)
-                    Fade(voice, mopFadeSeconds);
+                    Fade(voice, Mathf.Max(mopFadeSeconds, MinigameFadeVoice.AtmosphereFadeOut));
                 bool pause = !voice.ui && shop && shop.IsOpen;
                 if (pause && !voice.paused) { voice.source.Pause(); voice.paused = true; }
                 else if (!pause && voice.paused) { voice.source.UnPause(); voice.paused = false; }
-                voice.age += voice.ui ? Time.unscaledDeltaTime : Time.deltaTime;
+                if (!voice.paused) voice.age += Time.unscaledDeltaTime;
                 if (voice.endAt > 0 && voice.age >= Mathf.Max(0, voice.endAt - .03f) && !voice.fading)
                     Fade(voice, .03f);
-                float envelope = 1;
-                if (!voice.source.loop && voice.setting.sound == CanaSound.Pray && prayerFadeSeconds > 0)
+                float length = Mathf.Max(.001f, (voice.setting.clip.length - voice.setting.startSeconds) / voice.source.pitch);
+                float attack = voice.source.loop
+                    ? MinigameFadeVoice.AtmosphereFadeIn
+                    : Mathf.Min(MinigameFadeVoice.EffectFadeIn, length * .25f);
+                float envelope = Mathf.SmoothStep(0, 1, Mathf.Clamp01(voice.age / attack));
+                if (!voice.source.loop)
                 {
-                    float remaining = voice.setting.clip.length - voice.source.time;
-                    envelope *= Mathf.SmoothStep(0, 1, Mathf.Clamp01(remaining / prayerFadeSeconds));
+                    float release = Mathf.Min(voice.setting.sound == CanaSound.Pray ? prayerFadeSeconds : MinigameFadeVoice.EffectFadeOut, length * .5f);
+                    if (release > 0)
+                        envelope *= Mathf.SmoothStep(0, 1, Mathf.Clamp01((length - voice.age) / release));
                 }
-                if (voice.fading)
-                {
-                    voice.fadeElapsed += Time.unscaledDeltaTime;
-                    envelope *= 1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01(voice.fadeElapsed / voice.fadeDuration));
-                }
-                voice.source.volume = Gain(voice) * envelope;
+                if (voice.fading && !voice.paused) voice.fadeElapsed += Time.unscaledDeltaTime;
+                voice.source.volume = voice.fading
+                    ? voice.fadeStartVolume * (1 - Mathf.SmoothStep(0, 1, voice.fadeElapsed / voice.fadeDuration))
+                    : Gain(voice) * envelope;
                 if ((voice.fading && voice.fadeElapsed >= voice.fadeDuration) ||
                     (!voice.paused && !voice.source.isPlaying && voice.age > .05f))
                 {

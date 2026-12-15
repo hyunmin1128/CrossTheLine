@@ -11,6 +11,21 @@ namespace CrossTheLine.Minigames
         [SerializeField] Sprite[] walkFrames;
         [SerializeField, Min(1)] float walkFramesPerSecond = 8;
 
+        [Header("Continue")]
+        [SerializeField] Button continueButton;
+        [SerializeField, Tooltip("Name or build path of the scene to load after the clear screen.")]
+        string nextSceneName;
+
+        public void ContinueToNextScene()
+        {
+            if (!CanContinue() || SceneFadeTransition.IsTransitioning) return;
+            continueButton.interactable = false;
+            SceneFadeTransition.Load(nextSceneName.Trim(), .35f);
+        }
+
+        bool CanContinue() =>
+            !string.IsNullOrWhiteSpace(nextSceneName) && Application.CanStreamedLevelBeLoaded(nextSceneName.Trim());
+
         public void Show(FastingTopDownGame game, Sprite obstacle, FastingTopDownHazard.Kind obstacleKind, int count)
         {
             int seconds = Mathf.FloorToInt(game.Elapsed);
@@ -46,6 +61,7 @@ namespace CrossTheLine.Minigames
 
         void OnEnable()
         {
+            if (continueButton) continueButton.interactable = CanContinue();
             if (walkFrames.Length > 0) walker.sprite = walkFrames[0];
         }
 
