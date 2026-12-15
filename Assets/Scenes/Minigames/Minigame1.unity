@@ -3334,6 +3334,7 @@ MonoBehaviour:
   stageMusicVolume: 0.42
   waterDrink: {fileID: 8300000, guid: 3b7b546bc04b38d4d83216047a17ca4a, type: 3}
   shieldBreak: {fileID: 8300000, guid: d9957fea7a35c3048a90d06f826422cc, type: 3}
+  ruinsWallBreak: {fileID: 8300000, guid: 9be75de45802f0742aec66d347d83757, type: 3}
   successStage: {fileID: 8300000, guid: 3fe489746f0d1514ba87c2ba1ff1c571, type: 3}
   changeStage: {fileID: 8300000, guid: dfc51d5c43956074d9a75542a1f6b8ef, type: 3}
   completeMinigame: {fileID: 8300000, guid: 7cba995a72a5f4cd4a0398059ccbe7e6, type: 3}
@@ -3702,7 +3703,7 @@ Camera:
     serializedVersion: 2
     x: 0
     y: 0
-    width: 1
+    width: 0.9988731
     height: 1
   near clip plane: 0.3
   far clip plane: 1000

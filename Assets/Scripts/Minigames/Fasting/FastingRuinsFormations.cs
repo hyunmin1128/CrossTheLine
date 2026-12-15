@@ -51,14 +51,19 @@ namespace CrossTheLine.Minigames
             if (blockingWall && target.y <= bottom)
             {
                 // Adjacent tiles share a padded seam. Break every tile that pins the player there.
+                bool brokeWall = false;
                 foreach (var wall in hazards)
                 {
                     if (!IsBlockingRuinsWall(wall)) continue;
                     Rect bounds = RuinsWallBounds(wall);
                     if (target.x > bounds.xMin && target.x < bounds.xMax &&
                         bounds.yMin <= bottom + .001f && bounds.yMax >= bottom)
+                    {
                         wall.BreakWall();
+                        brokeWall = true;
+                    }
                 }
+                if (brokeWall) PlayObstacleSound(ruinsWallBreak, .8f);
                 if (TryDamage(nameof(FastingTopDownHazard.Kind.Wall),blockingWall))
                     ApplyEffect(FastingTopDownHazard.Kind.Wall);
             }

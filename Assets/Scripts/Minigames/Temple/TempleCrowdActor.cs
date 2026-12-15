@@ -46,6 +46,7 @@ namespace CrossTheLine.Minigames.Temple
         public bool IsEntering => arriving;
         public bool IsSplittingCrowd => arriving && splittingCrowd;
         internal float NextAbilityAt { get; set; }
+        internal bool HasUsedSpecialAbility { get; set; }
         public bool HasTakenPressure { get; private set; }
 
         public void HoldPosition() => relocating = false;

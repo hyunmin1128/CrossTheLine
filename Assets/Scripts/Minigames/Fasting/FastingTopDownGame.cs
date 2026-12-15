@@ -10,7 +10,7 @@ namespace CrossTheLine.Minigames
         [Header("배경음 · 공통 효과음")]
         [SerializeField] AudioClip desertMusic, caveMusic, ruinsMusic, finalMusic, alternateFinalMusic;
         [SerializeField, Range(0,1)] float stageMusicVolume = .42f;
-        [SerializeField] AudioClip waterDrink, shieldBreak;
+        [SerializeField] AudioClip waterDrink, shieldBreak, ruinsWallBreak;
         [Header("미니게임 진행 효과음")]
         [SerializeField] AudioClip successStage, changeStage, completeMinigame, getItem, feverLoop;
         [SerializeField] AudioClip prayerLoop;
@@ -332,10 +332,9 @@ namespace CrossTheLine.Minigames
             AudioPlayback.PlayEffect(completeMinigame);
             ShowCompletedRun();
         }
-
         public bool TryDamage(string cause) => TryDamage(cause, null);
 
-        bool TryDamage(string cause, FastingTopDownHazard hazard){if(!Running||Invulnerable||failed)return false;if(Shielded){BreakShield();return false;}prayerHeldFor=0;Praying=false;float previousHealth=Health;float amount=DamageFor(cause);Health=Mathf.Max(0,Health-amount);if(Health<previousHealth){RecordDamage(cause,hazard);PlayObstacleHit(cause,hazard);if(hitVignette)hitVignette.PlayDamage(cause);}grace=settings.hitGrace;RefreshInvulnerability();Message=$"피해 -{amount:0.#}칸 · {cause}";if(Health<=0)FailRun();return true;}
+        bool TryDamage(string cause, FastingTopDownHazard hazard){if(!Running||Invulnerable||failed)return false;if(Shielded){BreakShield(consumeAll: false);return false;}prayerHeldFor=0;Praying=false;float previousHealth=Health;float amount=DamageFor(cause);Health=Mathf.Max(0,Health-amount);if(Health<previousHealth){RecordDamage(cause,hazard);PlayObstacleHit(cause,hazard);if(hitVignette)hitVignette.PlayDamage(cause);}grace=settings.hitGrace;RefreshInvulnerability();Message=$"피해 -{amount:0.#}칸 · {cause}";if(Health<=0)FailRun();return true;}
 
         void FailRun()
         {
