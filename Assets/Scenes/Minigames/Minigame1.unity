@@ -3331,7 +3331,7 @@ MonoBehaviour:
   ruinsMusic: {fileID: 8300000, guid: 09c6fdbe9574c814ebd818727eb4cfa7, type: 3}
   finalMusic: {fileID: 8300000, guid: 912fdf855e80ce7409ae7fb5c0340efb, type: 3}
   alternateFinalMusic: {fileID: 8300000, guid: 54b4bffa72bf5c74b9f05336b04c93b2, type: 3}
-  stageMusicVolume: 0.42
+  stageMusicVolume: 0.56
   waterDrink: {fileID: 8300000, guid: 3b7b546bc04b38d4d83216047a17ca4a, type: 3}
   shieldBreak: {fileID: 8300000, guid: d9957fea7a35c3048a90d06f826422cc, type: 3}
   ruinsWallBreak: {fileID: 8300000, guid: 9be75de45802f0742aec66d347d83757, type: 3}
@@ -3703,8 +3703,8 @@ Camera:
     serializedVersion: 2
     x: 0
     y: 0
-    width: 0.9988731
-    height: 1
+    width: 1
+    height: 0.9995504
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
