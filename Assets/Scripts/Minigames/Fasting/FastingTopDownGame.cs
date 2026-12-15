@@ -332,9 +332,38 @@ namespace CrossTheLine.Minigames
             AudioPlayback.PlayEffect(completeMinigame);
             ShowCompletedRun();
         }
+
         public bool TryDamage(string cause) => TryDamage(cause, null);
 
-        bool TryDamage(string cause, FastingTopDownHazard hazard){if(!Running||Invulnerable||failed)return false;if(Shielded){BreakShield(consumeAll: false);return false;}prayerHeldFor=0;Praying=false;float previousHealth=Health;float amount=DamageFor(cause);Health=Mathf.Max(0,Health-amount);if(Health<previousHealth){RecordDamage(cause,hazard);PlayObstacleHit(cause,hazard);if(hitVignette)hitVignette.PlayDamage(cause);}grace=settings.hitGrace;RefreshInvulnerability();Message=$"피해 -{amount:0.#}칸 · {cause}";if(Health<=0)FailRun();return true;}
+        bool TryDamage(string cause, FastingTopDownHazard hazard)
+        {
+            if (!Running || Invulnerable || failed) return false;
+            if (Shielded)
+            {
+                bool isReaper = hazard
+                    ? hazard.kind == FastingTopDownHazard.Kind.Reaper
+                    : cause == nameof(FastingTopDownHazard.Kind.Reaper);
+                BreakShield(consumeAll: isReaper);
+                return false;
+            }
+
+            prayerHeldFor = 0;
+            Praying = false;
+            float previousHealth = Health;
+            float amount = DamageFor(cause);
+            Health = Mathf.Max(0, Health - amount);
+            if (Health < previousHealth)
+            {
+                RecordDamage(cause, hazard);
+                PlayObstacleHit(cause, hazard);
+                if (hitVignette) hitVignette.PlayDamage(cause);
+            }
+            grace = settings.hitGrace;
+            RefreshInvulnerability();
+            Message = $"피해 -{amount:0.#}칸 · {cause}";
+            if (Health <= 0) FailRun();
+            return true;
+        }
 
         void FailRun()
         {
