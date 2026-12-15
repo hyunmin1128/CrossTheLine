@@ -22,6 +22,17 @@ public class SceneFadeTransition : MonoBehaviour
             if (active.destination != scene) { active.queuedScene = scene; active.queuedDuration = duration; }
             return;
         }
+        BeginTransition(scene, null, duration);
+    }
+
+    public static void FadeToView(System.Action switchView, float duration)
+    {
+        if (switchView != null && !active)
+            BeginTransition(null, switchView, duration);
+    }
+
+    static void BeginTransition(string scene, System.Action switchView, float duration)
+    {
         var root = new GameObject("SceneFadeTransition", typeof(Canvas), typeof(CanvasGroup), typeof(UnityEngine.UI.GraphicRaycaster));
         DontDestroyOnLoad(root);
         var canvas = root.GetComponent<Canvas>();
@@ -37,16 +48,19 @@ public class SceneFadeTransition : MonoBehaviour
         active.destination = scene;
         active.group = root.GetComponent<CanvasGroup>();
         active.group.alpha = 0;
-        active.StartCoroutine(active.Transition(scene, Mathf.Max(0.01f, duration)));
+        active.StartCoroutine(active.Transition(switchView, Mathf.Max(0.01f, duration)));
     }
 
-    IEnumerator Transition(string scene, float duration)
+    IEnumerator Transition(System.Action switchView, float duration)
     {
         yield return Fade(0, 1, duration);
-        yield return SceneManager.LoadSceneAsync(scene);
+        if (switchView == null)
+            yield return SceneManager.LoadSceneAsync(destination);
+        else
+            switchView();
         // Keep the first rendered frame of the new scene covered.
         yield return null;
-        Debug.Log("[DesertJourney] Loaded " + scene + "; fading in.");
+        if (switchView == null) Debug.Log("[DesertJourney] Loaded " + destination + "; fading in.");
         yield return Fade(1, 0, duration);
         Debug.Log("[DesertJourney] Fade-in complete.");
         active = null;

@@ -141,11 +141,13 @@ namespace CrossTheLine.Minigames
         }
         void OnDestroy(){ReleaseStageConfigurations();if(startButton)startButton.onClick.RemoveListener(Begin);if(retryButton)retryButton.onClick.RemoveListener(Begin);}
         int testStartStage;
+        GameOverMenu defeatMenu;
         public void BeginStageForTesting(int stage){testStartStage=Mathf.Clamp(stage,0,3);PrepareRun(false);}
         public void Begin() => PrepareRun(true);
 
         void PrepareRun(bool showTutorial)
         {
+            CloseDefeatMenu();
             if (tutorial && tutorial.gameObject.activeSelf) tutorial.gameObject.SetActive(false);
             ResetState();
             if (testStartStage > 0)
@@ -181,6 +183,16 @@ namespace CrossTheLine.Minigames
                 return;
             }
 
+            if (Complete) return;
+
+            if (PuzzleCompletion.ClearPressed)
+            {
+                CompleteRun();
+                return;
+            }
+
+            if (failed && defeatMenu) return;
+
             var keyboard = Keyboard.current;
             if (tutorial && tutorial.isActiveAndEnabled)
             {
@@ -188,8 +200,6 @@ namespace CrossTheLine.Minigames
                     StartGameplay();
                 return;
             }
-
-            if (Complete) return;
 
             if (keyboard != null)
             {
@@ -236,7 +246,7 @@ namespace CrossTheLine.Minigames
         {
             if(!Running)return;dt=Mathf.Clamp(dt,0,.1f);Elapsed+=dt;CurrentBalance.seconds+=dt;grace=Mathf.Max(0,grace-dt);RefreshInvulnerability();
             if(caveVisionMask)caveVisionMask.Advance(dt);if(failed)return;
-            if(swap>0){AdvanceStageBlink(dt);return;}
+            if(swap>0){ConsumeFever(dt);swap-=dt;transition.color=new Color(.04f,.03f,.04f,Mathf.Sin(Mathf.Clamp01(swap/.6f)*Mathf.PI));if(swap<=0){StageIndex++;Health=Mathf.Min(settings.maximumHealth,Health+1);Prayer=0;player.position=Vector3.zero;ApplyStage(false);}Refresh();return;}
             thornSlow=Mathf.Max(0,thornSlow-dt);slow=Mathf.Max(0,slow-dt);root=Mathf.Max(0,root-dt);prayerLock=Mathf.Max(0,prayerLock-dt);vision=Mathf.Max(0,vision-dt);buff=Mathf.Max(0,buff-dt);waterGrace=Mathf.Max(0,waterGrace-dt);waterNotice=Mathf.Max(0,waterNotice-dt);waterBoost=Mathf.Max(0,waterBoost-dt);reverse=Mathf.Max(0,reverse-dt);if(reverse>0)direction=-direction;
             Vector2 from=player.position;
             bool prayerEngaged=legacyPrayerInput&&Prayer<PrayerTarget&&PrayerBlockRemaining<=0;
@@ -294,17 +304,62 @@ namespace CrossTheLine.Minigames
             }
             if(StageIndex>0&&waveNumber>0&&waveNumber%4==0&&lastVisionWave!=waveNumber){vision=settings.visionSeconds;lastVisionWave=waveNumber;}
             ArmGateIfReady();RecycleMap();
-            if(gateArmed&&Prayer>=PrayerTarget&&player.position.y>=gate.position.y-.05f)
+            if (!failed && gateArmed && player.position.y >= gate.position.y - .05f && Prayer >= PrayerTarget)
             {
-                if(StageIndex<3)AudioPlayback.PlayEffect(changeStage);
-                swap=StageBlinkSeconds;
-                ClearHazards();
+                if (StageIndex == 3)
+                    CompleteRun();
+                else
+                {
+                    AudioPlayback.PlayEffect(changeStage);
+                    swap = .6f;
+                    ClearHazards();
+                    Message = "기도 완료 · 다음 장소로 이동";
+                }
             }
             Follow();Refresh();
         }
+
+        void CompleteRun()
+        {
+            CloseDefeatMenu();
+            Complete = true;
+            Running = false;
+            introduction.SetActive(false);
+            if (tutorial) tutorial.gameObject.SetActive(false);
+            resultPanel.SetActive(false);
+            AudioPlayback.SetEffectLoop(null);
+            AudioPlayback.SetMusic(null);
+            AudioPlayback.PlayEffect(completeMinigame);
+            ShowCompletedRun();
+        }
+
         public bool TryDamage(string cause) => TryDamage(cause, null);
 
-        bool TryDamage(string cause, FastingTopDownHazard hazard){if(!Running||Invulnerable||failed)return false;if(Shielded){BreakShield(hazard?hazard.kind==FastingTopDownHazard.Kind.Reaper:cause==nameof(FastingTopDownHazard.Kind.Reaper));return false;}prayerHeldFor=0;Praying=false;float previousHealth=Health;float amount=DamageFor(cause);Health=Mathf.Max(0,Health-amount);if(Health<previousHealth){RecordDamage(cause,hazard);PlayObstacleHit(cause,hazard);if(hitVignette)hitVignette.PlayDamage(cause);}grace=settings.hitGrace;RefreshInvulnerability();Message=$"피해 -{amount:0.#}칸 · {cause}";if(Health<=0){failed=true;Running=false;AudioPlayback.SetEffectLoop(null);AudioPlayback.SetMusic(null);resultPanel.SetActive(true);result.text=BuildRunResult(false);Message="지침 소진";}return true;}
+        bool TryDamage(string cause, FastingTopDownHazard hazard){if(!Running||Invulnerable||failed)return false;if(Shielded){BreakShield();return false;}prayerHeldFor=0;Praying=false;float previousHealth=Health;float amount=DamageFor(cause);Health=Mathf.Max(0,Health-amount);if(Health<previousHealth){RecordDamage(cause,hazard);PlayObstacleHit(cause,hazard);if(hitVignette)hitVignette.PlayDamage(cause);}grace=settings.hitGrace;RefreshInvulnerability();Message=$"피해 -{amount:0.#}칸 · {cause}";if(Health<=0)FailRun();return true;}
+
+        void FailRun()
+        {
+            failed = true;
+            Running = false;
+            AudioPlayback.SetEffectLoop(null);
+            AudioPlayback.SetMusic(null);
+            result.text = BuildRunResult(false);
+            Message = "지침 소진";
+            defeatMenu = GameOverMenu.Open(RetryRun);
+            if (defeatMenu)
+                defeatMenu.EnableChoices();
+            else
+                resultPanel.SetActive(true);
+        }
+
+        void RetryRun() => PrepareRun(false);
+
+        void CloseDefeatMenu()
+        {
+            if (!defeatMenu) return;
+            defeatMenu.Close();
+            defeatMenu = null;
+        }
         void ApplyEffect(FastingTopDownHazard.Kind k){if(screenHitFeedback)screenHitFeedback.Play(k);if(hitFeedback){bool stalagmite=StageIndex==1&&k==FastingTopDownHazard.Kind.Rock;hitFeedback.Play(k,stalagmite);if(stalagmite)root=Mathf.Max(root,hitFeedback.stalagmiteAirSeconds);}if(k==FastingTopDownHazard.Kind.Sand&&hitFeedback){grace=Mathf.Max(grace,hitFeedback.sandAirSeconds);root=Mathf.Max(root,.35f);}if(k==FastingTopDownHazard.Kind.Sand||k==FastingTopDownHazard.Kind.Bat)slow=1.2f;if(k==FastingTopDownHazard.Kind.Thorns)thornSlow=settings.thornSlowSeconds;if(k==FastingTopDownHazard.Kind.Quicksand)root=settings.quicksandStunSeconds;if(k==FastingTopDownHazard.Kind.Reaper)root=.4f;if(k==FastingTopDownHazard.Kind.Crack){root=hitFeedback?hitFeedback.crackFallSeconds:.9f;grace=Mathf.Max(grace,hitFeedback?hitFeedback.crackFallSeconds+hitFeedback.crackBlinkSeconds:1.7f);}if(k==FastingTopDownHazard.Kind.Bat){slow=settings.batSlowSeconds;vision=settings.batVisionSeconds;batDragStartY=player.position.y;batDragRemaining=Mathf.Max(.1f,settings.batDragSeconds);root=Mathf.Max(root,batDragRemaining);}if(k==FastingTopDownHazard.Kind.Fire||k==FastingTopDownHazard.Kind.Pillar)prayerLock=settings.burnPrayerBlockSeconds;if(k==FastingTopDownHazard.Kind.Pillar){root=hitFeedback?hitFeedback.pillarAirSeconds:1.5f;grace=Mathf.Max(grace,hitFeedback?hitFeedback.pillarProtectionSeconds:3);}if(k==FastingTopDownHazard.Kind.Tomb)prayerLock=settings.tombPrayerBlockSeconds;if(k==FastingTopDownHazard.Kind.Reaper)vision=settings.visionSeconds;if(k==FastingTopDownHazard.Kind.Poison){reverse=settings.poisonReverseSeconds;Message="오염된 물 · 방향 반전 / E 수통으로 정화";}grace=Mathf.Max(grace,root+.45f);}
         public void UseWater(){if(!HasWater||!Running||failed||swap>0)return;AudioPlayback.PlayEffect(waterDrink);HasWater=false;thornSlow=0;slow=root=prayerLock=vision=reverse=0;waterBoost=3;Health=Mathf.Min(settings.maximumHealth,Health+1);grace=Mathf.Max(grace,.5f);Message="수통 사용 · 정화 / 지침 +1 / 이동 가속 3초";}
         public void Collect(FastingTopDownEntity e){AudioPlayback.PlayEffect(getItem);float beforeItemPrayer=Prayer;CurrentBalance.pickups[(int)e.kind]++;switch(e.kind){case FastingTopDownEntity.Kind.Shield:CollectShield(e);break;case FastingTopDownEntity.Kind.Flame:CollectSpiritFlame();break;default:float amount=PrayerTarget*(e.kind==FastingTopDownEntity.Kind.Book?(CurrentStageConfiguration?Mathf.Clamp01(CurrentStageConfiguration.bibleCharge):1f):settings.ScriptureFraction(StageIndex,e.kind==FastingTopDownEntity.Kind.Page));Prayer=Mathf.Min(PrayerTarget,Prayer+amount);Message=$"말씀 수집 · 기도 +{amount}";break;}CurrentBalance.itemPrayer+=Prayer-beforeItemPrayer;e.consumed=true;e.gameObject.SetActive(false);ArmGateIfReady();}

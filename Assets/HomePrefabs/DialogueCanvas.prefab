@@ -118,23 +118,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2cd5d3e993c764b65bc6a0640e6b8026, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HomeDialogueUI
+  splitSentences: 1
   panel: {fileID: 5955623558782742294}
   portraitImage: {fileID: 7597882275397931893}
   speakerText: {fileID: 7467736471298991065}
   dialogueText: {fileID: 3591059488472342311}
   continueArrow: {fileID: 8676004956634066182}
+  pointerScaleAt540p: 3
   preview:
     onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
     speakerName: Maria
+    speakerNameYOffset: 0
     content: Hello, Jesus.
+  noPortraitTextShift: 640
+  portraitLayoutConfigured: 0
+  speakerPortraitPosition: {x: 0, y: 0}
+  dialoguePortraitPosition: {x: 0, y: 0}
+  speakerPortraitSize: {x: 0, y: 0}
+  dialoguePortraitSize: {x: 0, y: 0}
   charactersPerSecond: 35
-  arrowBlinkPeriod: 1
-  arrowTextGap: 24
+  arrowBobPeriod: 1
+  arrowBobPixels: 2
   bubbleTexture: {fileID: 2800000, guid: 256ae1c9964af4c88b744f0b99c83a62, type: 3}
-  monologueLineHold: 2
+  monologueFontSize: 8
 --- !u!1 &1695020980615961499
 GameObject:
   m_ObjectHideFlags: 0
@@ -340,8 +349,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Hello, Jesus.
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9dffd554a9e95485ebfd0876306b1760, type: 2}
-  m_sharedMaterial: {fileID: -1438214578363641810, guid: 9dffd554a9e95485ebfd0876306b1760, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b6111c28c66934b97aee73d8a058aae7, type: 2}
+  m_sharedMaterial: {fileID: 7217155759149098191, guid: b6111c28c66934b97aee73d8a058aae7, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -365,8 +374,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 91.462204
-  m_fontSizeBase: 91.462204
+  m_fontSize: 193.08792
+  m_fontSizeBase: 193.08792
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -689,8 +698,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Maria
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9dffd554a9e95485ebfd0876306b1760, type: 2}
-  m_sharedMaterial: {fileID: -1438214578363641810, guid: 9dffd554a9e95485ebfd0876306b1760, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b6111c28c66934b97aee73d8a058aae7, type: 2}
+  m_sharedMaterial: {fileID: 7217155759149098191, guid: b6111c28c66934b97aee73d8a058aae7, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -714,8 +723,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 85.364716
-  m_fontSizeBase: 85.364716
+  m_fontSize: 216.25847
+  m_fontSizeBase: 216.25847
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -902,7 +911,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 8457736859567379387, guid: e1529f3b7a4124671823891489e6af6e, type: 3}
+  m_Sprite: {fileID: 4014156479904226188, guid: 82a9ede2151174ce1958eeb0e0393418, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

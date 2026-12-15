@@ -866,37 +866,50 @@ MonoBehaviour:
 
     Talk'
   sceneName: MainScene1
+  sceneEnterSound: {fileID: 0}
+  sceneFadeSeconds: 0
   lines:
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
     speakerName: Mary
+    speakerNameYOffset: 0
+    localizationKey: home.mary.dialogue.01
     content: My son, where are you going?
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
     speakerName: Jesus
+    speakerNameYOffset: 0
+    localizationKey: home.mary.dialogue.02
     content: The time has come for me to cross the line.
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
     speakerName: Mary
+    speakerNameYOffset: 0
+    localizationKey: home.mary.dialogue.03
     content: So, the day has finally come...
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
     speakerName: Jesus
+    speakerNameYOffset: 0
+    localizationKey: home.mary.dialogue.04
     content: Peace be with you, Mother.
+  textBlip: {fileID: 0}
   afterDialogue:
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
     speakerName: Mary
+    speakerNameYOffset: 0
+    localizationKey: home.mary.after.01
     content: Farewell, my son...
   speechAnchor: {fileID: 0}
   bubbleOffset: {x: 0, y: 0.5, z: 0}
@@ -1071,13 +1084,18 @@ MonoBehaviour:
         m_Calls: []
     portrait: {fileID: 0}
     speakerName: Maria
+    speakerNameYOffset: 0
+    localizationKey: 
     content: Hello, Jesus.
+  textBlip: {fileID: 0}
   afterDialogue:
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
     speakerName: 
+    speakerNameYOffset: 0
+    localizationKey: 
     content: See you later.
   speechAnchor: {fileID: 0}
   bubbleOffset: {x: 0, y: 0.5, z: 0}
@@ -2473,6 +2491,8 @@ MonoBehaviour:
         m_Calls: []
     portrait: {fileID: 0}
     speakerName: Mary
+    speakerNameYOffset: 0
+    localizationKey: 
     content: My son, where are you going?
   noPortraitTextShift: 640
   portraitLayoutConfigured: 1
@@ -2481,8 +2501,8 @@ MonoBehaviour:
   speakerPortraitSize: {x: 2050.56, y: 170.72943}
   dialoguePortraitSize: {x: 2050.56, y: 585.35803}
   charactersPerSecond: 35
-  arrowBlinkPeriod: 1
-  arrowTextGap: 24
+  arrowBobPeriod: 1
+  arrowBobPixels: 2
   bubbleTexture: {fileID: 2800000, guid: 256ae1c9964af4c88b744f0b99c83a62, type: 3}
   monologueFontSize: 16.88898
 --- !u!1660057539 &9223372036854775807

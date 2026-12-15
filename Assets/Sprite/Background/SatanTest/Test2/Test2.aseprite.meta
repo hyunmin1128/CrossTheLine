@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: Test2
     originalName: 
-    pivot: {x: 0.9580838, y: 0}
+    pivot: {x: 0.5, y: 0}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,8 +137,8 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 167
-      height: 37
+      width: 400
+      height: 540
     spriteID: 6c65d3dec0533424cbbe305b88c61e96
     spriteBone: []
     spriteOutline: []
@@ -148,6 +148,90 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 4, y: 4}
+  - name: Frame_4
+    originalName: 
+    pivot: {x: 0.5, y: 0}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 412
+      y: 4
+      width: 400
+      height: 540
+    spriteID: 6f9da3b8832404bdfb424bd60cb6be0d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 412, y: 4}
+  - name: Frame_3
+    originalName: 
+    pivot: {x: 0.4903581, y: -5.373494}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 412
+      y: 552
+      width: 363
+      height: 83
+    spriteID: 19e3ef739619842c9a92d640e69f6c1a
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 412, y: 552}
+  - name: Frame_2
+    originalName: 
+    pivot: {x: 1.1976048, y: 0}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 552
+      width: 167
+      height: 397
+    spriteID: ef1e1225be5ce4b05bd59515806d391a
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 552}
+  - name: Frame_1
+    originalName: 
+    pivot: {x: 1.7066667, y: -6.491803}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 957
+      width: 75
+      height: 61
+    spriteID: 765bca34ff2054dc8830059e4a33edd0
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 957}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -163,15 +247,51 @@ ScriptedImporter:
     layerType: 0
     blendMode: 0
     cells:
-    - name: Test2
+    - name: Frame_0
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
         x: 0
         y: 0
-        width: 167
-        height: 37
+        width: 400
+        height: 540
       spriteId: 6c65d3dec0533424cbbe305b88c61e96
+    - name: Frame_4
+      frameIndex: 4
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 400
+        height: 540
+      spriteId: 6f9da3b8832404bdfb424bd60cb6be0d
+    - name: Frame_3
+      frameIndex: 3
+      additiveSortOrder: 0
+      cellRect:
+        x: 22
+        y: 446
+        width: 363
+        height: 83
+      spriteId: 19e3ef739619842c9a92d640e69f6c1a
+    - name: Frame_2
+      frameIndex: 2
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 167
+        height: 397
+      spriteId: ef1e1225be5ce4b05bd59515806d391a
+    - name: Frame_1
+      frameIndex: 1
+      additiveSortOrder: 0
+      cellRect:
+        x: 72
+        y: 396
+        width: 75
+        height: 61
+      spriteId: 765bca34ff2054dc8830059e4a33edd0
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -180,5 +300,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 256, y: 64}
-  canvasSize: {x: 320, y: 180}
+  previousTextureSize: {x: 1024, y: 1024}
+  canvasSize: {x: 400, y: 540}

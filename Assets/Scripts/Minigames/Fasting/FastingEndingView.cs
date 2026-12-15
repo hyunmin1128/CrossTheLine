@@ -17,7 +17,7 @@ namespace CrossTheLine.Minigames
             elapsedText.SetText($"Time elapsed  {seconds / 60:00}:{seconds % 60:00}");
             prayerText.SetText($"Time spent praying  {game.DirectPrayerSeconds:0.0}s");
             hitsText.SetText($"Obstacle hits  {game.DamageHitCount}");
-            mostHitText.SetText(count > 0 ? ObstacleLabel(obstacleKind) : "No obstacle hits");
+            mostHitText.SetText(count > 0 ? ObstacleLabel(obstacleKind) : game.DamageHitCount == 0 ? "Perfect!" : string.Empty);
             mostHitCountText.SetText(count > 0 ? $"x{count}" : string.Empty);
             obstacleImage.sprite = obstacle;
             obstacleImage.enabled = count > 0 && obstacle;

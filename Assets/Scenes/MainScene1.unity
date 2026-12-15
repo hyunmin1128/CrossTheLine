@@ -4681,21 +4681,27 @@ MonoBehaviour:
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
-    portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
+    portrait: {fileID: -974488739536392484, guid: 6d9f32811dcd86644a262798a950d2e9, type: 3}
     speakerName: Jesus
+    speakerNameYOffset: 0
+    localizationKey: wilderness.monologue.01
     content: Where am I?
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
-    portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
+    portrait: {fileID: -974488739536392484, guid: 6d9f32811dcd86644a262798a950d2e9, type: 3}
     speakerName: Jesus
+    speakerNameYOffset: 0
+    localizationKey: wilderness.monologue.02
     content: I was just walking through the village...
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
-    portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
+    portrait: {fileID: -974488739536392484, guid: 6d9f32811dcd86644a262798a950d2e9, type: 3}
     speakerName: Jesus
-    content: Is this another trial from my Father?
+    speakerNameYOffset: 0
+    localizationKey: wilderness.monologue.03
+    content: Is this a trial from my Father, or the work of the deceiver?
 --- !u!1 &752442925
 GameObject:
   m_ObjectHideFlags: 0
@@ -5647,18 +5653,24 @@ MonoBehaviour:
 
     Talk'
   sceneName: MainScene1
+  sceneEnterSound: {fileID: 0}
+  sceneFadeSeconds: 0
   lines:
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
     speakerName: Jesus
+    speakerNameYOffset: 0
+    localizationKey: main.john.dialogue.01
     content: Will you baptize me as well?
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
     speakerName: John
+    speakerNameYOffset: 0
+    localizationKey: main.john.dialogue.02
     content: What? Are you sure?
   - onFinished:
       m_PersistentCalls:
@@ -5677,6 +5689,8 @@ MonoBehaviour:
           m_CallState: 2
     portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
     speakerName: Jesus
+    speakerNameYOffset: 0
+    localizationKey: main.john.dialogue.03
     content: Of course.
   textBlip: {fileID: 0}
   afterDialogue:
@@ -5685,6 +5699,8 @@ MonoBehaviour:
         m_Calls: []
     portrait: {fileID: 0}
     speakerName: John
+    speakerNameYOffset: 0
+    localizationKey: main.john.after.01
     content: Wow! I see a celeb!
   speechAnchor: {fileID: 752442926}
   bubbleOffset: {x: 0, y: 0, z: 0}
@@ -6089,36 +6105,48 @@ MonoBehaviour:
 
     Talk'
   sceneName: MainScene1
+  sceneEnterSound: {fileID: 0}
+  sceneFadeSeconds: 0
   lines:
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
     speakerName: Carpenter
+    speakerNameYOffset: 0
+    localizationKey: main.carpenter.dialogue.01
     content: Jesus, have you heard of a man named John?
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
     speakerName: Jesus
+    speakerNameYOffset: 0
+    localizationKey: main.carpenter.dialogue.02
     content: I am already on my way to the Jordan River.
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
     speakerName: Carpenter
+    speakerNameYOffset: 0
+    localizationKey: main.carpenter.dialogue.03
     content: I hear he's been going around shouting that the kingdom of God is near. He must be out of his mind.
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: -1398388153557598386, guid: eeb2afa47fe1f864ba2c82d01bf55885, type: 3}
     speakerName: Jesus
+    speakerNameYOffset: 0
+    localizationKey: main.carpenter.dialogue.04
     content: The kingdom of God is indeed near.
   - onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
     speakerName: Carpenter
+    speakerNameYOffset: 0
+    localizationKey: main.carpenter.dialogue.05
     content: Bah... Young people these days speak nothing but nonsense.
   textBlip: {fileID: 8300000, guid: c6ddc707ac834abca710a075256c1d3c, type: 3}
   afterDialogue:
@@ -6127,6 +6155,8 @@ MonoBehaviour:
         m_Calls: []
     portrait: {fileID: 0}
     speakerName: Carpenter
+    speakerNameYOffset: 0
+    localizationKey: main.carpenter.after.01
     content: Tsk, tsk...
   speechAnchor: {fileID: 0}
   bubbleOffset: {x: 0, y: 0.5, z: 0}

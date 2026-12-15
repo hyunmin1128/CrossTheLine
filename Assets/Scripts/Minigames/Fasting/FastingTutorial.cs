@@ -53,7 +53,7 @@ namespace CrossTheLine.Minigames
         void UpdateStep()
         {
             string text = step == 0 ? movementText : step == 1 ? waterText : prayerText;
-            instructions.text = text + "\n<color=#FFE298>Press E, Space, or Enter to continue</color>";
+            instructions.text = text + "\n<color=#FFE298>Press Space to continue</color>";
             layoutDirty = true;
             UpdateLayout();
         }
