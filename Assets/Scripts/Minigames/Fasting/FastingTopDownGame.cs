@@ -8,15 +8,29 @@ namespace CrossTheLine.Minigames
     public sealed partial class FastingTopDownGame : MonoBehaviour
     {
         [Header("배경음 · 공통 효과음")]
-        [SerializeField] AudioClip desertMusic, caveMusic, ruinsMusic, finalMusic, alternateFinalMusic;
-        [SerializeField, Range(0,1)] float stageMusicVolume = .42f;
-        [SerializeField] AudioClip stage1Music, stage2Music, stage3Music, stage4Music;
-        [SerializeField, Range(0,1), UnityEngine.Serialization.FormerlySerializedAs("stageMusicLayerVolume"),
+        [SerializeField, HideInInspector] AudioClip desertMusic, caveMusic, ruinsMusic, finalMusic, alternateFinalMusic;
+        [SerializeField, HideInInspector, Range(0,1)] float stageMusicVolume = .42f;
+        [SerializeField, HideInInspector] AudioClip stage1Music, stage2Music, stage3Music, stage4Music;
+        [SerializeField, HideInInspector, Range(0,1), UnityEngine.Serialization.FormerlySerializedAs("stageMusicLayerVolume"),
             UnityEngine.Serialization.FormerlySerializedAs("stage1MusicVolume")] float stage1MusicVolume = .25f;
-        [SerializeField, Range(0,1)] float stage2MusicVolume = .25f;
-        [SerializeField, Range(0,1)] float stage3MusicVolume = .25f;
-        [SerializeField, Range(0,1)] float stage4MusicVolume = .25f;
+        [SerializeField, HideInInspector, Range(0,1)] float stage2MusicVolume = .25f;
+        [SerializeField, HideInInspector, Range(0,1)] float stage3MusicVolume = .25f;
+        [SerializeField, HideInInspector, Range(0,1)] float stage4MusicVolume = .25f;
+        [Header("공통 효과음")]
         [SerializeField] AudioClip waterDrink, shieldBreak, ruinsWallBreak;
+        [SerializeField, Range(0, 1)] float waterDrinkVolume = .65f;
+        [SerializeField, Range(0, 1)] float ruinsWallBreakVolume = .8f;
+        [SerializeField, Min(.01f)] float batAppearanceSoundSeconds = .45f;
+        [SerializeField, Min(.01f)] float batHitSoundSeconds = .25f;
+        [SerializeField, Min(.01f)] float sandHitSoundSeconds = .8f;
+
+        [Header("수통과 이동")]
+        [SerializeField, Min(0)] float waterHeal = 1f;
+        [SerializeField, Min(0)] float waterBoostSeconds = 3f;
+        [SerializeField, Min(0)] float waterSpeedMultiplier = 1.3f;
+        [SerializeField, Min(0)] float waterUseProtectionSeconds = .5f;
+        [SerializeField, Min(0)] float waterRefillProtectionSeconds = .15f;
+        [SerializeField, Range(0, 1)] float slowMoveMultiplier = .55f;
         [Header("미니게임 진행 효과음")]
         [SerializeField] AudioClip successStage, changeStage, completeMinigame, getItem, feverLoop;
         [SerializeField] AudioClip prayerLoop;
@@ -298,8 +312,8 @@ namespace CrossTheLine.Minigames
                 if (input.y < 0)
                     motion.y += input.y * (CurrentSpeed - settings.manualMoveSpeed * .1f);
                 motion *= (prayerEngaged ? settings.prayerMoveMultiplier : 1)
-                    * (slow > 0 ? .55f : thornSlow > 0 ? settings.thornMoveMultiplier : 1)
-                    * (waterBoost > 0 ? 1.3f : 1) * dt;
+                    * (slow > 0 ? slowMoveMultiplier : thornSlow > 0 ? settings.thornMoveMultiplier : 1)
+                    * (waterBoost > 0 ? waterSpeedMultiplier : 1) * dt;
                 Vector2 target=player.position;target.x=playArea?playArea.Clamp(target+new Vector2(motion.x,0)).x:Mathf.Clamp(target.x+motion.x,-6.7f,6.7f);
                 if(CanMove(target))player.position=target;else Message="바위에 막힘 · 다른 방향으로 피하세요";
                 target=player.position;target.y=playArea?playArea.Clamp(target+new Vector2(0,CurrentSpeed*dt+motion.y)).y:Mathf.Max(0,target.y+CurrentSpeed*dt+motion.y);
@@ -310,7 +324,7 @@ namespace CrossTheLine.Minigames
             RefreshInvulnerability();
             Vector2 to=player.position;
             foreach(var e in entities){if(!e||!e.gameObject.activeSelf)continue;if(e.kind==FastingTopDownEntity.Kind.Cover)continue;if(e.consumed||!e.Contains(to))continue;
-                if(e.kind==FastingTopDownEntity.Kind.Water){if(StageIndex<3&&!HasWater){HasWater=true;waterGrace=.15f;e.SetUsed(true);AudioPlayback.PlayEffect(getItem);CurrentBalance.pickups[(int)e.kind]++;Message="수통 충전 · 이 우물은 사용 완료";}}
+                if(e.kind==FastingTopDownEntity.Kind.Water){if(StageIndex<3&&!HasWater){HasWater=true;waterGrace=waterRefillProtectionSeconds;e.SetUsed(true);AudioPlayback.PlayEffect(getItem);CurrentBalance.pickups[(int)e.kind]++;Message="수통 충전 · 이 우물은 사용 완료";}}
                 else Collect(e);
             }
             for(int i=hazards.Count-1;i>=0;i--){var h=hazards[i];if(!h){hazards.RemoveAt(i);continue;}h.UpdateApproach(to);if(h.TrackVisibility(gameCamera,dt))PlayHazardAppearance(h);bool contact=h.Advance(dt,from,to,out var entry);if(contact&&h.ReadyToHit&&!(StageIndex==2&&h.kind==FastingTopDownHazard.Kind.Wall)){int shieldsBefore=ShieldCount;bool damaged=TryDamage(h.kind.ToString(),h);if(damaged&&Running&&h.kind==FastingTopDownHazard.Kind.Bat){ApplyEffect(h.kind);BeginBatCarry(h);hazards.RemoveAt(i);continue;}if(damaged||ShieldCount<shieldsBefore){if(h.riseTriggerDistance>0)h.ConsumeRiseHit();else if(h.kind!=FastingTopDownHazard.Kind.Reaper&&(StageIndex!=2||h.kind!=FastingTopDownHazard.Kind.Wall)){h.spent=true;h.gameObject.SetActive(false);}if(damaged)ApplyEffect(h.kind);}}if(h.transform.position.y<cameraY-gameCamera.orthographicSize-3||SideHazardExited(h)){if(!h.spent&&!h.RiseHitConsumed)AvoidedHazards++;h.spent=true;h.gameObject.SetActive(false);}if(h.spent){Destroy(h.gameObject);hazards.RemoveAt(i);}}
@@ -407,7 +421,7 @@ namespace CrossTheLine.Minigames
             defeatMenu = null;
         }
         void ApplyEffect(FastingTopDownHazard.Kind k){if(screenHitFeedback)screenHitFeedback.Play(k);if(hitFeedback){bool stalagmite=StageIndex==1&&k==FastingTopDownHazard.Kind.Rock;hitFeedback.Play(k,stalagmite);if(stalagmite)root=Mathf.Max(root,hitFeedback.stalagmiteAirSeconds);}if(k==FastingTopDownHazard.Kind.Sand&&hitFeedback){grace=Mathf.Max(grace,hitFeedback.sandAirSeconds);root=Mathf.Max(root,.35f);}if(k==FastingTopDownHazard.Kind.Sand||k==FastingTopDownHazard.Kind.Bat)slow=1.2f;if(k==FastingTopDownHazard.Kind.Thorns)thornSlow=settings.thornSlowSeconds;if(k==FastingTopDownHazard.Kind.Quicksand)root=settings.quicksandStunSeconds;if(k==FastingTopDownHazard.Kind.Reaper)root=.4f;if(k==FastingTopDownHazard.Kind.Crack){root=hitFeedback?hitFeedback.crackFallSeconds:.9f;grace=Mathf.Max(grace,hitFeedback?hitFeedback.crackFallSeconds+hitFeedback.crackBlinkSeconds:1.7f);}if(k==FastingTopDownHazard.Kind.Bat){slow=settings.batSlowSeconds;vision=settings.batVisionSeconds;batDragStartY=player.position.y;batDragRemaining=Mathf.Max(.1f,settings.batDragSeconds);root=Mathf.Max(root,batDragRemaining);}if(k==FastingTopDownHazard.Kind.Fire||k==FastingTopDownHazard.Kind.Pillar)prayerLock=settings.burnPrayerBlockSeconds;if(k==FastingTopDownHazard.Kind.Pillar){root=hitFeedback?hitFeedback.pillarAirSeconds:1.5f;grace=Mathf.Max(grace,hitFeedback?hitFeedback.pillarProtectionSeconds:3);}if(k==FastingTopDownHazard.Kind.Tomb)prayerLock=settings.tombPrayerBlockSeconds;if(k==FastingTopDownHazard.Kind.Reaper)vision=settings.visionSeconds;if(k==FastingTopDownHazard.Kind.Poison){reverse=settings.poisonReverseSeconds;Message="오염된 물 · 방향 반전 / E 수통으로 정화";}grace=Mathf.Max(grace,root+.45f);}
-        public void UseWater(){if(!HasWater||!Running||failed||swap>0)return;AudioPlayback.PlayEffect(waterDrink);HasWater=false;thornSlow=0;slow=root=prayerLock=vision=reverse=0;waterBoost=3;Health=Mathf.Min(settings.maximumHealth,Health+1);grace=Mathf.Max(grace,.5f);Message="수통 사용 · 정화 / 지침 +1 / 이동 가속 3초";}
+        public void UseWater(){if(!HasWater||!Running||failed||swap>0)return;AudioPlayback.PlayEffect(waterDrink, waterDrinkVolume);HasWater=false;thornSlow=0;slow=root=prayerLock=vision=reverse=0;waterBoost=waterBoostSeconds;Health=Mathf.Min(settings.maximumHealth,Health+waterHeal);grace=Mathf.Max(grace,waterUseProtectionSeconds);Message=$"수통 사용 · 정화 / 지침 +{waterHeal:0.#} / 이동 가속 {waterBoostSeconds:0.#}초";}
         public void Collect(FastingTopDownEntity e){AudioPlayback.PlayEffect(getItem);float beforeItemPrayer=Prayer;CurrentBalance.pickups[(int)e.kind]++;switch(e.kind){case FastingTopDownEntity.Kind.Shield:CollectShield(e);break;case FastingTopDownEntity.Kind.Flame:CollectSpiritFlame();break;default:float amount=PrayerTarget*(e.kind==FastingTopDownEntity.Kind.Book?(CurrentStageConfiguration?Mathf.Clamp01(CurrentStageConfiguration.bibleCharge):1f):settings.ScriptureFraction(StageIndex,e.kind==FastingTopDownEntity.Kind.Page));Prayer=Mathf.Min(PrayerTarget,Prayer+amount);Message=$"말씀 수집 · 기도 +{amount}";break;}CurrentBalance.itemPrayer+=Prayer-beforeItemPrayer;e.consumed=true;e.gameObject.SetActive(false);ArmGateIfReady();}
         void ResetCaveOpening()
         {
@@ -569,7 +583,7 @@ namespace CrossTheLine.Minigames
         void PlayHazardAppearance(FastingTopDownHazard hazard)
         {
             if (hazard.stopAppearanceSoundOffscreen) return;
-            if (hazard.kind == FastingTopDownHazard.Kind.Bat) AudioPlayback.PlayCue(hazard.appearanceSound, .45f, hazard.appearanceSoundVolume, replace:false);
+            if (hazard.kind == FastingTopDownHazard.Kind.Bat) AudioPlayback.PlayCue(hazard.appearanceSound, batAppearanceSoundSeconds, hazard.appearanceSoundVolume, replace:false);
             else PlayObstacleSound(hazard.appearanceSound, hazard.appearanceSoundVolume);
         }
 
@@ -579,14 +593,24 @@ namespace CrossTheLine.Minigames
                 hazard = ConfiguredObstacle(kind, null);
             if (!hazard) return;
             if (hazard.kind == FastingTopDownHazard.Kind.Bat)
-                AudioPlayback.PlayCue(hazard.hitSound, .25f, hazard.hitSoundVolume);
+                AudioPlayback.PlayCue(hazard.hitSound, batHitSoundSeconds, hazard.hitSoundVolume);
             else if (hazard.kind == FastingTopDownHazard.Kind.Sand)
-                AudioPlayback.PlayCue(hazard.hitSound, .8f, hazard.hitSoundVolume);
+                AudioPlayback.PlayCue(hazard.hitSound, sandHitSoundSeconds, hazard.hitSoundVolume);
             else PlayObstacleSound(hazard.hitSound, hazard.hitSoundVolume);
         }
 
         void UpdateStageMusic()
         {
+            var stage = CurrentStageConfiguration;
+            if (stage && stage.useStageAudio)
+            {
+                var background = useAlternateFinalMusic && stage.alternateBackgroundAudio
+                    ? stage.alternateBackgroundAudio : stage.backgroundAudio;
+                if (StageIndex == 3) useAlternateFinalMusic = !useAlternateFinalMusic;
+                PlayStageMusic(background, stage.backgroundVolume, stage.musicLayer, stage.musicLayerVolume);
+                return;
+            }
+
             AudioClip clip = StageIndex switch
             {
                 0 => desertMusic,
@@ -595,7 +619,7 @@ namespace CrossTheLine.Minigames
                 _ => useAlternateFinalMusic && alternateFinalMusic ? alternateFinalMusic : finalMusic
             };
             if (StageIndex == 3) useAlternateFinalMusic = !useAlternateFinalMusic;
-            AudioPlayback.SetMusic(clip, stageMusicVolume);
+
             var (layer, volume) = StageIndex switch
             {
                 0 => (stage1Music, stage1MusicVolume),
@@ -603,6 +627,12 @@ namespace CrossTheLine.Minigames
                 2 => (stage3Music, stage3MusicVolume),
                 _ => (stage4Music, stage4MusicVolume)
             };
+            PlayStageMusic(clip, stageMusicVolume, layer, volume);
+        }
+
+        void PlayStageMusic(AudioClip background, float backgroundVolume, AudioClip layer, float volume)
+        {
+            AudioPlayback.SetMusic(background, backgroundVolume);
             if (layer || stageMusicLayerPlayback != null)
                 (stageMusicLayerPlayback ??= new MinigameAudio(gameObject)).SetMusic(layer, volume);
         }
@@ -613,9 +643,15 @@ namespace CrossTheLine.Minigames
             if(entityStarts==null){entityStarts=new Vector3[entities.Length];for(int i=0;i<entities.Length;i++)if(entities[i])entityStarts[i]=entities[i].transform.position;}
             if(backgroundStarts==null){backgroundStarts=new Vector3[backgrounds.Length];for(int i=0;i<backgrounds.Length;i++)if(backgrounds[i])backgroundStarts[i]=backgrounds[i].transform.position;}
         }
-        const float StageBlinkSeconds = .95f;
-        const float StageBlinkClosedAt = .36f;
-        const float StageBlinkOpenAt = .48f;
+        [Header("스테이지 전환")]
+        [SerializeField, Min(.01f)] float closeEyesSeconds = .36f;
+        [SerializeField, Min(0)] float eyesClosedSeconds = .12f;
+        [SerializeField, Min(.01f)] float openEyesSeconds = .47f;
+        [SerializeField, Min(0)] float stageClearHeal = 1f;
+
+        float StageBlinkClosedAt => Mathf.Max(.01f, closeEyesSeconds);
+        float StageBlinkOpenAt => StageBlinkClosedAt + Mathf.Max(0, eyesClosedSeconds);
+        float StageBlinkSeconds => StageBlinkOpenAt + Mathf.Max(.01f, openEyesSeconds);
         RectTransform upperStageLid, lowerStageLid;
 
         void AdvanceStageBlink(float dt)
@@ -631,7 +667,7 @@ namespace CrossTheLine.Minigames
                 var position = player.position;
 
                 StageIndex++;
-                Health = Mathf.Min(settings.maximumHealth, Health + 1);
+                Health = Mathf.Min(settings.maximumHealth, Health + stageClearHeal);
                 Prayer = 0;
                 ApplyStage(false);
                 position.y = Mathf.Max(0, cameraY + cameraOffset);

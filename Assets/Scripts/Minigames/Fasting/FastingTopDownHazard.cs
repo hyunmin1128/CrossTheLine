@@ -8,6 +8,8 @@ namespace CrossTheLine.Minigames
         [Header("장애물 사운드")]
         [Tooltip("처음 화면에 들어올 때 한 번 재생합니다.")]
         public AudioClip appearanceSound;
+        [SerializeField, Min(0)] float appearanceFadeInSeconds = MinigameFadeVoice.AtmosphereFadeIn;
+        [SerializeField, Min(0)] float appearanceFadeOutSeconds = MinigameFadeVoice.AtmosphereFadeOut;
         [Range(0,1)] public float appearanceSoundVolume = .35f;
         [Tooltip("장애물이 게임 화면에서 벗어나면 등장음을 서서히 줄입니다.")]
         public bool stopAppearanceSoundOffscreen;
@@ -69,7 +71,7 @@ namespace CrossTheLine.Minigames
                 // Their volume follows the timed envelope instead.
                 if (kind != Kind.Sand)
                     appearanceFade.Gain = Mathf.MoveTowards(appearanceFade.Gain, visibleSoundVolume * gain,
-                        visibleSoundVolume * Time.unscaledDeltaTime / MinigameFadeVoice.AtmosphereFadeOut);
+                        visibleSoundVolume * Time.unscaledDeltaTime / Mathf.Max(.01f, appearanceFadeOutSeconds));
                 return;
             }
             if (appearancePlayed || !appearanceSound) return;
@@ -93,15 +95,15 @@ namespace CrossTheLine.Minigames
             appearanceFade.DestroyAfterPlayback = true;
             visibleSoundVolume = volume;
             appearanceFade.Play(clip, kind == Kind.Sand ? volume : volume * AppearanceGain(body),
-                fadeIn: MinigameFadeVoice.AtmosphereFadeIn,
-                fadeOut: MinigameFadeVoice.AtmosphereFadeOut);
+                fadeIn: appearanceFadeInSeconds,
+                fadeOut: appearanceFadeOutSeconds);
         }
 
         void OnDisable() => FadeAppearanceSound();
 
         void FadeAppearanceSound()
         {
-            if (appearanceFade) appearanceFade.FadeOut(MinigameFadeVoice.AtmosphereFadeOut);
+            if (appearanceFade) appearanceFade.FadeOut(appearanceFadeOutSeconds);
             appearanceFade = null;
         }
 

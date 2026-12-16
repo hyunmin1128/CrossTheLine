@@ -20,6 +20,12 @@ namespace CrossTheLine.Minigames
         [Range(0,3)] public int stageIndex;
         public string displayName;
         public Sprite background;
+
+        [Header("스테이지 오디오")]
+        public bool useStageAudio;
+        public AudioClip backgroundAudio, alternateBackgroundAudio, musicLayer;
+        [Range(0, 1)] public float backgroundVolume = .56f;
+        [Range(0, 1)] public float musicLayerVolume = .25f;
         [Header("장애물 생성과 피해량")]
         [Tooltip("모든 스테이지의 공통 배율은 이 에셋의 Global Frequency에서 수정합니다.")] public FastingSpawnSettings sharedSpawnSettings;
         [Min(0), Tooltip("공통 배율에 곱해지는 이 스테이지의 스폰 배율. 0=중지, 2=두 배.")] public float obstacleFrequency=1;

@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 400000}
+  - component: {fileID: 11400000}
+  m_Layer: 0
+  m_Name: TempleCrowdConfiguration
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &400000
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 396d0c22c6232cb40a226466ceff5501, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.Temple.TempleCrowdConfiguration
+  wavePrefabs:
+  - {fileID: 11400000, guid: 22f1a2bfd9b94e629c10276ec4ee3fdf, type: 3}
+  - {fileID: 11400000, guid: 52911b50924844af9993c9a0c9947098, type: 3}
+  - {fileID: 11400000, guid: c2ca77c4bcc748f9a42279164acc9469, type: 3}
+  - {fileID: 11400000, guid: 2e5afec6fea144558f4a1fbb941203e0, type: 3}
+  - {fileID: 11400000, guid: a379cde2bf144db2a6b0533429772433, type: 3}
+  appearances:
+  - sprites:
+    - {fileID: 6074242386326212031, guid: f4d4ed259dc6f894fae6255f18f50e1b, type: 3}
+    resistance: 5
+    exitSpeed: 2.3
+  - sprites:
+    - {fileID: 7026369717938806417, guid: 509573618fc1587459f96df0c13ad2e2, type: 3}
+    resistance: 4
+    exitSpeed: 2.55
+  - sprites:
+    - {fileID: -5335244706579256650, guid: 041d39eb85a13624696ac55adb71da07, type: 3}
+    resistance: 2
+    exitSpeed: 3.4
+  - sprites:
+    - {fileID: 4739144998949442775, guid: 582e327b71ccb944a9f5acb231c842f6, type: 3}
+    resistance: 6
+    exitSpeed: 2.2
+  - sprites:
+    - {fileID: 52561469621644517, guid: 0715f82159c443148896b3198d5d348f, type: 3}
+    resistance: 7
+    exitSpeed: 2
+  - sprites:
+    - {fileID: 8480800347551208748, guid: cdcb09d158dbde242bc3762d7d059d40, type: 3}
+    resistance: 8
+    exitSpeed: 1.9
+  - sprites:
+    - {fileID: -3420076758452803632, guid: 9c26316063b627b4ba0b90e53458879b, type: 3}
+    resistance: 9
+    exitSpeed: 1.8
+  - sprites:
+    - {fileID: 3708305443868612687, guid: 218a853bb460f78499c5ed7f21c96dd1, type: 3}
+    resistance: 10
+    exitSpeed: 1.7
+  - sprites:
+    - {fileID: -3164893242925035463, guid: 19b963ef7c8ef5340a311f30567ee0ef, type: 3}
+    resistance: 6
+    exitSpeed: 2.2
+  - sprites:
+    - {fileID: 6434904296951492043, guid: 42cba614894be814db3d9bca69962969, type: 3}
+    resistance: 6
+    exitSpeed: 2.2

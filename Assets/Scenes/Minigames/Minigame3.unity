@@ -246,133 +246,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f5c337e6af811a4d81f148f9f07f336, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.Temple.TempleClearingGame
-  waves:
-  - sets: 2
-    additionalPeople: 030000000800000009000000000000000100000003000000080000000000000001000000i
-    walkInFromAlternatingSides: 1
-    lastGroupEntersFromRight: 1
-    separateDovesAndMerchants: 0
-    herdAnimalsAboveMerchants: 0
-    arrivalOrder: 0000000001000000090000000200000001000000020000000000000001000000020000000300000008000000090000000000000001000000030000000800000000000000010000000000000002000000i
-    finalHighPriestStanceDelay: 0
-    specialistEntryGap: 0
-    retreatDistanceScale: 1
-    entryBatchSize: 0
-    entryBatchInterval: 0
-    arrivalGroupSizes: {x: 6, y: 7, z: 7}
-    fourthArrivalGroupSize: 0
-    timeLimit: 150
-    lastArrival: 105
-    arrivalGroups: 3
-  - sets: 5
-    additionalPeople: 080000000400000003000000080000000000000001000000i
-    walkInFromAlternatingSides: 1
-    lastGroupEntersFromRight: 0
-    separateDovesAndMerchants: 0
-    herdAnimalsAboveMerchants: 0
-    arrivalOrder: 090000000200000000000000010000000200000000000000010000000900000002000000030000000400000000000000000000000100000002000000020000000800000008000000040000000100000003000000000000000100000003000000i
-    finalHighPriestStanceDelay: 0
-    specialistEntryGap: 1.7
-    retreatDistanceScale: 1
-    entryBatchSize: 0
-    entryBatchInterval: 0
-    arrivalGroupSizes: {x: 8, y: 8, z: 8}
-    fourthArrivalGroupSize: 0
-    timeLimit: 180
-    lastArrival: 105
-    arrivalGroups: 3
-  - sets: 4
-    additionalPeople: 090000000400000005000000030000000800000009000000000000000100000002000000i
-    walkInFromAlternatingSides: 1
-    lastGroupEntersFromRight: 0
-    separateDovesAndMerchants: 1
-    herdAnimalsAboveMerchants: 0
-    arrivalOrder: 0300000000000000080000000100000009000000020000000100000004000000000000000400000000000000000000000500000002000000010000000200000000000000010000000800000002000000090000000300000008000000050000000000000001000000020000000300000004000000i
-    finalHighPriestStanceDelay: 0
-    specialistEntryGap: 1.7
-    retreatDistanceScale: 1
-    entryBatchSize: 0
-    entryBatchInterval: 0
-    arrivalGroupSizes: {x: 9, y: 10, z: 10}
-    fourthArrivalGroupSize: 0
-    timeLimit: 180
-    lastArrival: 105
-    arrivalGroups: 3
-  - sets: 5
-    additionalPeople: 0300000004000000050000000600000003000000080000000900000000000000000000000100000002000000i
-    walkInFromAlternatingSides: 1
-    lastGroupEntersFromRight: 0
-    separateDovesAndMerchants: 0
-    herdAnimalsAboveMerchants: 1
-    arrivalOrder: 020000000000000002000000010000000300000009000000040000000500000008000000000000000100000000000000010000000300000004000000090000000500000002000000030000000600000002000000020000000100000002000000000000000400000005000000000000000100000000000000010000000800000005000000080000000400000006000000i
-    finalHighPriestStanceDelay: 0
-    specialistEntryGap: 2
-    retreatDistanceScale: 0.8
-    entryBatchSize: 4
-    entryBatchInterval: 2
-    arrivalGroupSizes: {x: 9, y: 9, z: 9}
-    fourthArrivalGroupSize: 0
-    timeLimit: 180
-    lastArrival: 105
-    arrivalGroups: 4
-  - sets: 6
-    additionalPeople: 0800000004000000050000000600000003000000080000000900000000000000010000000200000007000000i
-    walkInFromAlternatingSides: 1
-    lastGroupEntersFromRight: 0
-    separateDovesAndMerchants: 0
-    herdAnimalsAboveMerchants: 0
-    arrivalOrder: 030000000000000008000000010000000900000002000000000000000400000005000000060000000200000000000000040000000100000002000000000000000100000002000000050000000600000003000000050000000400000000000000060000000700000001000000020000000000000001000000080000000900000004000000050000000300000007000000060000000800000009000000000000000100000002000000i
-    finalHighPriestStanceDelay: 0.4
-    specialistEntryGap: 0
-    retreatDistanceScale: 1
-    entryBatchSize: 3
-    entryBatchInterval: 1.35
-    arrivalGroupSizes: {x: 10, y: 11, z: 11}
-    fourthArrivalGroupSize: 0
-    timeLimit: 180
-    lastArrival: 105
-    arrivalGroups: 4
-  appearances:
-  - sprites:
-    - {fileID: 6074242386326212031, guid: f4d4ed259dc6f894fae6255f18f50e1b, type: 3}
-    resistance: 5
-    exitSpeed: 2.3
-  - sprites:
-    - {fileID: 7026369717938806417, guid: 509573618fc1587459f96df0c13ad2e2, type: 3}
-    resistance: 4
-    exitSpeed: 2.55
-  - sprites:
-    - {fileID: -5335244706579256650, guid: 041d39eb85a13624696ac55adb71da07, type: 3}
-    resistance: 2
-    exitSpeed: 3.4
-  - sprites:
-    - {fileID: 4739144998949442775, guid: 582e327b71ccb944a9f5acb231c842f6, type: 3}
-    resistance: 6
-    exitSpeed: 2.2
-  - sprites:
-    - {fileID: 52561469621644517, guid: 0715f82159c443148896b3198d5d348f, type: 3}
-    resistance: 7
-    exitSpeed: 2
-  - sprites:
-    - {fileID: 8480800347551208748, guid: cdcb09d158dbde242bc3762d7d059d40, type: 3}
-    resistance: 8
-    exitSpeed: 1.9
-  - sprites:
-    - {fileID: -3420076758452803632, guid: 9c26316063b627b4ba0b90e53458879b, type: 3}
-    resistance: 9
-    exitSpeed: 1.8
-  - sprites:
-    - {fileID: 3708305443868612687, guid: 218a853bb460f78499c5ed7f21c96dd1, type: 3}
-    resistance: 10
-    exitSpeed: 1.7
-  - sprites:
-    - {fileID: -3164893242925035463, guid: 19b963ef7c8ef5340a311f30567ee0ef, type: 3}
-    resistance: 6
-    exitSpeed: 2.2
-  - sprites:
-    - {fileID: 6434904296951492043, guid: 42cba614894be814db3d9bca69962969, type: 3}
-    resistance: 6
-    exitSpeed: 2.2
+  crowdConfiguration: {fileID: 11400000, guid: 340b6ec236bd418393bea7191425a072, type: 3}
+  waves: []
+  appearances: []
+  specialAbilityCooldownSeconds: 7
+  repeatSpecialAbilityChance: 0.85
   doveFlightSprite: {fileID: 6176662361571413901, guid: fb919a327c302df448a6d229f640119d, type: 3}
   cowIdle:
   - {fileID: -393078805513348979, guid: f9ac3273c5e92c7418f5fccbdb1bb9ad, type: 3}
@@ -552,6 +430,7 @@ MonoBehaviour:
   whipSprite: {fileID: -7634886304457047279, guid: cbd454303611fd5409ca8567e442f3e5, type: 3}
   guardPaymentCoin: {fileID: 6123645287945861740, guid: 9528fe8c48ad2004aaab5934926f1f8c, type: 3}
   scribePaper: {fileID: 7031581973055998814, guid: dbc38d4a7cd30f745bb166e43e9a188f, type: 3}
+  highPriestBarrier: {fileID: -3680617297647841430, guid: ed97fc7bb77cbb24388660d23dcff4cd, type: 3}
   featherDrop: {fileID: -2210431482822133483, guid: 9a7a75e534277f0408a760c76c985671, type: 3}
   cowSkinDrop: {fileID: 3157400776441897390, guid: 8b1dc5f37e71cfa4386a4ad6b48c28a3, type: 3}
   woolDrop: {fileID: 712892039343689754, guid: b8fda0b9e961e6d4b8750eb9060e6994, type: 3}
@@ -572,18 +451,18 @@ MonoBehaviour:
   - {fileID: 7965563927625634670, guid: 177cad6a96be4e84581238b737d3eb54, type: 3}
   - {fileID: -5663021522465836997, guid: 66820dcd8eb2acc499462f08373085f1, type: 3}
   - {fileID: 2352512506056186462, guid: 2b16a646115cd3c4b915d7c4cddc978a, type: 3}
-  highPriestBarrier: {fileID: -3680617297647841430, guid: ed97fc7bb77cbb24388660d23dcff4cd, type: 3}
+  hitDropSize: 0.28
   highPriestBarrierBreak: {fileID: 8300000, guid: d9957fea7a35c3048a90d06f826422cc, type: 3}
   highPriestBarrierSeconds: 1.3
   whipSwingFrames:
-  - {fileID: -1975179400201368428, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
-  - {fileID: 9184108479489994647, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
-  - {fileID: 8545093091502911174, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
-  - {fileID: -6359972045813924153, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
-  - {fileID: -7759417311078278970, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
-  - {fileID: 3374837453215253765, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
-  - {fileID: 1022125570486510123, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
-  - {fileID: 4307896957246655049, guid: f954fda8963f4714daa93d5a27a9a90c, type: 3}
+  - {fileID: -3305724548002882729, guid: 5e2de57effdaa3246ab36c85737b7757, type: 3}
+  - {fileID: -7206757335824880112, guid: 5e2de57effdaa3246ab36c85737b7757, type: 3}
+  - {fileID: 6832414525783215969, guid: 5e2de57effdaa3246ab36c85737b7757, type: 3}
+  - {fileID: 7526861143635663372, guid: 5e2de57effdaa3246ab36c85737b7757, type: 3}
+  - {fileID: 7047826439600022575, guid: 5e2de57effdaa3246ab36c85737b7757, type: 3}
+  - {fileID: 1655979708066475882, guid: 5e2de57effdaa3246ab36c85737b7757, type: 3}
+  - {fileID: -2311320330893270868, guid: 5e2de57effdaa3246ab36c85737b7757, type: 3}
+  - {fileID: 5265889635889817024, guid: 5e2de57effdaa3246ab36c85737b7757, type: 3}
   whipHandAnchor: {x: 0.75, y: 0.44}
   actorPrefab: {fileID: 6954052505934863097, guid: b4649d41de82a904eb0ee7a594f836b5, type: 3}
   playBounds:
@@ -602,9 +481,16 @@ MonoBehaviour:
   strikeDelay: 0.16
   attackRange: 2
   swingDuration: 0.18
+  whipDamage: 1
   attackAnimator: {fileID: 0}
+  hitStopSeconds: 0
+  hitSlowSeconds: 0
+  hitSlowSpeed: 0.32
+  hitKnockbackDistance: 0.6
   fightMusic: {fileID: 8300000, guid: b268782cc7ca4184fb53570d147f2b5e, type: 3}
   fightMusicVolume: 0.42
+  coinDropSound: {fileID: 8300000, guid: f899e88851f2bd440820eac28ef75cbe, type: 3}
+  goldPouchDropSound: {fileID: 8300000, guid: 5ec20ac38ca7437409017c102ba5210a, type: 3}
   attackAudio: {fileID: 71075656}
   attackClip: {fileID: 8300000, guid: a268913df2c5f2d41b9f01b7272c48fb, type: 3}
   waveClearClip: {fileID: 8300000, guid: 76315c03af50e2040b656141b8d50b2f, type: 3}
@@ -620,6 +506,13 @@ MonoBehaviour:
   - {fileID: 8300000, guid: d771565c35cfa464bb1d10d193c54642, type: 3}
   - {fileID: 8300000, guid: b202bf0249d0d3f4486892ea13e70a31, type: 3}
   - {fileID: 8300000, guid: 48c581925bafeb142bba342dd15ff678, type: 3}
+  whipSoundVolume: 0.75
+  waveClearVolume: 0.65
+  clockWarningVolume: 0.4
+  barrierBreakVolume: 0.4
+  animalHitVolume: 0.65
+  animalAmbientVolume: 0.55
+  guardAnimalVolume: 0.6
   clockWarningSeconds: 10
   animalCallInterval: 2.5
 --- !u!4 &71075658

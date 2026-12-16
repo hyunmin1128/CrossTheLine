@@ -40,7 +40,7 @@ namespace CrossTheLine.Minigames.Fishing
         [Min(0)] public float gaugeCanvasUnitsPerPixel;
         public RectTransform zoneRect,fishRect;
         [Header("무작위 물고기")]
-        [Tooltip("한 번 던질 때마다 같은 확률로 하나를 선택합니다. 비어 있는 항목은 제외합니다.")]
+        [Tooltip("Settings의 구간별 상대 가중치로 선택합니다. 비어 있는 항목은 제외합니다.")]
         public Sprite[] fishVariants;
         public UnityEngine.UI.Image resultFishImage;
         public Sprite CurrentFish { get; private set; }
@@ -69,6 +69,11 @@ namespace CrossTheLine.Minigames.Fishing
         [SerializeField, Range(0,1)] float bubbleEffectVolume = .16f;
         [SerializeField] AudioClip[] castSounds;
         [SerializeField] AudioClip normalBiteSound, legendBiteSound, fishLostSound, haulSound, ropeSound;
+        [SerializeField, Range(0, 1)] float normalBiteVolume = .4f;
+        [SerializeField, Range(0, 1)] float legendBiteVolume = .4f;
+        [SerializeField, Range(0, 1)] float fishLostVolume = .4f;
+        [SerializeField, Range(0, 1)] float haulVolume = .4f;
+        [SerializeField, Range(0, 1)] float ropeVolume = .28f;
         float nextRopeSoundTime;
         MinigameAudio audioPlayback;
         MinigameAudio AudioPlayback => audioPlayback ??= new MinigameAudio(gameObject);
@@ -125,6 +130,14 @@ namespace CrossTheLine.Minigames.Fishing
                 else if (k.digit7Key.wasPressedThisFrame || k.numpad7Key.wasPressedThisFrame) nextFishOverride = 7;
                 else if (k.digit8Key.wasPressedThisFrame || k.numpad8Key.wasPressedThisFrame) nextFishOverride = 8;
                 else if (k.digit9Key.wasPressedThisFrame || k.numpad9Key.wasPressedThisFrame) nextFishOverride = 9;
+            }
+            if (Debug.isDebugBuild && k != null && (k.minusKey.wasPressedThisFrame || k.numpadMinusKey.wasPressedThisFrame))
+            {
+                Session.RestoreNetForTesting();
+                netHitHighlight = 0;
+                Tick(0, Vector2.zero, false, false);
+                Refresh();
+                return;
             }
             Vector2 direction=Vector2.zero;
             if(k!=null){direction.x=(k.dKey.isPressed||k.rightArrowKey.isPressed?1:0)-(k.aKey.isPressed||k.leftArrowKey.isPressed?1:0);direction.y=(k.wKey.isPressed||k.upArrowKey.isPressed?1:0)-(k.sKey.isPressed||k.downArrowKey.isPressed?1:0);}
@@ -247,10 +260,15 @@ namespace CrossTheLine.Minigames.Fishing
             }
             ShowSelectedFish();
         }
-        int FishSpawnWeight(int index) =>
-            Mathf.Max(0, (Session.FishCaught < 50 ? settings.earlyFishWeights :
-                Session.FishCaught < 100 ? settings.middleFishWeights : settings.lateFishWeights)
-                [index < 4 ? 0 : index < 8 ? 1 : 2]);
+        int FishSpawnWeight(int index)
+        {
+            int leg = Session.JourneyLeg;
+            var tuning = settings.TuningFor(index);
+            if (tuning != null) return Mathf.Max(0, tuning.spawnWeights[leg - 1]);
+            var weights = leg == 1 ? settings.earlyFishWeights
+                : leg == 2 ? settings.middleFishWeights : settings.lateFishWeights;
+            return Mathf.Max(0, weights[index < 4 ? 0 : index < 8 ? 1 : 2]);
+        }
 
         void ShowSelectedFish()
         {
@@ -279,7 +297,7 @@ namespace CrossTheLine.Minigames.Fishing
                 LastTapTime = Time.unscaledTime;
                 if (Session.FightTime >= nextRopeSoundTime)
                 {
-                    AudioPlayback.PlayEffect(ropeSound, .28f);
+                    AudioPlayback.PlayEffect(ropeSound, ropeVolume);
                     nextRopeSoundTime = Session.FightTime + (ropeSound ? ropeSound.length : 1f);
                 }
             }
@@ -299,18 +317,18 @@ namespace CrossTheLine.Minigames.Fishing
                         AudioPlayback.SetPhaseAudio(bubbleSound, bubbleEffectVolume);
                         break;
                     case NetFishingSession.Phase.Bite:
-                        AudioPlayback.SetPhaseAudio(Session.IsLegend ? legendBiteSound : normalBiteSound);
+                        AudioPlayback.SetPhaseAudio(Session.IsLegend ? legendBiteSound : normalBiteSound, Session.IsLegend ? legendBiteVolume : normalBiteVolume);
                         break;
                     case NetFishingSession.Phase.Fighting:
                         pullingAnimationTime = 0;
                         nextRopeSoundTime = 0;
                         break;
                     case NetFishingSession.Phase.Result when Session.LastCatch > 0:
-                        AudioPlayback.SetPhaseAudio(haulSound);
+                        AudioPlayback.SetPhaseAudio(haulSound, haulVolume);
                         break;
                     case NetFishingSession.Phase.Result:
                     case NetFishingSession.Phase.Replacing:
-                        AudioPlayback.SetPhaseAudio(fishLostSound);
+                        AudioPlayback.SetPhaseAudio(fishLostSound, fishLostVolume);
                         break;
                     case NetFishingSession.Phase.Exploring:
                         AudioPlayback.SetPhaseAudio(null);

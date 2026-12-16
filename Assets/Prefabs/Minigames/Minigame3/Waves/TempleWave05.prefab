@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 400000}
+  - component: {fileID: 11400000}
+  m_Layer: 0
+  m_Name: TempleWave05
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &400000
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cb70b4fe84940598f5f60c5e7a272d8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.Temple.TempleWaveConfiguration
+  wave:
+    sets: 6
+    additionalPeople: 0800000004000000050000000600000003000000080000000900000000000000010000000200000007000000i
+    walkInFromAlternatingSides: 1
+    lastGroupEntersFromRight: 0
+    separateDovesAndMerchants: 0
+    herdAnimalsAboveMerchants: 0
+    arrivalOrder: 030000000000000008000000010000000900000002000000000000000400000005000000060000000200000000000000040000000100000002000000000000000100000002000000050000000600000003000000050000000400000000000000060000000700000001000000020000000000000001000000080000000900000004000000050000000300000007000000060000000800000009000000000000000100000002000000i
+    finalHighPriestStanceDelay: 0.4
+    specialistEntryGap: 0
+    retreatDistanceScale: 1
+    entryBatchSize: 3
+    entryBatchInterval: 1.35
+    arrivalGroupSizes: {x: 10, y: 11, z: 11}
+    fourthArrivalGroupSize: 0
+    timeLimit: 180
+    lastArrival: 105
+    arrivalGroups: 4

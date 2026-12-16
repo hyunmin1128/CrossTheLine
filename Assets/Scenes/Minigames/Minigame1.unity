@@ -3336,10 +3336,24 @@ MonoBehaviour:
   stage2Music: {fileID: 8300000, guid: a0fb94b2798f38342bce54636ffe671b, type: 3}
   stage3Music: {fileID: 8300000, guid: a1adfb994ec84944d9954f1a5da03fc3, type: 3}
   stage4Music: {fileID: 8300000, guid: 71815f1e3fe0bed419b3fa97b355fdf0, type: 3}
-  stageMusicLayerVolume: 0.25
+  stage1MusicVolume: 0.25
+  stage2MusicVolume: 0.25
+  stage3MusicVolume: 0.25
+  stage4MusicVolume: 0.25
   waterDrink: {fileID: 8300000, guid: 3b7b546bc04b38d4d83216047a17ca4a, type: 3}
   shieldBreak: {fileID: 8300000, guid: d9957fea7a35c3048a90d06f826422cc, type: 3}
   ruinsWallBreak: {fileID: 8300000, guid: 9be75de45802f0742aec66d347d83757, type: 3}
+  waterDrinkVolume: 0.65
+  ruinsWallBreakVolume: 0.8
+  batAppearanceSoundSeconds: 0.45
+  batHitSoundSeconds: 0.25
+  sandHitSoundSeconds: 0.8
+  waterHeal: 1
+  waterBoostSeconds: 3
+  waterSpeedMultiplier: 1.3
+  waterUseProtectionSeconds: 0.5
+  waterRefillProtectionSeconds: 0.15
+  slowMoveMultiplier: 0.55
   successStage: {fileID: 8300000, guid: 3fe489746f0d1514ba87c2ba1ff1c571, type: 3}
   changeStage: {fileID: 8300000, guid: dfc51d5c43956074d9a75542a1f6b8ef, type: 3}
   completeMinigame: {fileID: 8300000, guid: 7cba995a72a5f4cd4a0398059ccbe7e6, type: 3}
@@ -3437,6 +3451,10 @@ MonoBehaviour:
   startButton: {fileID: 1148707928}
   retryButton: {fileID: 1516994465012675557}
   tutorial: {fileID: 771084422}
+  closeEyesSeconds: 0.36
+  eyesClosedSeconds: 0.12
+  openEyesSeconds: 0.47
+  stageClearHeal: 1
 --- !u!4 &1922565231
 Transform:
   m_ObjectHideFlags: 0
@@ -4858,6 +4876,10 @@ PrefabInstance:
       propertyPath: m_LocalScale.y
       value: 1.40625
       objectReference: {fileID: 0}
+    - target: {fileID: 2554657358250305200, guid: 1272167a9e7dee448b62a1573cdc630d, type: 3}
+      propertyPath: musicLayerVolume
+      value: 0.6
+      objectReference: {fileID: 0}
     - target: {fileID: 2860771016083631263, guid: 1272167a9e7dee448b62a1573cdc630d, type: 3}
       propertyPath: m_Name
       value: Stage03_Ruins
@@ -4931,6 +4953,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 392374229}
     m_Modifications:
+    - target: {fileID: 1263669237534442169, guid: 19857400cabbb0e4285b0a7b099ce778, type: 3}
+      propertyPath: musicLayerVolume
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 3892234075749957753, guid: 19857400cabbb0e4285b0a7b099ce778, type: 3}
       propertyPath: m_Name
       value: Stage04_FinalTrial
@@ -5004,6 +5030,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 392374229}
     m_Modifications:
+    - target: {fileID: 5685518551112414582, guid: 42e93d0320b98414d88ef8e3bf3dc810, type: 3}
+      propertyPath: musicLayerVolume
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6709599809228420797, guid: 42e93d0320b98414d88ef8e3bf3dc810, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -5077,6 +5107,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 392374229}
     m_Modifications:
+    - target: {fileID: 1321481156605090355, guid: 9f7530b5691ea6b4093ee78753710ab1, type: 3}
+      propertyPath: musicLayerVolume
+      value: 0.7
+      objectReference: {fileID: 0}
     - target: {fileID: 5554002826840645988, guid: 9f7530b5691ea6b4093ee78753710ab1, type: 3}
       propertyPath: m_Name
       value: Stage02_Cave

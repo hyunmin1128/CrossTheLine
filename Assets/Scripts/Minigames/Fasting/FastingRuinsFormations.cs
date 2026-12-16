@@ -63,7 +63,7 @@ namespace CrossTheLine.Minigames
                         brokeWall = true;
                     }
                 }
-                if (brokeWall) PlayObstacleSound(ruinsWallBreak, .8f);
+                if (brokeWall) PlayObstacleSound(ruinsWallBreak, ruinsWallBreakVolume);
                 if (TryDamage(nameof(FastingTopDownHazard.Kind.Wall),blockingWall))
                     ApplyEffect(FastingTopDownHazard.Kind.Wall);
             }

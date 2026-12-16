@@ -55,6 +55,12 @@ MonoBehaviour:
   stageIndex: 2
   displayName: Underground Ruins
   background: {fileID: 4353851675971765194, guid: 6beeac2a1bb1a944a8539f1efb9c6d8a, type: 3}
+  useStageAudio: 1
+  backgroundAudio: {fileID: 8300000, guid: 09c6fdbe9574c814ebd818727eb4cfa7, type: 3}
+  alternateBackgroundAudio: {fileID: 0}
+  musicLayer: {fileID: 8300000, guid: a1adfb994ec84944d9954f1a5da03fc3, type: 3}
+  backgroundVolume: 0.56
+  musicLayerVolume: 0.25
   sharedSpawnSettings: {fileID: 11400000, guid: 7c83ac27232ff6d4ba1f52f473198f24, type: 2}
   obstacleFrequency: 1.3
   roadEdges: {x: 0.156, y: 0.879}

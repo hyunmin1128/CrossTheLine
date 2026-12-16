@@ -11,7 +11,8 @@ namespace CrossTheLine.Minigames
         [Min(1)] public int firstSwingFrame=2;
         [Min(.05f)] public float attackAnimationSeconds=.4f;
         public float preparationSeconds=.10f,cutSeconds=.07f;
-        [Min(.1f)] public float followSeconds=1.25f,lockSeconds=.85f;
+        [Min(.1f)] public float followSeconds=2f,lockSeconds=.85f;
+        [Min(0)] public float settleSeconds=.4f;
         [Min(1)] public float followSpeed=10,dashSpeed=24;
         [Min(0)] public float topInset=.05f;
         [Header("사신 공격 사운드")]
@@ -25,7 +26,7 @@ namespace CrossTheLine.Minigames
         FastingTopDownHazard hazard;
         FastingTopDownGame game;
         LineRenderer trail,range,rangeFill;
-        float clock,minX,maxX;
+        float clock,minX,maxX,trackedX;
         void Awake()
         {
             hazard=GetComponent<FastingTopDownHazard>();
@@ -52,7 +53,8 @@ namespace CrossTheLine.Minigames
             if(minX>maxX){hazard.spent=true;gameObject.SetActive(false);return;}
             Choreographed=true;CurrentPhase=AttackPhase.Following;clock=0;
             hazard.velocity=Vector2.zero;hazard.warning=followSeconds+lockSeconds;
-            transform.position=new Vector3(Mathf.Clamp(transform.position.x,minX,maxX),HoverY(),0);
+            trackedX = Mathf.Clamp(transform.position.x, minX, maxX);
+            transform.position = new Vector3(trackedX, HoverY(), 0);
             ShowFrame(0);hazard.body.enabled=true;
         }
         float HoverY()
@@ -77,7 +79,13 @@ namespace CrossTheLine.Minigames
                 float step=Mathf.Min(remaining,Mathf.Max(0,duration-clock));clock+=step;remaining-=step;
                 if(CurrentPhase==AttackPhase.Following)
                 {
-                    float x=Mathf.MoveTowards(transform.position.x,Mathf.Clamp(game.player.position.x,minX,maxX),followSpeed*step);
+                    var road = game.SpawnRoadRange;
+                    float playerX = Mathf.Clamp(game.player.position.x, road.x, road.y);
+                    trackedX = Mathf.MoveTowards(trackedX, playerX, followSpeed * step);
+                    float settle = Mathf.Min(duration, Mathf.Max(.01f, settleSeconds));
+                    float progress = Mathf.InverseLerp(duration - settle, duration, clock);
+                    float safeAttackX = Mathf.Clamp(trackedX, minX, maxX);
+                    float x = Mathf.Lerp(trackedX, safeAttackX, Mathf.SmoothStep(0, 1, progress));
                     transform.position=new Vector3(x,HoverY(),0);
                 }
                 else transform.position=new Vector3(transform.position.x,HoverY(),0);

@@ -12,6 +12,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06735ddd08f22f7448072fd9915d360b, type: 3}
   m_Name: Chapter08Fishing
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.Fishing.NetFishingSettings
+  fishTuning:
+  - name: Fish 1
+    spawnWeights: {x: 1, y: 40, z: 29}
+    moveSpeed: 0.27
+    netDamageMultiplier: 0.55
+  - name: Fish 2
+    spawnWeights: {x: 1, y: 40, z: 29}
+    moveSpeed: 0.27
+    netDamageMultiplier: 0.55
+  - name: Fish 3
+    spawnWeights: {x: 1, y: 40, z: 29}
+    moveSpeed: 0.27
+    netDamageMultiplier: 0.55
+  - name: Fish 4
+    spawnWeights: {x: 1, y: 40, z: 29}
+    moveSpeed: 0.27
+    netDamageMultiplier: 0.55
+  - name: Fish 5
+    spawnWeights: {x: 0, y: 59, z: 62}
+    moveSpeed: 0.43
+    netDamageMultiplier: 1
+  - name: Fish 6
+    spawnWeights: {x: 0, y: 59, z: 62}
+    moveSpeed: 0.43
+    netDamageMultiplier: 1
+  - name: Fish 7
+    spawnWeights: {x: 0, y: 59, z: 62}
+    moveSpeed: 0.43
+    netDamageMultiplier: 1
+  - name: Fish 8
+    spawnWeights: {x: 0, y: 59, z: 62}
+    moveSpeed: 0.43
+    netDamageMultiplier: 1
+  - name: Fish 9
+    spawnWeights: {x: 0, y: 0, z: 32}
+    moveSpeed: 0.6
+    netDamageMultiplier: 1
   goalFish: 150
   minimumCatch: 1
   maximumCatch: 8

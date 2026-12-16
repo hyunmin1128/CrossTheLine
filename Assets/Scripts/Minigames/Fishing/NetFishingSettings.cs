@@ -5,6 +5,22 @@ namespace CrossTheLine.Minigames.Fishing
     [CreateAssetMenu(menuName="CrossTheLine/Minigames/Net Fishing Settings")]
     public sealed class NetFishingSettings : ScriptableObject
     {
+        [System.Serializable]
+        public sealed class FishTuning
+        {
+            public string name;
+            [Tooltip("어획 구간 1, 2, 3의 상대 출현 가중치입니다. 0이면 해당 구간에서 제외됩니다.")]
+            public Vector3Int spawnWeights;
+            [Min(.05f)] public float moveSpeed = .27f;
+            [Min(0)] public float netDamageMultiplier = 1;
+        }
+
+        [Header("Fish 1–9 · 스프라이트 배열과 같은 순서")]
+        public FishTuning[] fishTuning;
+
+        public FishTuning TuningFor(int fishIndex) =>
+            fishTuning != null && fishIndex >= 0 && fishIndex < fishTuning.Length ? fishTuning[fishIndex] : null;
+
         [Header("목표와 포획 수")]
         [Min(1)] public int goalFish=150;
         [Min(1)] public int minimumCatch=1,maximumCatch=8;
@@ -34,6 +50,9 @@ namespace CrossTheLine.Minigames.Fishing
         public Vector2 fishRetargetSeconds=new Vector2(.7f,1.5f);
         [Header("Legend 물고기")]
         [Range(0,1)] public float legendChance=.01f;
+
+        [Min(1)] public int middleFishingStartsAt = 50;
+        [Min(2)] public int lateFishingStartsAt = 100;
         [Tooltip("Relative weight per fish in the normal, fast and expert groups. Legend chance is rolled separately.")]
         public Vector3Int earlyFishWeights = new Vector3Int(1, 0, 0);
         public Vector3Int middleFishWeights = new Vector3Int(40, 59, 0);
@@ -45,7 +64,14 @@ namespace CrossTheLine.Minigames.Fishing
         [Min(.1f)] public float normalProgressRequired=.90f;
         [Header("그물 손상과 교체")]
         [Min(0)] public float netDamagePerSecond=.035f;
+        [Min(0)] public float fastFishNetDamageMultiplier = 1, expertFishNetDamageMultiplier = 1, legendFishNetDamageMultiplier = 1;
         [Min(0)] public float badTapNetDamage=.012f;
         [Min(0)] public float replacementSeconds=6;
+
+        public int FishingLeg(int fishCaught)
+        {
+            if (fishCaught < middleFishingStartsAt) return 1;
+            return fishCaught < Mathf.Max(middleFishingStartsAt + 1, lateFishingStartsAt) ? 2 : 3;
+        }
     }
 }

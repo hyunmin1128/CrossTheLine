@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 400000}
+  - component: {fileID: 11400000}
+  m_Layer: 0
+  m_Name: TempleWave03
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &400000
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cb70b4fe84940598f5f60c5e7a272d8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.Temple.TempleWaveConfiguration
+  wave:
+    sets: 4
+    additionalPeople: 090000000400000005000000030000000800000009000000000000000100000002000000i
+    walkInFromAlternatingSides: 1
+    lastGroupEntersFromRight: 0
+    separateDovesAndMerchants: 1
+    herdAnimalsAboveMerchants: 0
+    arrivalOrder: 0300000000000000080000000100000009000000020000000100000004000000000000000400000000000000000000000500000002000000010000000200000000000000010000000800000002000000090000000300000008000000050000000000000001000000020000000300000004000000i
+    finalHighPriestStanceDelay: 0
+    specialistEntryGap: 1.7
+    retreatDistanceScale: 1
+    entryBatchSize: 0
+    entryBatchInterval: 0
+    arrivalGroupSizes: {x: 9, y: 10, z: 10}
+    fourthArrivalGroupSize: 0
+    timeLimit: 180
+    lastArrival: 105
+    arrivalGroups: 3

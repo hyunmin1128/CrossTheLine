@@ -37,12 +37,14 @@ namespace CrossTheLine.Minigames.Temple
         public sealed class Appearance
         {
             public Sprite[] sprites;
-            [Min(1)] public int resistance = 2;
+            [Min(1), Tooltip("퇴장하기까지 필요한 체력. 채찍 피해량과 함께 적용됩니다.")] public int resistance = 2;
             [Min(.1f)] public float exitSpeed = 2;
         }
 
-        public Wave[] waves;
-        public Appearance[] appearances;
+        [Header("Wave and Actor Configuration")]
+        [SerializeField] TempleCrowdConfiguration crowdConfiguration;
+        [HideInInspector] public Wave[] waves;
+        [HideInInspector] public Appearance[] appearances;
         [SerializeField, Min(1f)] float specialAbilityCooldownSeconds = 7f;
         [SerializeField, Range(0f, 1f)] float repeatSpecialAbilityChance = .85f;
         [SerializeField] Sprite doveFlightSprite;
@@ -68,6 +70,8 @@ namespace CrossTheLine.Minigames.Temple
         [Header("Hit Drops")]
         [SerializeField] Sprite featherDrop, cowSkinDrop, woolDrop, silverDrop, goldDrop, goldPouchDrop, paperDrop;
         [SerializeField] Sprite[] jewelDrops;
+        [SerializeField] AudioClip coinDropSound, goldPouchDropSound;
+        [SerializeField, Range(0, 1)] float coinDropVolume = .65f, goldPouchDropVolume = .65f;
         [SerializeField, Min(.01f)] float hitDropSize = .28f;
         readonly List<HitDrop> hitDrops = new();
 
@@ -80,6 +84,10 @@ namespace CrossTheLine.Minigames.Temple
         [SerializeField] AudioClip highPriestBarrierBreak;
         [SerializeField, Min(0)] float highPriestBarrierSeconds = 1.3f;
         [SerializeField] Sprite[] whipSwingFrames;
+        [SerializeField, Tooltip("재생 순서대로 지정하는 채찍 프레임별 지속 시간(초).")]
+        float[] whipFrameSeconds = { .10f, .065f, .045f, .03f, .025f, .038f, .065f, .13f };
+        const int WhipImpactFrame = 3;
+        const int WhipFirstContactFrame = 2;
         [SerializeField] Vector2 whipHandAnchor = new Vector2(.75f, .44f);
         public TempleCrowdActor actorPrefab;
         public Rect playBounds = new Rect(-7.5f,-3.6f,15,4.8f);
@@ -91,6 +99,7 @@ namespace CrossTheLine.Minigames.Temple
         [Min(0)] public float strikeDelay = .16f;
         [Min(.1f)] public float attackRange = 2;
         [Min(.05f)] public float swingDuration = .18f;
+        [Min(1)] public int whipDamage = 1;
         public Animator attackAnimator;
         [Header("Whip Impact")]
         [SerializeField, Min(0f)] float hitStopSeconds;
@@ -106,6 +115,13 @@ namespace CrossTheLine.Minigames.Temple
         public AudioClip attackClip;
         public AudioClip waveClearClip, clockClip, doveClip, doveFlyingClip;
         public AudioClip[] cowClips, sheepClips;
+        [SerializeField, Range(0, 1)] float whipSoundVolume = .75f;
+        [SerializeField, Range(0, 1)] float waveClearVolume = .65f;
+        [SerializeField, Range(0, 1)] float clockWarningVolume = .4f;
+        [SerializeField, Range(0, 1)] float barrierBreakVolume = .4f;
+        [SerializeField, Range(0, 1)] float animalHitVolume = .65f;
+        [SerializeField, Range(0, 1)] float animalAmbientVolume = .55f;
+        [SerializeField, Range(0, 1)] float guardAnimalVolume = .6f;
         [Min(0)] public float clockWarningSeconds = 10;
         [Min(.5f)] public float animalCallInterval = 2.5f;
         MinigameAudio musicPlayback, attackPlayback;
@@ -202,6 +218,18 @@ namespace CrossTheLine.Minigames.Temple
             new(.05f,.14f), new(.28f,.39f), new(.13f,.65f), new(.48f,.93f),
             new(.80f,.78f), new(.89f,.46f), new(.81f,.07f)
         };
+
+        void Awake()
+        {
+            if (!crowdConfiguration) return;
+            if (crowdConfiguration.wavePrefabs is { Length: > 0 } wavePrefabs &&
+                Array.TrueForAll(wavePrefabs, prefab => prefab && prefab.wave != null))
+                waves = Array.ConvertAll(wavePrefabs, prefab => prefab.wave);
+            else if (crowdConfiguration.waves is { Length: > 0 })
+                waves = crowdConfiguration.waves;
+            if (crowdConfiguration.appearances?.Length == Enum.GetValues(typeof(Role)).Length)
+                appearances = crowdConfiguration.appearances;
+        }
 
         void Start()
         {
@@ -488,7 +516,7 @@ namespace CrossTheLine.Minigames.Temple
             }
             if (attack && cooldown <= 0 && attackTime < 0 && whipArt)
             {
-                cooldown = Mathf.Max(attackCooldown, strikeDelay + swingDuration);
+                cooldown = Mathf.Max(attackCooldown, swingArtwork ? WhipFrameStart(whipSwingFrames.Length) : strikeDelay + swingDuration);
                 attackTime = 0;
                 strikeFacing = facing;
                 struck.Clear();
@@ -528,7 +556,7 @@ namespace CrossTheLine.Minigames.Temple
                     transition = 2;
                 }
                 attackPlayback?.StopTransientEffects();
-                PlaySound(waveClearClip, .65f);
+                PlaySound(waveClearClip, waveClearVolume);
 
             }
             else if (!OnlyDepartingActors && WaveElapsed >= waves[WaveIndex].timeLimit)
@@ -542,7 +570,7 @@ namespace CrossTheLine.Minigames.Temple
             else if (!OnlyDepartingActors && !clockWarningPlayed && clockWarningSeconds > 0 && waves[WaveIndex].timeLimit - WaveElapsed <= clockWarningSeconds)
             {
                 clockWarningPlayed = true;
-                PlaySound(clockClip, .4f);
+                PlaySound(clockClip, clockWarningVolume);
             }
             if (State == Phase.Active) PlayAmbientAnimalCall();
             if (State != Phase.Active)
@@ -621,53 +649,79 @@ namespace CrossTheLine.Minigames.Temple
         void AdvanceSwing(float dt)
         {
             if (attackTime < 0) return;
+            if (swingArtwork)
+            {
+                AdvanceAuthoredSwing(dt);
+                return;
+            }
+
             float before = attackTime;
             attackTime += dt;
             float strikeEnd = strikeDelay + swingDuration;
-            if (before >= strikeEnd)
-            {
-                if (attackTime >= strikeEnd + .10f) EndSwing();
-                return;
-            }
             if (attackTime < strikeDelay)
             {
                 float ready = Mathf.Clamp01(attackTime / Mathf.Max(.001f, strikeDelay));
-                if (!swingArtwork) PoseWhip(Mathf.Lerp(-100, -50, ready), Mathf.Lerp(.35f, .85f, ready));
-                ShowSwingFrame(Mathf.Min(2, Mathf.FloorToInt(ready * 3)));
+                PoseWhip(Mathf.Lerp(-100, -50, ready), Mathf.Lerp(.35f, .85f, ready));
                 return;
             }
-            if (before < strikeDelay || before == 0) PlaySound(attackClip, .75f);
+            if (before < strikeDelay || before == 0) PlaySound(attackClip, whipSoundVolume);
 
             float from = Mathf.Clamp01((before - strikeDelay) / swingDuration);
             float to = Mathf.Clamp01((attackTime - strikeDelay) / swingDuration);
-            if (swingArtwork && whipContact?.frames is { Length: 4 })
+            int steps = Mathf.Max(1, Mathf.CeilToInt((to - from) * 12));
+            for (int i = 0; i <= steps; i++)
             {
-                if (sceneCamera) AlignArtwork(playerArt, player.position, .675f, sceneCamera.transform.position, WorldPixelSize);
-                for (int frame = StrikeFrame(from); frame <= StrikeFrame(to); frame++)
-                {
-                    ShowSwingFrame(frame);
-                    HitAuthoredWhip(whipContact.frames[frame - 3]);
-                }
+                float t = Mathf.Lerp(from, to, (float)i / steps);
+                PoseWhip(Mathf.Lerp(-50, 52, t), 1f - .32f * t);
+                HitVisibleRope();
             }
-            else
-            {
-                int steps = Mathf.Max(1, Mathf.CeilToInt((to - from) * 12));
-                for (int i = 0; i <= steps; i++)
-                {
-                    float t = Mathf.Lerp(from, to, (float)i / steps);
-                    PoseWhip(Mathf.Lerp(-50, 52, t), 1f - .32f * t);
-                    HitVisibleRope();
-                }
-            }
-            if (attackTime >= strikeEnd)
-            {
-                if (swingArtwork) ShowSwingFrame(7);
-                else EndSwing();
-            }
-            else ShowSwingFrame(StrikeFrame(to));
+
+            if (attackTime >= strikeEnd) EndSwing();
         }
 
-        static int StrikeFrame(float progress) => 3 + Mathf.Min(3, Mathf.FloorToInt(progress * 4));
+        void AdvanceAuthoredSwing(float dt)
+        {
+            float before = attackTime;
+            attackTime += dt;
+            float impactAt = WhipFrameStart(WhipImpactFrame);
+            bool enteringImpact = before < impactAt && attackTime >= impactAt;
+            if (enteringImpact)
+            {
+                // Keep the contact pose visible even when one update spans multiple frames.
+                if (attackTime >= WhipFrameStart(WhipImpactFrame + 1)) attackTime = impactAt;
+                PlaySound(attackClip, whipSoundVolume);
+            }
+
+            if (attackTime >= WhipFrameStart(WhipFirstContactFrame) && whipContact?.frames is { Length: 5 } contactFrames &&
+                before < WhipFrameStart(WhipFirstContactFrame + contactFrames.Length))
+            {
+                AlignArtwork(playerArt, player.position, .675f, sceneCamera.transform.position, WorldPixelSize);
+                for (int i = 0; i < contactFrames.Length; i++)
+                {
+                    int contactFrame = WhipFirstContactFrame + i;
+                    if (attackTime < WhipFrameStart(contactFrame)) break;
+                    if (before >= WhipFrameStart(contactFrame + 1)) continue;
+                    ShowSwingFrame(contactFrame);
+                    HitAuthoredWhip(contactFrames[i]);
+                }
+            }
+
+            int frame = 0;
+            while (frame < whipSwingFrames.Length && attackTime >= WhipFrameStart(frame + 1))
+                frame++;
+
+            if (frame == whipSwingFrames.Length) EndSwing();
+            else ShowSwingFrame(frame);
+        }
+
+        float WhipFrameStart(int frame)
+        {
+            float time = 0;
+            for (int i = 0; i < frame; i++)
+                time += whipFrameSeconds != null && i < whipFrameSeconds.Length
+                    ? Mathf.Max(.01f, whipFrameSeconds[i]) : .05f;
+            return time;
+        }
 
         void HitAuthoredWhip(WhipContactFrame frame)
         {
@@ -797,9 +851,9 @@ namespace CrossTheLine.Minigames.Temple
 
         bool ApplyActorPressure(TempleCrowdActor actor)
         {
-            float? waitingY = actor.Resistance == 2 ? FindExitWaitingY(actor) : null;
+            float? waitingY = actor.Resistance - whipDamage == 1 ? FindExitWaitingY(actor) : null;
             if (!actor.ApplyPressure(playBounds, exit.position, player.position.x,
-                waves[WaveIndex].retreatDistanceScale, waitingY)) return false;
+                waves[WaveIndex].retreatDistanceScale, waitingY, whipDamage)) return false;
             SpawnHitDrop(actor);
             Vector2 away = actor.transform.position - player.position;
             if (away.sqrMagnitude < .001f) away = strikeFacing;
@@ -1026,7 +1080,7 @@ namespace CrossTheLine.Minigames.Temple
 
         void BreakPriestBarrier(Vector2 center)
         {
-            PlaySound(highPriestBarrierBreak, .4f);
+            PlaySound(highPriestBarrierBreak, barrierBreakVolume);
             var burst = new BarrierBurst { Origin = center };
             for (int i = 0; i < burst.Sparks.Length; i++)
             {
@@ -1111,17 +1165,25 @@ namespace CrossTheLine.Minigames.Temple
         void AdvanceHitDrops(float dt)
         {
             const float lifetime = 1.1f;
+            const float landingTime = .65f;
             for (int i = hitDrops.Count - 1; i >= 0; i--)
             {
                 var drop = hitDrops[i];
+                float previousElapsed = drop.Elapsed;
                 drop.Elapsed += dt;
+                if (previousElapsed < landingTime && drop.Elapsed >= landingTime)
+                {
+                    var sprite = drop.Art.sprite;
+                    if (sprite == goldDrop || sprite == silverDrop) PlaySound(coinDropSound, coinDropVolume);
+                    else if (sprite == goldPouchDrop) PlaySound(goldPouchDropSound, goldPouchDropVolume);
+                }
                 if (drop.Elapsed >= lifetime)
                 {
                     RemoveSpecialSprite(ref drop.Art);
                     hitDrops.RemoveAt(i);
                     continue;
                 }
-                float t = Mathf.Clamp01(drop.Elapsed / .65f);
+                float t = Mathf.Clamp01(drop.Elapsed / landingTime);
                 float height = .42f * 4f * t * (1f - t) - .28f * t;
                 var rotation = Quaternion.Euler(0, 0, drop.Spin * t);
                 Vector3 center = drop.Origin + new Vector2(drop.Drift * t, height);
@@ -1329,7 +1391,7 @@ namespace CrossTheLine.Minigames.Temple
             destination.y = Mathf.Clamp(destination.y, playBounds.yMin + .45f, playBounds.yMax - .45f);
             nearest.HoldPosition();
             nearest.EnterCourtyard(destination);
-            PlaySound(AnimalCall(nearest.Role), .6f);
+            PlaySound(AnimalCall(nearest.Role), guardAnimalVolume);
         }
 
         void PlaySound(AudioClip clip, float volume)
@@ -1342,7 +1404,7 @@ namespace CrossTheLine.Minigames.Temple
             if (!force && actor.Role != Role.Dove && WaveElapsed < nextCrowdSound) return;
             var clip = actor.Role == Role.Dove && actor.IsLeaving ? doveFlyingClip : AnimalCall(actor.Role);
             if (!clip) return;
-            PlaySound(clip, .65f);
+            PlaySound(clip, animalHitVolume);
             nextCrowdSound = WaveElapsed + .2f;
             nextAnimalCall = Mathf.Max(nextAnimalCall, WaveElapsed + 1);
         }
@@ -1359,7 +1421,7 @@ namespace CrossTheLine.Minigames.Temple
                 if (!crowd.Exists(actor => actor && actor.Role == role && !actor.IsLeaving)) continue;
                 var clip = AnimalCall(role);
                 if (!clip) continue;
-                PlaySound(clip, .55f);
+                PlaySound(clip, animalAmbientVolume);
                 nextCallingRole = (index + 1) % 2;
                 return;
             }

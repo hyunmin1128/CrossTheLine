@@ -56,7 +56,7 @@ namespace CrossTheLine.Minigames.Fishing
         public bool IsLegend { get; private set; }
         public int FishType { get; private set; }
         public bool LegendWarning { get; private set; }
-        public int JourneyLeg => Mathf.Min(3, FishCaught / 50 + 1);
+        public int JourneyLeg => settings.FishingLeg(FishCaught);
         public bool ReachedMilestone { get; private set; }
         public float ZoneHeight=>settings.catchZoneHeight;
         public float ProgressRequired=>IsLegend?settings.legendProgressRequired:settings.normalProgressRequired;
@@ -142,6 +142,12 @@ namespace CrossTheLine.Minigames.Fishing
                     break;
             }
         }
+        internal void RestoreNetForTesting()
+        {
+            Integrity = 1;
+            if (State == Phase.Replacing) Change(Phase.Exploring);
+        }
+
         void Fight(float dt,bool tap)
         {
             FightTime+=dt;
@@ -170,7 +176,10 @@ namespace CrossTheLine.Minigames.Fishing
                 Progress -= settings.progressLossPerSecond * dt;
                 float damage = settings.netDamagePerSecond * dt;
                 if (acceptedTap) damage += settings.badTapNetDamage;
-                if (!IsLegend && !FastFish && !ExpertFish) damage *= settings.normalFishNetDamageMultiplier;
+                damage *= IsLegend ? settings.legendFishNetDamageMultiplier
+                    : settings.TuningFor(FishType)?.netDamageMultiplier ?? (ExpertFish ? settings.expertFishNetDamageMultiplier
+                    : FastFish ? settings.fastFishNetDamageMultiplier
+                    : settings.normalFishNetDamageMultiplier);
                 Integrity -= damage;
             }
             Progress=Mathf.Clamp(Progress,0,ProgressRequired);Integrity=Mathf.Clamp01(Integrity);
@@ -216,7 +225,7 @@ namespace CrossTheLine.Minigames.Fishing
                 return;
             }
 
-            float baseSpeed = ExpertFish ? settings.expertFishSpeed : FastFish ? settings.fastFishSpeed : settings.fishSpeed;
+            float baseSpeed = settings.TuningFor(FishType)?.moveSpeed ?? (ExpertFish ? settings.expertFishSpeed : FastFish ? settings.fastFishSpeed : settings.fishSpeed);
             timeInZone = Inside ? timeInZone + dt : 0;
             escapeCooldown = Mathf.Max(0, escapeCooldown - dt);
             retarget -= dt;

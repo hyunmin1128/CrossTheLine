@@ -54,6 +54,12 @@ MonoBehaviour:
   stageIndex: 3
   displayName: Final Trial
   background: {fileID: 1739989953940775389, guid: 44914b999e7b99d4aa88bd622d1fc69e, type: 3}
+  useStageAudio: 1
+  backgroundAudio: {fileID: 8300000, guid: 912fdf855e80ce7409ae7fb5c0340efb, type: 3}
+  alternateBackgroundAudio: {fileID: 8300000, guid: 54b4bffa72bf5c74b9f05336b04c93b2, type: 3}
+  musicLayer: {fileID: 8300000, guid: 71815f1e3fe0bed419b3fa97b355fdf0, type: 3}
+  backgroundVolume: 0.56
+  musicLayerVolume: 0.25
   sharedSpawnSettings: {fileID: 11400000, guid: 7c83ac27232ff6d4ba1f52f473198f24, type: 2}
   obstacleFrequency: 1.35
   roadEdges: {x: 0.119, y: 0.894}
