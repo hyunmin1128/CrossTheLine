@@ -83,6 +83,11 @@ namespace CrossTheLine.Minigames.Fishing
         int zoneEdgeDirection;
         float zoneEdgePulse;
         float pullingAnimationTime;
+        [SerializeField] Vector2 caughtFishNetPosition = new Vector2(.68f, .30f);
+        [SerializeField] Vector2 fishInNetSize = new Vector2(168, 92);
+        [SerializeField] Sprite tornNetPullingFrame;
+        [SerializeField] Vector2 tornNetGapPosition = new Vector2(.635f, .37f);
+        UnityEngine.UI.Image caughtFishInNet;
         int? nextFishOverride;
 
         void OnDisable() => audioPlayback?.Stop();
@@ -319,15 +324,19 @@ namespace CrossTheLine.Minigames.Fishing
                     case NetFishingSession.Phase.Bite:
                         AudioPlayback.SetPhaseAudio(Session.IsLegend ? legendBiteSound : normalBiteSound, Session.IsLegend ? legendBiteVolume : normalBiteVolume);
                         break;
+                    case NetFishingSession.Phase.BitePull:
+                        AudioPlayback.SetPhaseAudio(null);
+                        AudioPlayback.PlayEffect(ropeSound, ropeVolume);
+                        break;
                     case NetFishingSession.Phase.Fighting:
                         pullingAnimationTime = 0;
                         nextRopeSoundTime = 0;
                         break;
-                    case NetFishingSession.Phase.Result when Session.LastCatch > 0:
+                    case NetFishingSession.Phase.CatchReveal:
                         AudioPlayback.SetPhaseAudio(haulSound, haulVolume);
                         break;
                     case NetFishingSession.Phase.Result:
-                    case NetFishingSession.Phase.Replacing:
+                    case NetFishingSession.Phase.TornNetEscape:
                         AudioPlayback.SetPhaseAudio(fishLostSound, fishLostVolume);
                         break;
                     case NetFishingSession.Phase.Exploring:
@@ -365,10 +374,13 @@ namespace CrossTheLine.Minigames.Fishing
         {
             if(Session==null)return;
             var state=Session.State;bool fighting=state==NetFishingSession.Phase.Fighting;
+            bool revealingCatch = state == NetFishingSession.Phase.CatchReveal;
+            bool escapingTornNet = state == NetFishingSession.Phase.TornNetEscape;
             bool waitingForBite = state == NetFishingSession.Phase.Waiting || state == NetFishingSession.Phase.Bite;
+            bool pullOnWater = state == NetFishingSession.Phase.BitePull;
             bool showHoldingNet = waitingForBite && crewBody && holdingNetFrames != null && holdingNetFrames.Length > 0;
             if(resultFishImage)resultFishImage.gameObject.SetActive(state==NetFishingSession.Phase.Result&&Session.LastCatch>0&&CurrentFish);
-            if(worldRoot)worldRoot.SetActive(!fighting&&state!=NetFishingSession.Phase.Result&&state!=NetFishingSession.Phase.Replacing&&state!=NetFishingSession.Phase.Complete);
+            if(worldRoot)worldRoot.SetActive(!fighting&&!revealingCatch&&!escapingTornNet&&state!=NetFishingSession.Phase.Result&&state!=NetFishingSession.Phase.Replacing&&state!=NetFishingSession.Phase.Complete);
             bool showCastGuide = state == NetFishingSession.Phase.Exploring && fishingSpots.Length > 0 && !Paused;
             promptText.gameObject.SetActive(showCastGuide);
             if(tearLeft)tearLeft.gameObject.SetActive(state==NetFishingSession.Phase.Replacing);
@@ -387,7 +399,13 @@ namespace CrossTheLine.Minigames.Fishing
                     }
                     else if(Session.PhaseTime<.35f)crewBody.sprite=crewThrow;
                 }
-                else if (showHoldingNet)
+                else if (pullOnWater && pullingFrames is { Length: > 0 })
+                {
+                    float progress = Mathf.Clamp01(Session.PhaseTime / Mathf.Max(.1f, settings.bitePullSeconds));
+                    int frame = Mathf.Min(pullingFrames.Length - 1, Mathf.FloorToInt(progress * pullingFrames.Length));
+                    crewBody.sprite = pullingFrames[frame];
+                }
+                else if (showHoldingNet || (pullOnWater && holdingNetFrames is { Length: > 0 }))
                 {
                     float elapsed = Mathf.Max(0f, Session.CastElapsed - settings.castSeconds);
                     int frame = Mathf.FloorToInt(elapsed * holdingNetFramesPerSecond) % holdingNetFrames.Length;
@@ -400,7 +418,7 @@ namespace CrossTheLine.Minigames.Fishing
             }
             introduction.SetActive(state==NetFishingSession.Phase.Introduction);
             bool animateFills = fighting && fightPanel.activeSelf;
-            fightPanel.SetActive(fighting);resultPanel.SetActive(state==NetFishingSession.Phase.Result||state==NetFishingSession.Phase.Replacing);
+            fightPanel.SetActive(fighting || revealingCatch || escapingTornNet);resultPanel.SetActive(state==NetFishingSession.Phase.Result||state==NetFishingSession.Phase.Replacing);
             completePanel.SetActive(state==NetFishingSession.Phase.Complete);pausePanel.SetActive(Paused);
             countText.text=$"Fish Caught: {Session.FishCaught} / {settings.goalFish}";
             float catchAmount = Session.Progress / Session.ProgressRequired;
@@ -417,6 +435,8 @@ namespace CrossTheLine.Minigames.Fishing
             if (netHitHighlight > 0)
                 netFill.color = Color.Lerp(netFill.color, new Color(1f, .38f, .20f), netHitHighlight / .25f);
             var track = (RectTransform)fishRect.parent;
+            track.gameObject.SetActive(!revealingCatch && !escapingTornNet);
+            timerText.gameObject.SetActive(!revealingCatch && !escapingTornNet);
             // The 36x116 frame slice includes one transparent pixel and one border pixel.
             const float sideInset = 2f / 36f;
             const float borderInset = 2f / 116f;
@@ -572,6 +592,88 @@ namespace CrossTheLine.Minigames.Fishing
             image.enabled = image.sprite != null;
         }
 
+        void ShowCatchReveal()
+        {
+            float progress = Mathf.Clamp01(Session.PhaseTime / Mathf.Max(.1f, settings.catchRevealSeconds));
+            float lift = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, .6f, progress));
+            float jump = Mathf.InverseLerp(.6f, 1, progress);
+            pullingCrew.anchoredPosition = (Vector2)pullRest + new Vector2(-38f, 30f) * lift;
+            pullingCrew.localRotation = Quaternion.identity;
+            if (pullingCrewImage && pullingFrames is { Length: > 0 })
+            {
+                int frame = Mathf.Min(pullingFrames.Length - 1, Mathf.FloorToInt(lift * pullingFrames.Length));
+                pullingCrewImage.sprite = pullingFrames[frame];
+                pullingNet.gameObject.SetActive(false);
+            }
+
+            ShowFishInNet(progress, jump);
+        }
+
+        void ShowFishInNet(float struggle, float jump = 0)
+        {
+            if (!CurrentFish) return;
+            if (!caughtFishInNet)
+            {
+                var fishObject = new GameObject("Fish in Net", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                fishObject.transform.SetParent(pullingCrew.parent, false);
+                caughtFishInNet = fishObject.GetComponent<UnityEngine.UI.Image>();
+                caughtFishInNet.preserveAspect = true;
+                caughtFishInNet.raycastTarget = false;
+            }
+
+            caughtFishInNet.gameObject.SetActive(true);
+            caughtFishInNet.sprite = CurrentFish;
+            caughtFishInNet.color = Color.white;
+            var netFish = caughtFishInNet.rectTransform;
+            var panel = (RectTransform)pullingCrew.parent;
+            Vector2 jitter = new Vector2(Mathf.Sin(struggle * Mathf.PI * 8) * 8,
+                Mathf.Sin(struggle * Mathf.PI * 6) * 5) * (1 - jump);
+            Vector2 local = pullingCrew.rect.min + Vector2.Scale(pullingCrew.rect.size, caughtFishNetPosition) + jitter;
+            Vector3 netCenter = pullingCrew.TransformPoint(local);
+            float throwProgress = 1 - (1 - jump) * (1 - jump);
+            if (jump > 0)
+            {
+                netFish.SetAsLastSibling();
+                Vector3 center = panel.TransformPoint(panel.rect.center + Vector2.up * panel.rect.height * .06f);
+                netFish.position = Vector3.Lerp(netCenter, center, throwProgress)
+                    + panel.TransformVector(Vector3.up * (Mathf.Sin(jump * Mathf.PI) * panel.rect.height * .14f));
+            }
+            else
+            {
+                int crewIndex = pullingCrew.GetSiblingIndex();
+                if (netFish.GetSiblingIndex() > crewIndex) netFish.SetSiblingIndex(crewIndex);
+                netFish.position = netCenter;
+            }
+
+            netFish.sizeDelta = Vector2.Lerp(fishInNetSize, panel.rect.size * new Vector2(.88f, .75f), throwProgress);
+            float netAngle = -24 + Mathf.Sin(struggle * Mathf.PI * 8) * 12;
+            netFish.rotation = panel.rotation * Quaternion.Euler(0, 0, Mathf.Lerp(netAngle, 0, throwProgress));
+        }
+        void ShowTornNetEscape()
+        {
+            float progress = Mathf.Clamp01(Session.PhaseTime / Mathf.Max(.1f, settings.tornNetEscapeSeconds));
+            pullingCrew.anchoredPosition = (Vector2)pullRest;
+            pullingCrew.localRotation = Quaternion.identity;
+            if (pullingCrewImage && tornNetPullingFrame)
+            {
+                pullingCrewImage.sprite = tornNetPullingFrame;
+                pullingNet.gameObject.SetActive(false);
+            }
+
+            ShowFishInNet(progress);
+            if (!caughtFishInNet || !CurrentFish) return;
+            var fish = caughtFishInNet.rectTransform;
+            Vector2 gap = pullingCrew.rect.min + Vector2.Scale(pullingCrew.rect.size, tornNetGapPosition);
+            Vector2 start = pullingCrew.rect.min + Vector2.Scale(pullingCrew.rect.size, caughtFishNetPosition);
+            float through = Mathf.InverseLerp(0, .48f, progress);
+            float swim = Mathf.InverseLerp(.48f, 1, progress);
+            Vector2 local = Vector2.Lerp(start, gap, through) + new Vector2(-110, -100) * swim;
+            fish.position = pullingCrew.TransformPoint(local);
+            fish.sizeDelta = Vector2.Lerp(fishInNetSize, fishInNetSize * .42f, Mathf.SmoothStep(0, 1, progress));
+            fish.localRotation = Quaternion.Euler(0, 0, 145 + Mathf.Sin(progress * 24) * 14);
+            if (swim > 0) fish.SetAsLastSibling();
+            caughtFishInNet.color = new Color(1, 1, 1, 1 - Mathf.InverseLerp(.7f, 1, progress));
+        }
         void LateUpdate()
         {
             if(Session==null)return;
@@ -585,6 +687,17 @@ namespace CrossTheLine.Minigames.Fishing
             for(int i=0;i<spotBubbles.Length;i++)if(spotBubbles[i]){bool active=i==ActiveSpot&&Session.State!=NetFishingSession.Phase.Complete;spotBubbles[i].gameObject.SetActive(active);if(active){float wave=Mathf.Sin(Time.time*3)*.12f;spotBubbles[i].transform.localScale=Vector3.one*(1+wave);spotBubbles[i].color=new Color(.75f,.96f,1,.7f+wave);}}
             if(bubbleFrames!=null&&bubbleFrames.Length>0&&ActiveSpot<spotBubbles.Length&&spotBubbles[ActiveSpot])
                 spotBubbles[ActiveSpot].sprite=bubbleFrames[Mathf.FloorToInt(Time.time*9)%bubbleFrames.Length];
+            if (Session.State == NetFishingSession.Phase.TornNetEscape)
+            {
+                ShowTornNetEscape();
+                return;
+            }
+            if (Session.State == NetFishingSession.Phase.CatchReveal)
+            {
+                ShowCatchReveal();
+                return;
+            }
+            if (caughtFishInNet && Session.State != NetFishingSession.Phase.Fighting) caughtFishInNet.gameObject.SetActive(false);
             if(Session.State==NetFishingSession.Phase.Fighting)
             {
                 bool animatePull = Session.Inside && !Paused;
@@ -607,6 +720,7 @@ namespace CrossTheLine.Minigames.Fishing
                 }
                 if(Session.Integrity<=.33f&&animatePull)
                     pullingCrew.anchoredPosition+=new Vector2(Mathf.Sin(Session.FightTime*65)*3,0);
+                ShowFishInNet(Session.PhaseTime * .8f);
             }
         }
     }

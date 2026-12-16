@@ -23,6 +23,7 @@ namespace CrossTheLine.Minigames.Fishing
 
         [Header("목표와 포획 수")]
         [Min(1)] public int goalFish=150;
+        [Min(.1f)] public float catchRevealSeconds = .65f;
         [Min(1)] public int minimumCatch=1,maximumCatch=8;
         [Header("배와 스팟")]
         [Min(.1f)] public float boatSpeed=3.2f;
@@ -32,6 +33,7 @@ namespace CrossTheLine.Minigames.Fishing
         [Min(0)] public float castSeconds=1.1f;
         public Vector2 biteDelay=new Vector2(1,10);
         [Min(.1f)] public float biteNoticeSeconds=3f;
+        [Min(.1f)] public float bitePullSeconds = .36f;
         [Header("물고기와 연타 조작")]
         [Min(1),Tooltip("Fish1~4의 그물 당기기 제한 시간")] public float maximumCatchSeconds=40;
         [Range(.05f,.8f)] public float catchZoneHeight=.34f;
@@ -67,6 +69,7 @@ namespace CrossTheLine.Minigames.Fishing
         [Min(0)] public float fastFishNetDamageMultiplier = 1, expertFishNetDamageMultiplier = 1, legendFishNetDamageMultiplier = 1;
         [Min(0)] public float badTapNetDamage=.012f;
         [Min(0)] public float replacementSeconds=6;
+        [Min(.1f)] public float tornNetEscapeSeconds = .7f;
 
         public int FishingLeg(int fishCaught)
         {

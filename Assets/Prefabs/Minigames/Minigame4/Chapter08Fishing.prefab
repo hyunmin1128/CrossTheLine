@@ -6551,6 +6551,15 @@ MonoBehaviour:
   fishLostSound: {fileID: 8300000, guid: 4a89aa2489b9ee541ac172f7258f8503, type: 3}
   haulSound: {fileID: 8300000, guid: ab27a565ed573864bb527efb2071592c, type: 3}
   ropeSound: {fileID: 8300000, guid: 39b0fec70fee43b49b27dcc66cfcee20, type: 3}
+  normalBiteVolume: 0.4
+  legendBiteVolume: 0.4
+  fishLostVolume: 0.4
+  haulVolume: 0.4
+  ropeVolume: 0.28
+  caughtFishNetPosition: {x: 0.68, y: 0.3}
+  fishInNetSize: {x: 168, y: 92}
+  tornNetPullingFrame: {fileID: 21300000, guid: 844ab7c20fffc104081a17554a599dc8, type: 3}
+  tornNetGapPosition: {x: 0.665, y: 0.32}
 --- !u!1 &6373494305044517381
 GameObject:
   m_ObjectHideFlags: 0

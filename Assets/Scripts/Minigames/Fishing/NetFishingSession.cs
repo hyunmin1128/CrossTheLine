@@ -7,7 +7,7 @@ namespace CrossTheLine.Minigames.Fishing
     // The same simulation is used by live input and seeded balance tests.
     public sealed class NetFishingSession
     {
-        public enum Phase { Introduction, Exploring, Casting, Waiting, Bite, Fighting, Result, Replacing, Complete }
+        public enum Phase { Introduction, Exploring, Casting, Waiting, Bite, Fighting, Result, Replacing, Complete, CatchReveal, BitePull, TornNetEscape }
         readonly NetFishingSettings settings;
         readonly System.Random random;
         public Phase State { get; private set; }=Phase.Introduction;
@@ -121,7 +121,10 @@ namespace CrossTheLine.Minigames.Fishing
                         ResultMessage = "Missed the bite. The fish got away.";
                         Change(Phase.Result);
                     }
-                    else if (advance)
+                    else if (advance) Change(Phase.BitePull);
+                    break;
+                case Phase.BitePull:
+                    if (PhaseTime >= Mathf.Max(.1f, settings.bitePullSeconds))
                     {
                         Zone=Fish=.5f;fishTarget=Range(.15f,.85f);retarget=0;Progress=settings.startingProgress;FightTime=0;tapClock=100;pendingZoneLift=0;
                         swimPatternStep=random.Next(SwimPatterns[0].Length);reverseSwimPattern=random.Next(2)==0;
@@ -130,8 +133,14 @@ namespace CrossTheLine.Minigames.Fishing
                     }
                     break;
                 case Phase.Fighting:Fight(dt,tap);break;
+                case Phase.CatchReveal:
+                    if (PhaseTime >= Mathf.Max(.1f, settings.catchRevealSeconds)) Change(Phase.Result);
+                    break;
                 case Phase.Result:
                     if (advance) Change(FishCaught >= settings.goalFish ? Phase.Complete : Phase.Exploring);
+                    break;
+                case Phase.TornNetEscape:
+                    if (PhaseTime >= Mathf.Max(.1f, settings.tornNetEscapeSeconds)) Change(Phase.Replacing);
                     break;
                 case Phase.Replacing:
                     if (PhaseTime >= settings.replacementSeconds && advance)
@@ -145,7 +154,7 @@ namespace CrossTheLine.Minigames.Fishing
         internal void RestoreNetForTesting()
         {
             Integrity = 1;
-            if (State == Phase.Replacing) Change(Phase.Exploring);
+            if (State == Phase.Replacing || State == Phase.TornNetEscape) Change(Phase.Exploring);
         }
 
         void Fight(float dt,bool tap)
@@ -183,7 +192,7 @@ namespace CrossTheLine.Minigames.Fishing
                 Integrity -= damage;
             }
             Progress=Mathf.Clamp(Progress,0,ProgressRequired);Integrity=Mathf.Clamp01(Integrity);
-            if(Integrity<=0){BrokenNets++;ResultMessage="Your net tore. Replacing it…";Change(Phase.Replacing);}
+            if(Integrity<=0){BrokenNets++;ResultMessage="Your net tore. Replacing it…";Change(Phase.TornNetEscape);}
             else if(Progress>=ProgressRequired)
             {
                 var reward = ExpertFish ? settings.expertCatchReward : FastFish ? settings.fastCatchReward : new Vector2Int(settings.minimumCatch,settings.maximumCatch);
@@ -194,7 +203,7 @@ namespace CrossTheLine.Minigames.Fishing
                 catchesByFish[StatisticsIndex] = CatchCount(StatisticsIndex) + 1;
                 ReachedMilestone = JourneyLeg > previousLeg && FishCaught < settings.goalFish;
                 ResultMessage=IsLegend?$"Legendary catch! +{LastCatch} fish":$"Catch: +{LastCatch} fish";
-                Change(Phase.Result);
+                Change(Phase.CatchReveal);
             }
             else if(Progress<=0)
             {
