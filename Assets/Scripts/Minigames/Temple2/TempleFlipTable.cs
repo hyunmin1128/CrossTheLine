@@ -10,10 +10,20 @@ namespace CrossTheLine.Minigames.Temple2
         public bool Overturned { get; private set; }
         internal readonly List<SpriteRenderer> Money = new();
         internal TempleTableMerchant Merchant;
+        internal int Kind, Role;
+        internal bool AbilityUsed;
+        internal GameObject Marker;
+
+        public void SetLift(float progress, bool facingLeft, float maxAngle)
+        {
+            float angle = Mathf.Clamp01(progress) * maxAngle * (facingLeft ? 1 : -1);
+            transform.localRotation = Quaternion.Euler(0, 0, angle);
+        }
 
         public void ResetTable()
         {
             Overturned = false;
+            transform.localRotation = Quaternion.identity;
             artwork.flipX = false;
             ShowFrame(0);
         }
@@ -27,6 +37,7 @@ namespace CrossTheLine.Minigames.Temple2
         public void FinishFlip()
         {
             Overturned = true;
+            transform.localRotation = Quaternion.identity;
             ShowFrame(flipFrames.Length - 1);
         }
     }
