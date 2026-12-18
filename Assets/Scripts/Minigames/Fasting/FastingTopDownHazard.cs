@@ -51,6 +51,9 @@ namespace CrossTheLine.Minigames
         bool OverlapsView(Camera camera)
         {
             float hh=camera.orthographicSize,hw=hh*camera.aspect;var p=camera.transform.position;var b=body.bounds;
+            if (kind == Kind.Pillar)
+                return Mathf.Abs(CollisionCenter.x - p.x) <= hw + size.x * .5f &&
+                    Mathf.Abs(CollisionCenter.y - p.y) <= hh;
             return b.max.x >= p.x-hw && b.min.x <= p.x+hw && b.max.y >= p.y-hh && b.min.y <= p.y+hh;
         }
 
@@ -138,6 +141,12 @@ namespace CrossTheLine.Minigames
                     float radius=new Vector2(Mathf.Abs(bounds.center.x)+bounds.extents.x,Mathf.Abs(bounds.center.y)+bounds.extents.y).magnitude;
                     bounds=new Bounds(Vector3.zero,new Vector3(radius*2,radius*2,0));
                 }
+                if (kind == Kind.Pillar)
+                {
+                    Vector3 scale = visualReady ? baseBodyScale : body.transform.localScale;
+                    Vector3 dimensions = Vector3.Scale(bounds.size, scale);
+                    return new Bounds(transform.position + Vector3.up * dimensions.y * .5f, dimensions);
+                }
                 var worldBounds=WorldBounds(body.transform,bounds);
                 if(secondBody)worldBounds.Encapsulate(WorldBounds(secondBody.transform,bounds));
                 return worldBounds;
@@ -163,6 +172,16 @@ namespace CrossTheLine.Minigames
         [Min(0)] public float riseTriggerDistance;
         [Min(0)] public float riseStartDepth;
         [Min(0)] public int firstHarmfulRiseFrame = 2;
+        [Header("Flame pillar")]
+        [SerializeField, Min(0f)] float pillarTriggerDistance = 3.6f;
+        [SerializeField, Min(.05f)] float pillarWarningSeconds = .7f;
+        [SerializeField, Min(.05f)] float pillarRiseSeconds = .15f;
+        [SerializeField, Min(.05f)] float pillarBurnSeconds = 1.2f;
+        [SerializeField, Min(.05f)] float pillarFadeSeconds = .4f;
+        public bool PillarEruptedThisStep { get; private set; }
+        public bool PillarFinished { get; private set; }
+        bool pillarTriggered, pillarErupted;
+        SpriteRenderer[] pillarEmbers;
         bool riseStarted;
         public bool RiseHitConsumed { get; private set; }
         public void ConsumeRiseHit() => RiseHitConsumed = true;
@@ -283,7 +302,102 @@ namespace CrossTheLine.Minigames
             if(artworkCenter!=Vector2.zero)body.transform.localPosition=bodyLaneOffset-(kind==Kind.Wall?body.transform.localRotation:Quaternion.identity)*(Vector3.Scale(artworkCenter,baseBodyScale)*ApproachScale);
             if(secondBody)secondBody.transform.localScale=baseBodyScale*ApproachScale;
             if(secondBody&&artworkCenter!=Vector2.zero)secondBody.transform.localPosition=secondLaneOffset-(Vector3)artworkCenter*(baseBodyScale.x*ApproachScale);
+            if (kind == Kind.Pillar) SetPillarHeight(1f);
         }
+
+        void SetPillarHeight(float height)
+        {
+            if (!body.sprite) return;
+            Vector3 scale = baseBodyScale;
+            scale.y *= height;
+            body.transform.localScale = scale;
+            Bounds bounds = body.sprite.bounds;
+            body.transform.localPosition = bodyLaneOffset - Vector3.Scale(
+                new Vector3(artworkCenter.x, bounds.min.y, 0f), scale);
+        }
+
+        bool AdvancePillar(float dt, Vector2 player)
+        {
+            PillarEruptedThisStep = false;
+            body.enabled = true;
+            if (!pillarTriggered && visibleSeconds > 0f && CollisionCenter.y - player.y <= pillarTriggerDistance)
+                pillarTriggered = true;
+            if (pillarTriggered) phase += dt;
+
+            float riseStart = pillarWarningSeconds;
+            float burnStart = riseStart + pillarRiseSeconds;
+            float fadeStart = burnStart + pillarBurnSeconds;
+            float end = fadeStart + pillarFadeSeconds;
+            if (!pillarTriggered || phase < riseStart)
+            {
+                float pulse = pillarTriggered ? Mathf.PingPong(phase * 8f, 1f) : 0f;
+                body.color = new Color(1f, .26f + .38f * pulse, .08f, .7f + .3f * pulse);
+                SetPillarHeight(.07f + .06f * pulse);
+                return false;
+            }
+
+            if (!pillarErupted)
+            {
+                pillarErupted = true;
+                PillarEruptedThisStep = true;
+            }
+            if (animationFrames != null && animationFrames.Length > 0)
+            {
+                int frame = Mathf.FloorToInt(Mathf.Max(0f, phase - riseStart) * framesPerSecond) % animationFrames.Length;
+                body.sprite = animationFrames[frame];
+            }
+            body.color = Color.white;
+            if (phase < burnStart)
+            {
+                float rise = Mathf.InverseLerp(riseStart, burnStart, phase);
+                SetPillarHeight(Mathf.Lerp(.07f, 1f, 1f - (1f - rise) * (1f - rise)));
+                return false;
+            }
+            if (phase < fadeStart)
+            {
+                SetPillarHeight(1f);
+                return !RiseHitConsumed;
+            }
+
+            float fade = Mathf.InverseLerp(fadeStart, end, phase);
+            SetPillarHeight(Mathf.Lerp(1f, .08f, fade));
+            body.color = new Color(1f, .64f, .25f, 1f - fade);
+            UpdatePillarEmbers(fade);
+            if (phase >= end)
+            {
+                PillarFinished = true;
+                spent = true;
+                gameObject.SetActive(false);
+            }
+            return false;
+        }
+
+        void UpdatePillarEmbers(float progress)
+        {
+            if (pillarEmbers == null)
+            {
+                pillarEmbers = new SpriteRenderer[4];
+                for (int i = 0; i < pillarEmbers.Length; i++)
+                {
+                    var ember = new GameObject("Flame Ember").AddComponent<SpriteRenderer>();
+                    ember.transform.SetParent(transform, false);
+                    ember.sprite = body.sprite;
+                    ember.sharedMaterial = body.sharedMaterial;
+                    ember.sortingLayerID = body.sortingLayerID;
+                    ember.sortingOrder = body.sortingOrder + 1;
+                    ember.transform.localScale = Vector3.one * (.085f / Mathf.Max(ember.sprite.bounds.size.y, .01f));
+                    pillarEmbers[i] = ember;
+                }
+            }
+            for (int i = 0; i < pillarEmbers.Length; i++)
+            {
+                float side = (i - 1.5f) / 1.5f;
+                var ember = pillarEmbers[i];
+                ember.transform.localPosition = new Vector3(side * (.16f + progress * .5f), .25f + progress * (.55f + .12f * i));
+                ember.color = new Color(.75f, .32f, .09f, 1f - progress);
+            }
+        }
+
         public bool Advance(float dt,Vector2 from,Vector2 to,out float time)
         {
             time=0;if(spent)return false;
@@ -318,22 +432,35 @@ namespace CrossTheLine.Minigames
                 from=Vector2.Lerp(from,to,fullStep>0?Mathf.Clamp01(1-dt/fullStep):0);
             }
             else if(warning>0){float before=warning;warning-=dt;body.enabled=true;if(secondBody)secondBody.enabled=true;if(warning>0)return false;from=Vector2.Lerp(from,to,Mathf.Clamp01(before/dt));dt=Mathf.Max(0,dt-before);}
-            if (riseTriggerDistance > 0 && !riseStarted)
-                riseStarted = CollisionCenter.y - to.y <= riseTriggerDistance;
-            if (riseTriggerDistance <= 0 || riseStarted) phase += dt;
-            lifetime -= dt;
-            if(reaperSweep)reaperSweep.AdvanceVisual(phase);
-            if(animationFrames!=null&&animationFrames.Length>0){int frame=Mathf.FloorToInt(phase*framesPerSecond);if(riseTriggerDistance>0)frame=Mathf.Min(frame,animationFrames.Length-1);else frame%=animationFrames.Length;body.sprite=animationFrames[frame];if(secondBody){secondBody.sprite=body.sprite;secondBody.flipX=body.flipX;}}
-            if (riseTriggerDistance > 0 && animationFrames != null && animationFrames.Length > 1)
+            bool pillar = kind == Kind.Pillar;
+            if (pillar)
             {
-                float progress = Mathf.Clamp01(phase * framesPerSecond / (animationFrames.Length - 1));
-                Vector3 rest = bodyLaneOffset - Vector3.Scale(artworkCenter, body.transform.localScale);
-                body.transform.localPosition = rest + Vector3.down * (riseStartDepth * (1-progress));
+                lifetime -= dt;
+                if (!AdvancePillar(dt, to) || lifetime <= 0f)
+                {
+                    if (lifetime <= 0f) { spent = true; gameObject.SetActive(false); }
+                    return false;
+                }
             }
-            if(lifetime<=0){spent=true;gameObject.SetActive(false);return false;}
-            bool damageWindowClosed=(kind==Kind.Pillar||kind==Kind.Crack)&&phase%2>1.1f;
-            body.enabled=true;if(secondBody)secondBody.enabled=true;if(damageWindowClosed)return false;
-            if (riseTriggerDistance > 0 && (RiseHitConsumed || !riseStarted || phase * framesPerSecond < firstHarmfulRiseFrame)) return false;
+            else
+            {
+                if (riseTriggerDistance > 0 && !riseStarted)
+                    riseStarted = CollisionCenter.y - to.y <= riseTriggerDistance;
+                if (riseTriggerDistance <= 0 || riseStarted) phase += dt;
+                lifetime -= dt;
+                if(reaperSweep)reaperSweep.AdvanceVisual(phase);
+                if(animationFrames!=null&&animationFrames.Length>0){int frame=Mathf.FloorToInt(phase*framesPerSecond);if(riseTriggerDistance>0)frame=Mathf.Min(frame,animationFrames.Length-1);else frame%=animationFrames.Length;body.sprite=animationFrames[frame];if(secondBody){secondBody.sprite=body.sprite;secondBody.flipX=body.flipX;}}
+                if (riseTriggerDistance > 0 && animationFrames != null && animationFrames.Length > 1)
+                {
+                    float progress = Mathf.Clamp01(phase * framesPerSecond / (animationFrames.Length - 1));
+                    Vector3 rest = bodyLaneOffset - Vector3.Scale(artworkCenter, body.transform.localScale);
+                    body.transform.localPosition = rest + Vector3.down * (riseStartDepth * (1-progress));
+                }
+                if(lifetime<=0){spent=true;gameObject.SetActive(false);return false;}
+                bool damageWindowClosed=kind==Kind.Crack&&phase%2>1.1f;
+                body.enabled=true;if(secondBody)secondBody.enabled=true;if(damageWindowClosed)return false;
+                if (riseTriggerDistance > 0 && (RiseHitConsumed || !riseStarted || phase * framesPerSecond < firstHarmfulRiseFrame)) return false;
+            }
             if(kind==Kind.Rock&&rotateRollingRock)body.transform.localRotation=Quaternion.Euler(0,0,(Mathf.FloorToInt(phase*10)%4)*90);
             // Speed surges stay on the authored path, preserving the reserved escape lane.
             float surge=!scrollOnly&&(kind==Kind.Rock||kind==Kind.Sand)?1+.18f*Mathf.Sin(phase*5+transform.position.x*.2f):1;

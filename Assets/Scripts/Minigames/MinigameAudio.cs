@@ -17,13 +17,15 @@ namespace CrossTheLine.Minigames
             this.template = template;
         }
 
-        public void SetEffectLoop(AudioClip clip, float volume = .3f) =>
-            SetLoop(ref effectLoop, clip, volume);
+        public void SetEffectLoop(AudioClip clip, float volume = .3f,
+            float fadeIn = MinigameFadeVoice.AtmosphereFadeIn, float fadeOut = MinigameFadeVoice.AtmosphereFadeOut) =>
+            SetLoop(ref effectLoop, clip, volume, fadeIn, fadeOut);
 
         public void SetMusic(AudioClip clip, float volume = .3f) =>
             SetLoop(ref music, clip, volume);
 
-        void SetLoop(ref MinigameFadeVoice voice, AudioClip clip, float volume)
+        void SetLoop(ref MinigameFadeVoice voice, AudioClip clip, float volume,
+            float fadeIn = MinigameFadeVoice.AtmosphereFadeIn, float fadeOut = MinigameFadeVoice.AtmosphereFadeOut)
         {
             if (voice && voice.Active && voice.Source.clip == clip)
             {
@@ -31,11 +33,11 @@ namespace CrossTheLine.Minigames
                 return;
             }
 
-            if (voice) voice.FadeOut(MinigameFadeVoice.AtmosphereFadeOut);
+            if (voice) voice.FadeOut(fadeOut);
             voice = null;
             if (!clip) return;
             voice = BorrowVoice();
-            voice.Play(clip, volume, loop: true, fadeIn: MinigameFadeVoice.AtmosphereFadeIn);
+            voice.Play(clip, volume, loop: true, fadeIn: fadeIn);
         }
 
         public void PlayEffect(AudioClip clip, float volume = .65f)
@@ -68,13 +70,13 @@ namespace CrossTheLine.Minigames
             cue.Play(clip, volume, scheduledTime: start, limit: maximumSeconds);
         }
 
-        public void SetPhaseAudio(AudioClip clip, float volume = .4f)
+        public void SetPhaseAudio(AudioClip clip, float volume = .4f, float fadeIn = .22f, float fadeOut = .4f)
         {
-            if (phaseAudio) phaseAudio.FadeOut(.4f);
+            if (phaseAudio) phaseAudio.FadeOut(fadeOut);
             phaseAudio = null;
             if (!clip) return;
             phaseAudio = BorrowVoice();
-            phaseAudio.Play(clip, volume, fadeIn: .22f, fadeOut: .4f);
+            phaseAudio.Play(clip, volume, fadeIn: fadeIn, fadeOut: fadeOut);
         }
 
         public void SetPaused(bool paused)

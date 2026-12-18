@@ -47,6 +47,8 @@ namespace CrossTheLine.Minigames
 
         void OnDisable()
         {
+            pillarShakeRemaining = 0f;
+            if (gameCamera) gameCamera.ResetWorldToCameraMatrix();
             if (prayerAudio) prayerAudio.Stop();
             prayerFadeStart = prayerFadeTarget = prayerFadeElapsed = 0;
             audioPlayback?.Stop();
@@ -201,7 +203,8 @@ namespace CrossTheLine.Minigames
             UpdateStageMusic();
             Refresh();
         }
-        void ClearHazards(){ReleaseCarryingBat();foreach(var h in hazards)if(h)Destroy(h.gameObject);hazards.Clear();}
+        float pillarShakeRemaining;
+        void ClearHazards(){ReleaseCarryingBat();foreach(var h in hazards)if(h)Destroy(h.gameObject);hazards.Clear();pillarShakeRemaining=0;if(gameCamera)gameCamera.ResetWorldToCameraMatrix();}
         void ResetState(){lastMazePage=-1;audioPlayback?.SetEffectLoop(null);ResetBalance();if(caveVisionMask)caveVisionMask.Clear();thornSlow=0;ResetRunStatistics();if(endingView)endingView.gameObject.SetActive(false);if(hitVignette)hitVignette.Clear();prayerHeldFor=0;grace=0;RefreshInvulnerability();if(screenHitFeedback)screenHitFeedback.Clear();if(hitFeedback)hitFeedback.Clear();ClearHazards();StageIndex=0;ApplyStageConfiguration();Health=settings.maximumHealth;Prayer=0;Elapsed=0;ResetShields();HasWater=true;Complete=false;failed=false;Praying=false;restart=0;flames=0;waveNumber=0;buff=fever=grace=slow=root=prayerLock=vision=swap=waterGrace=0;waterBoost=reverse=0;wave=2;Message="WASD 이동 · Space 기도 · E 수통";resultPanel.SetActive(false);player.position=Vector3.zero;ApplyStage(true);}
         void Update()
         {
@@ -275,6 +278,7 @@ namespace CrossTheLine.Minigames
         public void Tick(float dt,Vector2 direction,bool legacyPrayerInput=false)
         {
             if(!Running)return;dt=Mathf.Clamp(dt,0,.1f);Elapsed+=dt;CurrentBalance.seconds+=dt;grace=Mathf.Max(0,grace-dt);RefreshInvulnerability();
+            pillarShakeRemaining = Mathf.Max(0f, pillarShakeRemaining - dt);
             if(caveVisionMask)caveVisionMask.Advance(dt);if(failed)return;
             if (swap > 0) { AdvanceStageBlink(dt); return; }
             thornSlow=Mathf.Max(0,thornSlow-dt);slow=Mathf.Max(0,slow-dt);root=Mathf.Max(0,root-dt);prayerLock=Mathf.Max(0,prayerLock-dt);vision=Mathf.Max(0,vision-dt);buff=Mathf.Max(0,buff-dt);waterGrace=Mathf.Max(0,waterGrace-dt);waterNotice=Mathf.Max(0,waterNotice-dt);waterBoost=Mathf.Max(0,waterBoost-dt);reverse=Mathf.Max(0,reverse-dt);if(reverse>0)direction=-direction;
@@ -327,7 +331,52 @@ namespace CrossTheLine.Minigames
                 if(e.kind==FastingTopDownEntity.Kind.Water){if(StageIndex<3&&!HasWater){HasWater=true;waterGrace=waterRefillProtectionSeconds;e.SetUsed(true);AudioPlayback.PlayEffect(getItem);CurrentBalance.pickups[(int)e.kind]++;Message="수통 충전 · 이 우물은 사용 완료";}}
                 else Collect(e);
             }
-            for(int i=hazards.Count-1;i>=0;i--){var h=hazards[i];if(!h){hazards.RemoveAt(i);continue;}h.UpdateApproach(to);if(h.TrackVisibility(gameCamera,dt))PlayHazardAppearance(h);bool contact=h.Advance(dt,from,to,out var entry);if(contact&&h.ReadyToHit&&!(StageIndex==2&&h.kind==FastingTopDownHazard.Kind.Wall)){int shieldsBefore=ShieldCount;bool damaged=TryDamage(h.kind.ToString(),h);if(damaged&&Running&&h.kind==FastingTopDownHazard.Kind.Bat){ApplyEffect(h.kind);BeginBatCarry(h);hazards.RemoveAt(i);continue;}if(damaged||ShieldCount<shieldsBefore){if(h.riseTriggerDistance>0)h.ConsumeRiseHit();else if(h.kind!=FastingTopDownHazard.Kind.Reaper&&(StageIndex!=2||h.kind!=FastingTopDownHazard.Kind.Wall)){h.spent=true;h.gameObject.SetActive(false);}if(damaged)ApplyEffect(h.kind);}}if(h.transform.position.y<cameraY-gameCamera.orthographicSize-3||SideHazardExited(h)){if(!h.spent&&!h.RiseHitConsumed)AvoidedHazards++;h.spent=true;h.gameObject.SetActive(false);}if(h.spent){Destroy(h.gameObject);hazards.RemoveAt(i);}}
+            for (int i = hazards.Count - 1; i >= 0; i--)
+            {
+                var h = hazards[i];
+                if (!h) { hazards.RemoveAt(i); continue; }
+                h.UpdateApproach(to);
+                if (h.TrackVisibility(gameCamera, dt)) PlayHazardAppearance(h);
+                bool contact = h.Advance(dt, from, to, out _);
+                if (h.PillarEruptedThisStep)
+                {
+                    if (pillarShakeRemaining <= 0f)
+                        AudioPlayback.PlayCue(h.hitSound, .24f, .28f, replace: false);
+                    pillarShakeRemaining = .13f;
+                }
+                if (contact && h.ReadyToHit && !(StageIndex == 2 && h.kind == FastingTopDownHazard.Kind.Wall))
+                {
+                    int shieldsBefore = ShieldCount;
+                    bool damaged = TryDamage(h.kind.ToString(), h);
+                    if (damaged && Running && h.kind == FastingTopDownHazard.Kind.Bat)
+                    {
+                        ApplyEffect(h.kind);
+                        BeginBatCarry(h);
+                        hazards.RemoveAt(i);
+                        continue;
+                    }
+                    if (damaged || ShieldCount < shieldsBefore)
+                    {
+                        if (h.riseTriggerDistance > 0 || h.kind == FastingTopDownHazard.Kind.Pillar)
+                            h.ConsumeRiseHit();
+                        else if (h.kind != FastingTopDownHazard.Kind.Reaper &&
+                            (StageIndex != 2 || h.kind != FastingTopDownHazard.Kind.Wall))
+                        {
+                            h.spent = true;
+                            h.gameObject.SetActive(false);
+                        }
+                        if (damaged) ApplyEffect(h.kind);
+                    }
+                }
+                if (h.PillarFinished && !h.RiseHitConsumed) AvoidedHazards++;
+                if (h.transform.position.y < cameraY - gameCamera.orthographicSize - 3 || SideHazardExited(h))
+                {
+                    if (!h.spent && !h.RiseHitConsumed) AvoidedHazards++;
+                    h.spent = true;
+                    h.gameObject.SetActive(false);
+                }
+                if (h.spent) { Destroy(h.gameObject); hazards.RemoveAt(i); }
+            }
             if (!TickCaveOpening(dt))
             {
                 if(encounterDirector)encounterDirector.Tick(dt);else{wave-=dt;if(wave<=0){SpawnWave();wave=settings.NextSpawnInterval(StageIndex);}}
@@ -749,7 +798,19 @@ namespace CrossTheLine.Minigames
             if(CanMove(desired)){player.position=desired;return;}
             for(float offset=.25f;offset<=2;offset+=.25f)foreach(int side in new[]{-1,1}){var alternate=new Vector2(Mathf.Clamp(p.x+side*offset,-6.7f,6.7f),y);if(CanMove(alternate)){player.position=alternate;return;}}
         }
-        void Follow(){gameCamera.transform.position=new Vector3(0,cameraY,-10);foreach(var lane in laneGuides)if(lane)lane.transform.position=new Vector3(lane.transform.position.x,cameraY,lane.transform.position.z);}
+        void Follow()
+        {
+            gameCamera.transform.position = new Vector3(0, cameraY, -10);
+            gameCamera.ResetWorldToCameraMatrix();
+            if (Running && pillarShakeRemaining > 0f)
+            {
+                float strength = pillarShakeRemaining / .13f;
+                float offset = Mathf.Sin(strength * Mathf.PI * 4f) * .055f * strength;
+                gameCamera.worldToCameraMatrix = gameCamera.worldToCameraMatrix * Matrix4x4.Translate(Vector3.right * offset);
+            }
+            foreach (var lane in laneGuides)
+                if (lane) lane.transform.position = new Vector3(lane.transform.position.x, cameraY, lane.transform.position.z);
+        }
         public void Refresh(){if(!heading)return;int day=CurrentDay;heading.text=$"{settings.places[StageIndex]} · Day {day}/40";prayerFill.fillAmount=Mathf.Clamp01(Prayer/PrayerTarget);status.text="";items.text="";help.text="";RefreshHealthHearts();feet.color=new Color(1,1,1,.75f);float opacity=StageIndex>0&&vision>0&&!caveVisionMask?settings.visionOpacity:0;foreach(var p in visionPanels)p.color=new Color(.03f,.025f,.06f,opacity);float halfHeight=gameCamera.orthographicSize,halfWidth=halfHeight*gameCamera.aspect;Vector3 screen=gameCamera.orthographic?new Vector3(.5f+(player.position.x-gameCamera.transform.position.x)/(2*halfWidth),.5f+(player.position.y-gameCamera.transform.position.y)/(2*halfHeight)):gameCamera.WorldToViewportPoint(player.position);float cx=Mathf.Clamp01(screen.x),cy=Mathf.Clamp01(screen.y),halfX=.11f,halfY=.22f;if(caveVisionMask){var at=playerBody.bounds.center;caveVisionMask.Set(StageIndex>0&&vision>0?1:0,new Vector2(.5f+(at.x-gameCamera.transform.position.x)/(2*halfWidth),.5f+(at.y-gameCamera.transform.position.y)/(2*halfHeight)),gameCamera);}SetPanel(0,new Vector2(0,0),new Vector2(Mathf.Max(0,cx-halfX),1));SetPanel(1,new Vector2(Mathf.Min(1,cx+halfX),0),Vector2.one);SetPanel(2,new Vector2(cx-halfX,0),new Vector2(cx+halfX,Mathf.Max(0,cy-halfY)));SetPanel(3,new Vector2(cx-halfX,Mathf.Min(1,cy+halfY)),new Vector2(cx+halfX,1));}
         MaterialPropertyBlock flashProperties;
         void RefreshInvulnerability(){if(!playerBody)return;if(flashProperties==null)flashProperties=new MaterialPropertyBlock();playerBody.color=new Color(1,1,1,hitFeedback?hitFeedback.ArtworkOpacity:1);playerBody.GetPropertyBlock(flashProperties);flashProperties.SetFloat("_Flash",grace>0&&Mathf.FloorToInt(Elapsed*12)%2==0?1:0);playerBody.SetPropertyBlock(flashProperties);}

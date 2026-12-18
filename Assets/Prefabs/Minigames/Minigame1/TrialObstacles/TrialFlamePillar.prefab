@@ -79,6 +79,11 @@ MonoBehaviour:
   - {fileID: 8419057508136492535, guid: a4bf06ac415b98644a9b185ac5440606, type: 3}
   - {fileID: -1940200782610531305, guid: a4bf06ac415b98644a9b185ac5440606, type: 3}
   framesPerSecond: 8
+  pillarTriggerDistance: 3.6
+  pillarWarningSeconds: 0.7
+  pillarRiseSeconds: 0.15
+  pillarBurnSeconds: 1.2
+  pillarFadeSeconds: 0.4
   quicksandMaximumScale: 2
 --- !u!1 &3510062881541551669
 GameObject:

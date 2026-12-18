@@ -68,13 +68,13 @@ namespace CrossTheLine.Minigames.Fishing
         [SerializeField, Range(0,1)] float splashEffectVolume = .12f;
         [SerializeField, Range(0,1)] float bubbleEffectVolume = .16f;
         [SerializeField] AudioClip[] castSounds;
-        [SerializeField] AudioClip normalBiteSound, legendBiteSound, fishLostSound, haulSound, ropeSound;
+        [SerializeField] AudioClip normalBiteSound, legendBiteSound, fishLostSound, haulSound, gettingFishSound, ropeSound;
         [SerializeField, Range(0, 1)] float normalBiteVolume = .4f;
         [SerializeField, Range(0, 1)] float legendBiteVolume = .4f;
         [SerializeField, Range(0, 1)] float fishLostVolume = .4f;
         [SerializeField, Range(0, 1)] float haulVolume = .4f;
+        [SerializeField, Range(0, 1)] float gettingFishVolume = .4f;
         [SerializeField, Range(0, 1)] float ropeVolume = .28f;
-        float nextRopeSoundTime;
         MinigameAudio audioPlayback;
         MinigameAudio AudioPlayback => audioPlayback ??= new MinigameAudio(gameObject);
         int nextCastSound;
@@ -113,7 +113,7 @@ namespace CrossTheLine.Minigames.Fishing
             pullingAnimationTime=0;
             audioPlayback?.Stop();nextCastSound=0;Paused=false;ActiveSpot=0;ResetSpotTimer();boat.position=boatRest;previous=Session.State;Refresh();
         }
-        public void StartGame(){Session.Start();AudioPlayback.SetMusic(fishingMusic,fishingMusicVolume);Refresh();}
+        public void StartGame(){Session.Start();AudioPlayback.SetMusic(fishingMusic,fishingMusicVolume);UpdateFishingEffectLoop();Refresh();}
         public void TogglePause(){if(Session==null||Session.State==NetFishingSession.Phase.Introduction||Session.State==NetFishingSession.Phase.Complete)return;Paused=!Paused;audioPlayback?.SetPaused(Paused);Refresh();}
         void Update()
         {
@@ -300,11 +300,6 @@ namespace CrossTheLine.Minigames.Fishing
             if (tap && Session.State == NetFishingSession.Phase.Fighting)
             {
                 LastTapTime = Time.unscaledTime;
-                if (Session.FightTime >= nextRopeSoundTime)
-                {
-                    AudioPlayback.PlayEffect(ropeSound, ropeVolume);
-                    nextRopeSoundTime = Session.FightTime + (ropeSound ? ropeSound.length : 1f);
-                }
             }
             float integrityBefore = Session.Integrity;
             Session.Step(dt,tap,advance);
@@ -317,39 +312,53 @@ namespace CrossTheLine.Minigames.Fishing
                     ChooseNextSpot();
                 switch (Session.State)
                 {
-                    case NetFishingSession.Phase.Waiting:
-                        AudioPlayback.PlayEffect(splashSound, splashEffectVolume);
-                        AudioPlayback.SetPhaseAudio(bubbleSound, bubbleEffectVolume);
-                        break;
+                    case NetFishingSession.Phase.Casting:
                     case NetFishingSession.Phase.Bite:
-                        AudioPlayback.SetPhaseAudio(Session.IsLegend ? legendBiteSound : normalBiteSound, Session.IsLegend ? legendBiteVolume : normalBiteVolume);
-                        break;
                     case NetFishingSession.Phase.BitePull:
-                        AudioPlayback.SetPhaseAudio(null);
-                        AudioPlayback.PlayEffect(ropeSound, ropeVolume);
+                    case NetFishingSession.Phase.Waiting:
+                        AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
+                        if (Session.State == NetFishingSession.Phase.Waiting)
+                            AudioPlayback.PlayEffect(splashSound, splashEffectVolume);
                         break;
                     case NetFishingSession.Phase.Fighting:
                         pullingAnimationTime = 0;
-                        nextRopeSoundTime = 0;
+                        AudioPlayback.SetPhaseAudio(Session.IsLegend ? legendBiteSound : normalBiteSound,
+                            Session.IsLegend ? legendBiteVolume : normalBiteVolume, .05f, .1f);
                         break;
                     case NetFishingSession.Phase.CatchReveal:
-                        AudioPlayback.SetPhaseAudio(haulSound, haulVolume);
+                        AudioPlayback.SetPhaseAudio(haulSound, haulVolume, .03f, .1f);
                         break;
                     case NetFishingSession.Phase.Result:
-                    case NetFishingSession.Phase.TornNetEscape:
-                        AudioPlayback.SetPhaseAudio(fishLostSound, fishLostVolume);
+                        AudioPlayback.SetPhaseAudio(Session.LastCatch > 0 ? gettingFishSound : fishLostSound,
+                            Session.LastCatch > 0 ? gettingFishVolume : fishLostVolume, .03f, .1f);
                         break;
+                    case NetFishingSession.Phase.TornNetEscape:
+                        AudioPlayback.SetPhaseAudio(fishLostSound, fishLostVolume, .03f, .1f);
+                        break;
+                    case NetFishingSession.Phase.Replacing:
                     case NetFishingSession.Phase.Exploring:
-                        AudioPlayback.SetPhaseAudio(null);
+                        AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
                         break;
                     case NetFishingSession.Phase.Complete:
-                        AudioPlayback.SetPhaseAudio(null);
+                        AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
                         AudioPlayback.SetMusic(null);
                         break;
                 }
                 previous=Session.State;
             }
+            UpdateFishingEffectLoop();
             Refresh(dt);
+        }
+
+        void UpdateFishingEffectLoop()
+        {
+            var state = Session.State;
+            bool pulling = state == NetFishingSession.Phase.BitePull ||
+                (state == NetFishingSession.Phase.Fighting && Session.Inside);
+            bool bubbles = state is NetFishingSession.Phase.Exploring or NetFishingSession.Phase.Casting
+                or NetFishingSession.Phase.Waiting or NetFishingSession.Phase.Bite;
+            AudioPlayback.SetEffectLoop(pulling ? ropeSound : bubbles ? bubbleSound : null,
+                pulling ? ropeVolume : bubbleEffectVolume, .08f, .12f);
         }
         void ResetSpotTimer() => SpotSecondsRemaining = Mathf.Max(1f, settings.spotLifetimeSeconds);
 
