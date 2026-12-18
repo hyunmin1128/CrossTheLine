@@ -10,68 +10,47 @@ namespace CrossTheLine.Cana
         public CanaShop shop;
         public CanaRound round;
         public CanvasGroup fade;
-        public GameObject retryPrompt;
-        public GameObject yesHighlight, noHighlight;
         public CanaResultsScreen resultsScreen;
         public string titleScene = "TitleMenu";
         public string clearScene = "MainScene3";
-        public bool enableTestShopShortcut;
+        public bool enableTestShortcuts;
         [Min(.01f)] public float fadeSeconds = .45f;
         [Min(.01f)] public float slideSeconds = .42f;
         [Min(1)] public float slideDistance = 12;
         public bool IsTransitioning { get; private set; }
         bool handledDefeat;
-        bool choosingRetry;
-        bool retryYes;
+        GameOverMenu defeatMenu;
         float? previewTimeScale;
 
         void Update()
         {
             var keyboard = Keyboard.current;
-            if (enableTestShopShortcut && !IsTransitioning && resultsScreen && keyboard != null &&
-                (keyboard.digit7Key.wasPressedThisFrame || keyboard.numpad7Key.wasPressedThisFrame))
-            {
-                IsTransitioning = true;
-                StartCoroutine(PreviewResults());
-                return;
-            }
-            if (enableTestShopShortcut && !IsTransitioning && keyboard != null &&
-                (!round.Finished || shop.IsOpen) &&
-                (keyboard.digit8Key.wasPressedThisFrame || keyboard.numpad8Key.wasPressedThisFrame))
-                shop.upgrades.TestUnlocks = true;
+            if (!IsTransitioning && !shop.IsOpen && !round.Finished && keyboard != null &&
+                (keyboard.digit0Key.wasPressedThisFrame || keyboard.numpad0Key.wasPressedThisFrame))
+                round.ClearForTesting();
 
-            if (enableTestShopShortcut && !IsTransitioning && !shop.IsOpen && !round.Finished && keyboard != null)
-            {
-                if (keyboard.digit9Key.wasPressedThisFrame || keyboard.numpad9Key.wasPressedThisFrame)
-                    round.dissatisfaction.FailForTesting();
-                else if (keyboard.digit0Key.wasPressedThisFrame || keyboard.numpad0Key.wasPressedThisFrame)
-                    round.ClearForTesting();
-            }
             if (round.Cleared && !IsTransitioning)
             {
                 IsTransitioning = true;
                 StartCoroutine(LeaveAfterClear());
                 return;
             }
-            if (choosingRetry)
+            if (enableTestShortcuts && !IsTransitioning && resultsScreen && keyboard != null &&
+                (keyboard.digit7Key.wasPressedThisFrame || keyboard.numpad7Key.wasPressedThisFrame))
             {
-                ReadRetryInput();
+                IsTransitioning = true;
+                StartCoroutine(PreviewResults());
                 return;
             }
-            if (handledDefeat) return;
-            if (!round.dissatisfaction.IsGameOver)
-            {
-                if (enableTestShopShortcut && !IsTransitioning && keyboard?.tabKey.wasPressedThisFrame == true)
-                {
-                    if (shop.IsOpen) RestartRound();
-                    else
-                    {
-                        shop.OpenShop();
-                        CanaAudio.Play(CanaSound.StoreOpen);
-                    }
-                }
-                return;
-            }
+            if (enableTestShortcuts && !IsTransitioning && keyboard != null &&
+                (!round.Finished || shop.IsOpen) &&
+                (keyboard.digit8Key.wasPressedThisFrame || keyboard.numpad8Key.wasPressedThisFrame))
+                shop.upgrades.TestUnlocks = true;
+
+            if (enableTestShortcuts && !IsTransitioning && !shop.IsOpen && !round.Finished && keyboard != null &&
+                (keyboard.digit9Key.wasPressedThisFrame || keyboard.numpad9Key.wasPressedThisFrame))
+                round.dissatisfaction.FailForTesting();
+            if (handledDefeat || !round.dissatisfaction.IsGameOver) return;
             handledDefeat = true;
             CanaRunStats.Current.GameOvers++;
             IsTransitioning = true;
@@ -90,8 +69,9 @@ namespace CrossTheLine.Cana
                 yield return FadeTo(0);
                 yield return new WaitUntil(() => InteractionInput.ConfirmPressed(Keyboard.current));
             }
-            SceneSequenceLink.SkipAutomaticOnNextArrival(clearScene);
-            SceneFadeTransition.Load(clearScene, fadeSeconds);
+            string destination = Application.CanStreamedLevelBeLoaded(clearScene) ? clearScene : titleScene;
+            SceneSequenceLink.SkipAutomaticOnNextArrival(destination);
+            SceneFadeTransition.Load(destination, fadeSeconds);
         }
 
         IEnumerator PreviewResults()
@@ -132,47 +112,19 @@ namespace CrossTheLine.Cana
         IEnumerator ShowRetryPrompt()
         {
             CanaAudio.Play(CanaSound.GameOver);
-            yield return FadeTo(1);
             round.HideResult = true;
             if (round.result) round.result.gameObject.SetActive(false);
-            retryPrompt.SetActive(true);
-            SelectRetry(true);
+            yield return FadeTo(1);
+            defeatMenu = GameOverMenu.Open(() => StartCoroutine(ResolveRetry()));
             yield return FadeTo(0);
-            choosingRetry = true;
-        }
-
-        void ReadRetryInput()
-        {
-            var keyboard = Keyboard.current;
-            if (keyboard == null) return;
-            bool left = keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame;
-            bool right = keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame;
-            if (left != right && retryYes != left)
-            {
-                SelectRetry(left);
-                CanaAudio.Play(CanaSound.Pop);
-            }
-            if (!InteractionInput.ConfirmPressed(keyboard)) return;
-            choosingRetry = false;
-            StartCoroutine(ResolveRetry());
-        }
-
-        void SelectRetry(bool yes)
-        {
-            retryYes = yes;
-            yesHighlight.SetActive(yes);
-            noHighlight.SetActive(!yes);
+            if (defeatMenu) defeatMenu.EnableChoices();
         }
 
         IEnumerator ResolveRetry()
         {
             yield return FadeTo(1);
-            if (!retryYes)
-            {
-                yield return SceneManager.LoadSceneAsync(titleScene);
-                yield break;
-            }
-            retryPrompt.SetActive(false);
+            if (defeatMenu) defeatMenu.Close();
+            defeatMenu = null;
             shop.inventory.ClearRoundEffects();
             shop.player.ClearForShop();
             shop.inventory.spawner.ClearForShop();

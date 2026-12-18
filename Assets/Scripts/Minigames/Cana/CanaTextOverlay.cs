@@ -35,7 +35,7 @@ namespace CrossTheLine.Cana
         {
             if (labels.Contains(label)) return;
             label.CreateTarget(this);
-            labels.Add(label);
+            if (label.target) labels.Add(label);
         }
 
         private void LateUpdate()

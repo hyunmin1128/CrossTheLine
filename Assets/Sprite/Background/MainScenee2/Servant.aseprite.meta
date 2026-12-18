@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: f9f4fbb29c676c04cb15184a8a370b10
+guid: 6ff92298aaa984477af697e997a09c68
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -127,9 +127,9 @@ ScriptedImporter:
     tessellationDetail: 0
     uvTransform: {x: 0, y: 0}
   animatedSpriteImportData:
-  - name: RealPhilip
+  - name: Servant
     originalName: 
-    pivot: {x: 0.30434784, y: 0}
+    pivot: {x: 0.5, y: -0.03508772}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,9 +137,9 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 46
+      width: 30
       height: 57
-    spriteID: 8734000feebfb7b4b927ad75d7e1c8e9
+    spriteID: b5679e844f98443efb197edeb053c445
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -147,121 +147,31 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 4}
-  - name: Frame_1
-    originalName: 
-    pivot: {x: 0.30434784, y: 0}
-    alignment: 9
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 58
-      y: 4
-      width: 46
-      height: 56
-    spriteID: 7c9706a4f388a8843bb89440caf3f623
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 58, y: 4}
-  - name: Frame_2
-    originalName: 
-    pivot: {x: 0.30434784, y: 0}
-    alignment: 9
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 4
-      y: 69
-      width: 46
-      height: 55
-    spriteID: ed2301bb7945bbb40be08a0a83018579
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 4, y: 69}
-  - name: Frame_3
-    originalName: 
-    pivot: {x: 0.30434784, y: 0}
-    alignment: 9
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 58
-      y: 68
-      width: 46
-      height: 56
-    spriteID: 656a02cd91e376d468cf015db1635af5
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 58, y: 68}
+    uvTransform: {x: -13, y: 2}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
   - layerIndex: 0
     uuid:
-      value0: 3013475902
+      value0: 2310272809
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: RealPhilip
+    name: Servant
     layerFlags: 0
     layerType: 0
     blendMode: 0
     cells:
-    - name: Frame_0
+    - name: Servant
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
-        x: 18
+        x: 0
         y: 0
-        width: 46
-        height: 57
-      spriteId: 8734000feebfb7b4b927ad75d7e1c8e9
-    - name: Frame_1
-      frameIndex: 1
-      additiveSortOrder: 0
-      cellRect:
-        x: 18
-        y: 0
-        width: 46
-        height: 56
-      spriteId: 7c9706a4f388a8843bb89440caf3f623
-    - name: Frame_2
-      frameIndex: 2
-      additiveSortOrder: 0
-      cellRect:
-        x: 18
-        y: 0
-        width: 46
-        height: 55
-      spriteId: ed2301bb7945bbb40be08a0a83018579
-    - name: Frame_3
-      frameIndex: 3
-      additiveSortOrder: 0
-      cellRect:
-        x: 18
-        y: 0
-        width: 46
-        height: 56
-      spriteId: 656a02cd91e376d468cf015db1635af5
+        width: 64
+        height: 64
+      spriteId: b5679e844f98443efb197edeb053c445
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -270,5 +180,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 128, y: 128}
+  previousTextureSize: {x: 64, y: 128}
   canvasSize: {x: 64, y: 64}

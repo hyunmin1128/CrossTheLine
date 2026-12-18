@@ -55,7 +55,8 @@ public class HomeSpeechBubble : UnityEngine.UI.MaskableGraphic
         SetVerticesDirty();
     }
 
-    public static HomeDialogueUI Create(HomeDialogueUI template, Transform owner, Vector3 position)
+    public static HomeDialogueUI Create(HomeDialogueUI template, Transform owner, Vector3 position,
+        TMP_FontAsset fontOverride = null)
     {
         var root = new GameObject("MonologueBubble", typeof(RectTransform), typeof(Canvas));
         root.transform.SetParent(owner, false);
@@ -74,8 +75,8 @@ public class HomeSpeechBubble : UnityEngine.UI.MaskableGraphic
         var label = new GameObject("MonologueText", typeof(RectTransform), typeof(TextMeshProUGUI));
         label.transform.SetParent(body.transform, false);
         var text = label.GetComponent<TextMeshProUGUI>();
-        text.font = template.dialogueText.font;
-        text.fontSharedMaterial = template.dialogueText.fontSharedMaterial;
+        text.font = fontOverride ? fontOverride : template.dialogueText.font;
+        text.fontSharedMaterial = fontOverride ? fontOverride.material : template.dialogueText.fontSharedMaterial;
         text.fontSize = template.monologueFontSize;
         text.color = Color.black;
         text.alignment = TextAlignmentOptions.Center;

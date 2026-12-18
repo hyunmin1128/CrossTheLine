@@ -865,11 +865,23 @@ MonoBehaviour:
   prompt: '[E]
 
     Talk'
+  localizedPrompt:
+    m_TableReference:
+      m_TableCollectionName: Dialogue
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ui.interaction.talk
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   sceneName: MainScene1
   sceneEnterSound: {fileID: 0}
   sceneFadeSeconds: 0
   lines:
-  - onFinished:
+  - onStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
@@ -877,7 +889,10 @@ MonoBehaviour:
     speakerNameYOffset: 0
     localizationKey: home.mary.dialogue.01
     content: My son, where are you going?
-  - onFinished:
+  - onStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
@@ -885,7 +900,10 @@ MonoBehaviour:
     speakerNameYOffset: 0
     localizationKey: home.mary.dialogue.02
     content: The time has come for me to cross the line.
-  - onFinished:
+  - onStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
@@ -893,7 +911,10 @@ MonoBehaviour:
     speakerNameYOffset: 0
     localizationKey: home.mary.dialogue.03
     content: So, the day has finally come...
-  - onFinished:
+  - onStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
@@ -901,9 +922,15 @@ MonoBehaviour:
     speakerNameYOffset: 0
     localizationKey: home.mary.dialogue.04
     content: Peace be with you, Mother.
+  onDialogueStarted:
+    m_PersistentCalls:
+      m_Calls: []
   textBlip: {fileID: 0}
   afterDialogue:
-  - onFinished:
+  - onStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
@@ -917,6 +944,9 @@ MonoBehaviour:
   promptText: {fileID: 1706135543}
   bobHeight: 0.12
   bobSpeed: 2.5
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &547174494
 GameObject:
   m_ObjectHideFlags: 0
@@ -1075,11 +1105,23 @@ MonoBehaviour:
   prompt: '[E]
 
     Enter'
+  localizedPrompt:
+    m_TableReference:
+      m_TableCollectionName: Dialogue
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ui.interaction.enter
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   sceneName: MainScene1
   sceneEnterSound: {fileID: 8300000, guid: 7e65a8b8c2aa14f209e9212a071b3248, type: 3}
   sceneFadeSeconds: 0.65
   lines:
-  - onFinished:
+  - onStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
@@ -1087,9 +1129,15 @@ MonoBehaviour:
     speakerNameYOffset: 0
     localizationKey: 
     content: Hello, Jesus.
+  onDialogueStarted:
+    m_PersistentCalls:
+      m_Calls: []
   textBlip: {fileID: 0}
   afterDialogue:
-  - onFinished:
+  - onStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onFinished:
       m_PersistentCalls:
         m_Calls: []
     portrait: {fileID: 0}
@@ -1103,6 +1151,9 @@ MonoBehaviour:
   promptText: {fileID: 1204187086}
   bobHeight: 0.12
   bobSpeed: 2.5
+  references:
+    version: 2
+    RefIds: []
 --- !u!1001 &736973014
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1739,8 +1790,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 63.33368
-  m_fontSizeBase: 63.33368
+  m_fontSize: 12
+  m_fontSizeBase: 12
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 38.000206
@@ -1845,7 +1896,7 @@ RectTransform:
   m_GameObject: {fileID: 1204187085}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.048479296, y: 0.026707187, z: 1}
+  m_LocalScale: {x: 0.48479295, y: 0.26707187, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 547174496}
@@ -1853,7 +1904,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0.67270064}
-  m_SizeDelta: {x: 28, y: 6}
+  m_SizeDelta: {x: 4, y: 2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1228215582
 GameObject:
@@ -2246,8 +2297,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 63.33368
-  m_fontSizeBase: 63.33368
+  m_fontSize: 12
+  m_fontSizeBase: 12
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 38.000206
@@ -2352,7 +2403,7 @@ RectTransform:
   m_GameObject: {fileID: 1706135542}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.1, y: 0.1, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 492081549}
@@ -2360,7 +2411,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 4.48}
-  m_SizeDelta: {x: 28, y: 6}
+  m_SizeDelta: {x: 4, y: 2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1927217957
 GameObject:
@@ -2486,6 +2537,9 @@ MonoBehaviour:
   continueArrow: {fileID: 461248986}
   pointerScaleAt540p: 3
   preview:
+    onStarted:
+      m_PersistentCalls:
+        m_Calls: []
     onFinished:
       m_PersistentCalls:
         m_Calls: []
@@ -2494,6 +2548,7 @@ MonoBehaviour:
     speakerNameYOffset: 0
     localizationKey: 
     content: My son, where are you going?
+  defaultJesusPortrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
   noPortraitTextShift: 640
   portraitLayoutConfigured: 1
   speakerPortraitPosition: {x: 0, y: 0}
@@ -2504,7 +2559,7 @@ MonoBehaviour:
   arrowBobPeriod: 1
   arrowBobPixels: 2
   bubbleTexture: {fileID: 2800000, guid: 256ae1c9964af4c88b744f0b99c83a62, type: 3}
-  monologueFontSize: 16.88898
+  monologueFontSize: 12.44449
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

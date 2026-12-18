@@ -6,7 +6,7 @@ namespace CrossTheLine.Cana
     public sealed class CanaShopTestReset : MonoBehaviour
     {
         public bool resetOnStart = true;
-        public int startingGold = 500000;
+        [Min(0)] public int startingGold;
         public bool preserveGold = true;
         public bool resetStaffAndServeProgress = true;
         internal static bool PreserveNextRound;

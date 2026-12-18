@@ -115,6 +115,7 @@ namespace CrossTheLine.Minigames.Temple
         public AudioClip attackClip;
         public AudioClip waveClearClip, clockClip, doveClip, doveFlyingClip;
         public AudioClip[] cowClips, sheepClips;
+        [Min(0)] public float clockWarningSeconds = 10;
         [SerializeField, Range(0, 1)] float whipSoundVolume = .75f;
         [SerializeField, Range(0, 1)] float waveClearVolume = .65f;
         [SerializeField, Range(0, 1)] float clockWarningVolume = .4f;
@@ -122,7 +123,6 @@ namespace CrossTheLine.Minigames.Temple
         [SerializeField, Range(0, 1)] float animalHitVolume = .65f;
         [SerializeField, Range(0, 1)] float animalAmbientVolume = .55f;
         [SerializeField, Range(0, 1)] float guardAnimalVolume = .6f;
-        [Min(0)] public float clockWarningSeconds = 10;
         [Min(.5f)] public float animalCallInterval = 2.5f;
         MinigameAudio musicPlayback, attackPlayback;
 
@@ -219,18 +219,6 @@ namespace CrossTheLine.Minigames.Temple
             new(.80f,.78f), new(.89f,.46f), new(.81f,.07f)
         };
 
-        void Awake()
-        {
-            if (!crowdConfiguration) return;
-            if (crowdConfiguration.wavePrefabs is { Length: > 0 } wavePrefabs &&
-                Array.TrueForAll(wavePrefabs, prefab => prefab && prefab.wave != null))
-                waves = Array.ConvertAll(wavePrefabs, prefab => prefab.wave);
-            else if (crowdConfiguration.waves is { Length: > 0 })
-                waves = crowdConfiguration.waves;
-            if (crowdConfiguration.appearances?.Length == Enum.GetValues(typeof(Role)).Length)
-                appearances = crowdConfiguration.appearances;
-        }
-
         void Start()
         {
             var whipFlashShader = Resources.Load<Shader>("Temple/WhipHitWhite");
@@ -261,6 +249,18 @@ namespace CrossTheLine.Minigames.Temple
                 swingArtwork.enabled = false;
             }
             Refresh();
+        }
+
+        void Awake()
+        {
+            if (!crowdConfiguration) return;
+            if (crowdConfiguration.wavePrefabs is { Length: > 0 } wavePrefabs &&
+                Array.TrueForAll(wavePrefabs, prefab => prefab && prefab.wave != null))
+                waves = Array.ConvertAll(wavePrefabs, prefab => prefab.wave);
+            else if (crowdConfiguration.waves is { Length: > 0 })
+                waves = crowdConfiguration.waves;
+            if (crowdConfiguration.appearances?.Length == Enum.GetValues(typeof(Role)).Length)
+                appearances = crowdConfiguration.appearances;
         }
 
         float WorldPixelSize => sceneCamera.orthographicSize * 2 / WorldHeight;
@@ -386,6 +386,7 @@ namespace CrossTheLine.Minigames.Temple
 
         void Update()
         {
+            if (State == Phase.Failed && defeatMenu) return;
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             int testWave = ReadWaveShortcut(keyboard);
@@ -412,7 +413,14 @@ namespace CrossTheLine.Minigames.Temple
             return -1;
         }
 
-        public void Begin() => StartRun(0);
+        GameOverMenu defeatMenu;
+
+        public void Begin()
+        {
+            if (defeatMenu) defeatMenu.Close();
+            defeatMenu = null;
+            StartRun(0);
+        }
 
         void StartRun(int waveIndex)
         {
@@ -516,7 +524,7 @@ namespace CrossTheLine.Minigames.Temple
             }
             if (attack && cooldown <= 0 && attackTime < 0 && whipArt)
             {
-                cooldown = Mathf.Max(attackCooldown, swingArtwork ? WhipFrameStart(whipSwingFrames.Length) : strikeDelay + swingDuration);
+                cooldown = Mathf.Max(attackCooldown, strikeDelay + swingDuration);
                 attackTime = 0;
                 strikeFacing = facing;
                 struck.Clear();
@@ -555,8 +563,8 @@ namespace CrossTheLine.Minigames.Temple
                     State = Phase.Intermission;
                     transition = 2;
                 }
-                attackPlayback?.StopTransientEffects();
-                PlaySound(waveClearClip, waveClearVolume);
+                if (attackAudio) attackAudio.Stop();
+                PlaySound(waveClearClip, .65f);
 
             }
             else if (!OnlyDepartingActors && WaveElapsed >= waves[WaveIndex].timeLimit)
@@ -565,12 +573,14 @@ namespace CrossTheLine.Minigames.Temple
                 ClearSpecialEffects();
                 State = Phase.Failed;
                 musicPlayback?.Stop();
-                attackPlayback?.StopTransientEffects();
+                if (attackAudio) attackAudio.Stop();
+                defeatMenu = GameOverMenu.Open(Begin);
+                if (defeatMenu) defeatMenu.EnableChoices();
             }
             else if (!OnlyDepartingActors && !clockWarningPlayed && clockWarningSeconds > 0 && waves[WaveIndex].timeLimit - WaveElapsed <= clockWarningSeconds)
             {
                 clockWarningPlayed = true;
-                PlaySound(clockClip, clockWarningVolume);
+                PlaySound(clockClip, .4f);
             }
             if (State == Phase.Active) PlayAmbientAnimalCall();
             if (State != Phase.Active)
@@ -1624,7 +1634,7 @@ namespace CrossTheLine.Minigames.Temple
             {
                 Phase.Introduction => "Move: WASD / Arrow Keys    Pressure: Space    Start: Enter",
                 Phase.Intermission => "Courtyard cleared. Next wave incoming.",
-                Phase.Failed => $"Wave {WaveIndex + 1} timed out. In courtyard: {InCourtyard}. Incoming: {Incoming}. Press R to retry.",
+                Phase.Failed when !defeatMenu => $"Wave {WaveIndex + 1} timed out. Press R to retry.",
                 Phase.Complete => "All waves cleared. Press R to play again.",
                 _ => Incoming > 0 && InCourtyard == 0 ? "More arrivals incoming..." : ""
             };

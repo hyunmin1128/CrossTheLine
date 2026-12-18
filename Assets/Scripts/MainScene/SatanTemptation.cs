@@ -32,6 +32,8 @@ public sealed class SatanTemptation : MonoBehaviour
     [SerializeField] KingdomTrialSequence kingdom;
     [SerializeField] string worshipChoice = "Worship Satan (Hidden Ending Route)";
     [SerializeField] string refuseWorshipChoice = "Refuse to worship Satan";
+    [SerializeField, Min(0)] float monsterHoldSeconds = 2f;
+    [SerializeField, Min(0)] float completionBlackHoldSeconds = 3f;
     [SerializeField] string nextScene = "MainScene2";
 
     [Header("Satan Vanish")]
@@ -146,7 +148,7 @@ public sealed class SatanTemptation : MonoBehaviour
             HideChoices();
             phase = Phase.Sequence;
             if (resistTemptation) StartCoroutine(RejectKingdoms());
-            else ShowFailure();
+            else StartCoroutine(SubmitToKingdoms());
             return;
         }
 
@@ -274,6 +276,18 @@ public sealed class SatanTemptation : MonoBehaviour
         dialogue.Begin(kingdom.refusal, () => StartCoroutine(EndKingdomTrial()));
     }
 
+    IEnumerator SubmitToKingdoms()
+    {
+        yield return kingdom.PlayTransformation();
+        if (evilLaugh) laughPlayback = StartCoroutine(PlayLaugh());
+        yield return new WaitForSecondsRealtime(monsterHoldSeconds);
+        SceneFadeTransition.FadeToView(() =>
+        {
+            kingdom.gameObject.SetActive(false);
+            ShowFailure(playLaugh: false);
+        }, trialFadeSeconds);
+    }
+
     IEnumerator EndKingdomTrial()
     {
         phase = Phase.Sequence;
@@ -283,7 +297,7 @@ public sealed class SatanTemptation : MonoBehaviour
         {
             phase = Phase.Complete;
             SceneSequenceLink.SkipAutomaticOnNextArrival(nextScene);
-            SceneFadeTransition.Load(nextScene, trialFadeSeconds);
+            SceneFadeTransition.Load(nextScene, trialFadeSeconds, completionBlackHoldSeconds);
         });
     }
 
@@ -346,11 +360,11 @@ public sealed class SatanTemptation : MonoBehaviour
         ShowFailure();
     }
 
-    void ShowFailure()
+    void ShowFailure(bool playLaugh = true)
     {
         var menu = GameOverMenu.Open(Retry, temptationFailureMessage, FadeLaughForExit);
         if (menu) menu.EnableChoices();
-        if (evilLaugh) laughPlayback = StartCoroutine(PlayLaugh());
+        if (playLaugh && evilLaugh) laughPlayback = StartCoroutine(PlayLaugh());
     }
 
     void HideChoices()

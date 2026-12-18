@@ -4,6 +4,13 @@ using UnityEngine.Rendering.Universal;
 
 public sealed class KingdomTrialSequence : MonoBehaviour
 {
+    [System.Serializable]
+    struct TransformationFrame
+    {
+        public Sprite sprite;
+        [Min(.01f)] public float seconds;
+    }
+
     [SerializeField] Transform nearView, wideView, arrivalStart, arrivalEnd;
     [SerializeField] SpriteRenderer jesus, satan;
     [SerializeField] Sprite angelPose;
@@ -11,6 +18,10 @@ public sealed class KingdomTrialSequence : MonoBehaviour
     [SerializeField] Material unlitSprite;
     [SerializeField, Min(.01f)] float descentSeconds = 1.4f, angelReturnSeconds = .8f;
     [SerializeField, Min(.01f)] float zoomSeconds = .85f, armFirstHoldSeconds = 3f, armFrameSeconds = .18f;
+    [Header("Transformation")]
+    [SerializeField] SpriteRenderer monster;
+    [SerializeField] TransformationFrame[] transformationFrames;
+    [SerializeField] Sprite monsterFinal;
     [Header("Dialogue")]
     public HomeDialogueLine[] opening, offer, refusal, rest;
 
@@ -131,10 +142,28 @@ public sealed class KingdomTrialSequence : MonoBehaviour
 
     public void ResumeIdle()
     {
-        if (armMotion != null) StopCoroutine(armMotion);
-        armMotion = null;
+        StopArmMotion();
         if (armBase) satan.sprite = armBase;
         satan.GetComponent<TrialActorIdle>().enabled = true;
+    }
+
+    public IEnumerator PlayTransformation()
+    {
+        StopArmMotion();
+        satan.enabled = false;
+        monster.gameObject.SetActive(true);
+        foreach (var frame in transformationFrames)
+        {
+            monster.sprite = frame.sprite;
+            yield return new WaitForSecondsRealtime(frame.seconds);
+        }
+        monster.sprite = monsterFinal;
+    }
+
+    void StopArmMotion()
+    {
+        if (armMotion != null) StopCoroutine(armMotion);
+        armMotion = null;
     }
 
     void OnDestroy()

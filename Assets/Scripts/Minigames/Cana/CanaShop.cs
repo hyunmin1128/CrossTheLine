@@ -13,8 +13,7 @@ namespace CrossTheLine.Cana
         int seenUnlocks;
         internal const string StolenUpgradeKey = "Cana.Shop.StolenUpgrade";
         public CanaShopFlow flow;
-        public bool TutorialActive => tutorialIndex >= 0;
-        public string TutorialLine => TutorialActive ? firstVisitLines[tutorialIndex] : "";
+        public bool TutorialActive => tutorial && tutorial.IsOpen;
         [SerializeField] string[] firstVisitLines =
         {
             "Well, hello there, friend.",
@@ -22,8 +21,7 @@ namespace CrossTheLine.Cana
             "A little gold, and I might be able to help you out.",
             "Go on, have a look around."
         };
-        int tutorialIndex = -1;
-        const string TutorialKey = "Cana.Shop.TutorialSeen";
+        HomeDialogueUI tutorial;
         public GameObject visuals;
         public CanaPlayer player;
         public SpriteRenderer tabSelect;
@@ -188,20 +186,26 @@ namespace CrossTheLine.Cana
 
         public void ShowFirstVisit()
         {
-            if (PlayerPrefs.GetInt(TutorialKey) != 0 || firstVisitLines.Length == 0) return;
-            tutorialIndex = 0;
-            Refresh();
+            if (CanaRunStats.Current.JudasIntroduced || firstVisitLines.Length == 0 || TutorialActive) return;
+            if (!tutorial)
+            {
+                var owner = new GameObject("Judas Dialogue");
+                owner.transform.SetParent(transform, false);
+                tutorial = owner.AddComponent<HomeDialogueUI>();
+                tutorial.panel = speech.gameObject;
+                tutorial.dialogueText = speech;
+                tutorial.splitSentences = false;
+            }
+            var lines = System.Array.ConvertAll(firstVisitLines,
+                text => new HomeDialogueLine { speakerName = "Judas", content = text });
+            speechBubble.SetActive(true);
+            tutorial.Begin(lines, FinishFirstVisit);
         }
 
-        public void AdvanceTutorial()
+        void FinishFirstVisit()
         {
-            if (!TutorialActive) return;
-            if (++tutorialIndex >= firstVisitLines.Length)
-            {
-                tutorialIndex = -1;
-                PlayerPrefs.SetInt(TutorialKey, 1);
-                PlayerPrefs.Save();
-            }
+            CanaRunStats.Current.JudasIntroduced = true;
+            speech.maxVisibleCharacters = int.MaxValue;
             Refresh();
         }
 
@@ -222,7 +226,7 @@ namespace CrossTheLine.Cana
             if (!IsOpen || (flow && flow.IsTransitioning)) return;
             if (TutorialActive)
             {
-                if (InteractionInput.ConfirmPressed(keyboard)) AdvanceTutorial();
+                if (InteractionInput.ConfirmPressed(keyboard)) tutorial.Advance();
                 return;
             }
             if (flow && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
@@ -431,12 +435,6 @@ namespace CrossTheLine.Cana
                 speech.text = statusMessage ?? upgrades.RequirementText(UpgradeIndex);
             bool lockReply = TabIndex == 2 && InTrainList && upgrades.Status(UpgradeIndex) == CanaUpgradeStatus.Locked && statusMessage != null;
             if (judas.IsSurprised && !lockReply) speech.text = surprisedDialogue;
-            if (TutorialActive)
-            {
-                speechBubble.SetActive(true);
-                speech.gameObject.SetActive(true);
-                speech.text = TutorialLine;
-            }
             staffContent.SetActive(TabIndex == 3);
             staffSelect.enabled = TabIndex == 3 && InTrainList;
             staffSelect.transform.localPosition = Vector3.down * (PartTimeIndex * 40f / 16);

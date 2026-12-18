@@ -8,9 +8,9 @@ public class SceneFadeTransition : MonoBehaviour
     public static bool IsTransitioning => active != null;
     CanvasGroup group;
     string destination, queuedScene;
-    float queuedDuration;
+    float queuedDuration, queuedBlackHold;
 
-    public static void Load(string scene, float duration)
+    public static void Load(string scene, float duration, float blackHoldSeconds = 0)
     {
         if (!Application.CanStreamedLevelBeLoaded(scene))
         {
@@ -19,19 +19,24 @@ public class SceneFadeTransition : MonoBehaviour
         }
         if (active)
         {
-            if (active.destination != scene) { active.queuedScene = scene; active.queuedDuration = duration; }
+            if (active.destination != scene)
+            {
+                active.queuedScene = scene;
+                active.queuedDuration = duration;
+                active.queuedBlackHold = blackHoldSeconds;
+            }
             return;
         }
-        BeginTransition(scene, null, duration);
+        BeginTransition(scene, null, duration, blackHoldSeconds);
     }
 
     public static void FadeToView(System.Action switchView, float duration)
     {
         if (switchView != null && !active)
-            BeginTransition(null, switchView, duration);
+            BeginTransition(null, switchView, duration, 0);
     }
 
-    static void BeginTransition(string scene, System.Action switchView, float duration)
+    static void BeginTransition(string scene, System.Action switchView, float duration, float blackHoldSeconds)
     {
         var root = new GameObject("SceneFadeTransition", typeof(Canvas), typeof(CanvasGroup), typeof(UnityEngine.UI.GraphicRaycaster));
         DontDestroyOnLoad(root);
@@ -48,12 +53,13 @@ public class SceneFadeTransition : MonoBehaviour
         active.destination = scene;
         active.group = root.GetComponent<CanvasGroup>();
         active.group.alpha = 0;
-        active.StartCoroutine(active.Transition(switchView, Mathf.Max(0.01f, duration)));
+        active.StartCoroutine(active.Transition(switchView, Mathf.Max(0.01f, duration), blackHoldSeconds));
     }
 
-    IEnumerator Transition(System.Action switchView, float duration)
+    IEnumerator Transition(System.Action switchView, float duration, float blackHoldSeconds)
     {
         yield return Fade(0, 1, duration);
+        if (blackHoldSeconds > 0) yield return new WaitForSecondsRealtime(blackHoldSeconds);
         if (switchView == null)
             yield return SceneManager.LoadSceneAsync(destination);
         else
@@ -65,7 +71,7 @@ public class SceneFadeTransition : MonoBehaviour
         Debug.Log("[DesertJourney] Fade-in complete.");
         active = null;
         Destroy(gameObject);
-        if (!string.IsNullOrEmpty(queuedScene)) Load(queuedScene, queuedDuration);
+        if (!string.IsNullOrEmpty(queuedScene)) Load(queuedScene, queuedDuration, queuedBlackHold);
     }
 
     IEnumerator Fade(float from, float to, float duration)

@@ -8,6 +8,7 @@ using TMPro;
 [System.Serializable]
 public class HomeDialogueLine
 {
+    public UnityEngine.Events.UnityEvent onStarted = new UnityEngine.Events.UnityEvent();
     public UnityEngine.Events.UnityEvent onFinished = new UnityEngine.Events.UnityEvent();
     public Sprite portrait;
     public string speakerName;
@@ -40,6 +41,7 @@ public class HomeDialogueUI : MonoBehaviour
     [Min(1)] public int pointerScaleAt540p = 3;
     public HomeDialogueLine preview = new HomeDialogueLine();
     [Header("Portrait layout")]
+    [SerializeField] Sprite defaultJesusPortrait;
     [Min(0)] public float noPortraitTextShift = 640;
     [SerializeField] bool portraitLayoutConfigured;
     [SerializeField] Vector2 speakerPortraitPosition, dialoguePortraitPosition;
@@ -91,15 +93,17 @@ public class HomeDialogueUI : MonoBehaviour
     void OnValidate() { if (!Application.isPlaying && portraitLayoutConfigured && portraitImage && speakerText && dialogueText) Apply(preview); }
     void Apply(HomeDialogueLine line)
     {
-        bool showPortrait = line.speakerName == "Jesus" && line.portrait;
+        Sprite portrait = line.speakerName == "Jesus"
+            ? (line.portrait ? line.portrait : defaultJesusPortrait)
+            : null;
         if (portraitImage)
         {
-            portraitImage.sprite = showPortrait ? line.portrait : null;
-            portraitImage.enabled = showPortrait;
+            portraitImage.sprite = portrait;
+            portraitImage.enabled = portrait;
             if (!portraitLayoutConfigured) CapturePortraitLayout();
             if (portraitLayoutConfigured)
             {
-                float shift = showPortrait ? 0 : noPortraitTextShift;
+                float shift = portrait ? 0 : noPortraitTextShift;
                 speakerText.rectTransform.anchoredPosition = speakerPortraitPosition +
                     new Vector2(-shift * (1 - speakerText.rectTransform.pivot.x), line.speakerNameYOffset);
                 dialogueText.rectTransform.anchoredPosition = dialoguePortraitPosition + Vector2.left * (shift * (1 - dialogueText.rectTransform.pivot.x));
@@ -173,7 +177,8 @@ public class HomeDialogueUI : MonoBehaviour
             var parts = System.Text.RegularExpressions.Regex.Split(line.content ?? "", @"(?<=[.!?])\s+(?=[A-Z""'])");
             for (int i = 0; i < parts.Length; i++)
                 result.Add(new HomeDialogueLine { speakerName = line.speakerName, portrait = line.portrait, speakerNameYOffset = line.speakerNameYOffset,
-                    content = parts[i], onFinished = i == parts.Length - 1 ? line.onFinished : new UnityEngine.Events.UnityEvent() });
+                    content = parts[i], onStarted = i == 0 ? line.onStarted : null,
+                    onFinished = i == parts.Length - 1 ? line.onFinished : null });
         }
         return result.ToArray();
     }
@@ -190,6 +195,7 @@ public class HomeDialogueUI : MonoBehaviour
         dialogueText.ForceMeshUpdate();
         if (continueArrow) continueArrow.gameObject.SetActive(false);
         ResetTextBlip();
+        lines[index].onStarted?.Invoke();
     }
     void ResetTextBlip()
     {

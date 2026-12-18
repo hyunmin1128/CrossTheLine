@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CrossTheLine.Cana
 {
-    [RequireComponent(typeof(TextMeshPro))]
+    [DisallowMultipleComponent]
     public sealed class CanaOverlayText : MonoBehaviour
     {
         [Tooltip("Shrink long text to fit its original box at screen resolution.")]
@@ -15,10 +15,14 @@ namespace CrossTheLine.Cana
         public SpriteRenderer centeredPriceCoin;
         [Min(0)] public float coinGapPixels = 2;
         [System.NonSerialized] public TextMeshProUGUI target;
-        private TextMeshPro source;
+        private TMP_Text source;
         private Renderer sourceRenderer;
+        private CanvasRenderer sourceCanvasRenderer;
+        private Canvas sourceCanvas;
+        private float sourceAlpha;
         private readonly Vector3[] corners = new Vector3[4];
-        public int SourceOrder => sourceRenderer ? sourceRenderer.sortingOrder : 0;
+        public int SourceOrder => sourceRenderer ? sourceRenderer.sortingOrder :
+            sourceCanvas ? sourceCanvas.sortingOrder : 0;
 
         private void OnEnable()
         {
@@ -27,8 +31,15 @@ namespace CrossTheLine.Cana
         public void CreateTarget(CanaTextOverlay overlay)
         {
             if (target) return;
-            source = GetComponent<TextMeshPro>();
+            source = GetComponent<TMP_Text>();
+            if (!source) return;
             sourceRenderer = GetComponent<Renderer>();
+            if (source is TextMeshProUGUI label)
+            {
+                sourceCanvas = label.GetComponentInParent<Canvas>(true);
+                sourceCanvasRenderer = label.canvasRenderer;
+                sourceAlpha = sourceCanvasRenderer.GetAlpha();
+            }
             var snap = GetComponent<CanaPixelText>();
             if (snap) snap.enabled = false;
             var strike = GetComponent<CanaPriceStrike>();
@@ -43,8 +54,9 @@ namespace CrossTheLine.Cana
         }
         public void Sync(CanaTextOverlay overlay)
         {
-            sourceRenderer.forceRenderingOff = true;
-            bool visible = gameObject.activeInHierarchy && source.enabled && sourceRenderer.enabled;
+            if (sourceRenderer) sourceRenderer.forceRenderingOff = true;
+            if (sourceCanvasRenderer) sourceCanvasRenderer.SetAlpha(0);
+            bool visible = isActiveAndEnabled && source.enabled && (!sourceRenderer || sourceRenderer.enabled);
             target.gameObject.SetActive(visible);
             if (!visible) return;
             var rect = source.rectTransform;
@@ -57,13 +69,16 @@ namespace CrossTheLine.Cana
             targetRect.sizeDelta = topRight - bottomLeft;
             targetRect.anchoredPosition = bottomLeft + Vector2.Scale(targetRect.sizeDelta, rect.pivot);
             target.text = source.text;
+            target.maxVisibleCharacters = source.maxVisibleCharacters;
+            target.pageToDisplay = source.pageToDisplay;
             target.color = source.color;
             target.alignment = source.alignment;
             target.fontStyle = source.fontStyle;
             target.richText = source.richText;
             target.textWrappingMode = source.textWrappingMode;
             target.overflowMode = source.overflowMode;
-            float scale = overlay.ScreenScale * .1f * overlay.textScale * Mathf.Abs(source.transform.lossyScale.y);
+            float fontScale = sourceRenderer ? .1f * overlay.textScale : 1f;
+            float scale = overlay.ScreenScale * fontScale * Mathf.Abs(source.transform.lossyScale.y);
             float size = source.fontSize * scale;
             target.enableAutoSizing = fitToBox;
             target.fontSizeMin = size * minimumSizeRatio;
@@ -95,7 +110,11 @@ namespace CrossTheLine.Cana
                 targetRect.anchoredPosition += shift;
             }
         }
-        public void RestoreSource() { if (sourceRenderer) sourceRenderer.forceRenderingOff = false; }
+        public void RestoreSource()
+        {
+            if (sourceRenderer) sourceRenderer.forceRenderingOff = false;
+            if (sourceCanvasRenderer) sourceCanvasRenderer.SetAlpha(sourceAlpha);
+        }
         private void OnDestroy()
         {
             RestoreSource();

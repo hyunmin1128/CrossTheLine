@@ -9,6 +9,7 @@ namespace CrossTheLine.Cana
         internal int Servings, Missed, Dashes, Teleports, GameOvers;
         internal double Seconds;
         internal bool PausedForPreview;
+        internal bool JudasIntroduced, WaterTutorialShown;
 
         internal struct MissedGuest
         {

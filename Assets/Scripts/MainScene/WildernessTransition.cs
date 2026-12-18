@@ -147,16 +147,33 @@ public sealed class WildernessTransition : MonoBehaviour
         Phase = "Monologue";
         var dialogueCanvas = dialogue.GetComponentInParent<Canvas>().rootCanvas;
         var blackoutCanvas = black.GetComponentInParent<Canvas>().rootCanvas;
+        var panel = (RectTransform)dialogue.panel.transform;
+        Vector2 anchorMin = panel.anchorMin, anchorMax = panel.anchorMax;
+        Vector2 pivot = panel.pivot, position = panel.anchoredPosition;
         int previousOrder = dialogueCanvas.sortingOrder;
         dialogueCanvas.sortingOrder = Mathf.Max(previousOrder, blackoutCanvas.sortingOrder + 1);
+        panel.anchorMin = new Vector2(anchorMin.x, 0);
+        panel.anchorMax = new Vector2(anchorMax.x, 0);
+        panel.pivot = new Vector2(pivot.x, 0);
+        panel.anchoredPosition = new Vector2(position.x, Mathf.Abs(position.y));
         bool finished = false;
-        dialogue.Begin(wildernessMonologue, () => finished = true);
-        while (dialogue.IsOpen)
+        try
         {
-            yield return null;
-            if (InteractionInput.ConfirmPressed(Keyboard.current)) dialogue.Advance();
+            dialogue.Begin(wildernessMonologue, () => finished = true);
+            while (dialogue.IsOpen)
+            {
+                yield return null;
+                if (InteractionInput.ConfirmPressed(Keyboard.current)) dialogue.Advance();
+            }
         }
-        dialogueCanvas.sortingOrder = previousOrder;
+        finally
+        {
+            panel.anchorMin = anchorMin;
+            panel.anchorMax = anchorMax;
+            panel.pivot = pivot;
+            panel.anchoredPosition = position;
+            dialogueCanvas.sortingOrder = previousOrder;
+        }
         if (finished) FastingTopDownGame.BeginOnArrival(nextScene);
     }
     static IEnumerator Fade(float duration, System.Action<float> apply)

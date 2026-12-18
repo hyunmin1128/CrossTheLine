@@ -18,6 +18,13 @@ namespace CrossTheLine.Cana
         private RuntimeAnimatorController normalIdleAnimation;
         public GameObject prayerEffect;
         public Vector3 effectOffset = new Vector3(0, -0.0625f, 0);
+        [SerializeField] HomeDialogueUI tutorialBubbleStyle;
+        [SerializeField] TMPro.TMP_FontAsset tutorialFont;
+        [SerializeField, Min(1)] float tutorialFontSize = 12.44f;
+        [SerializeField] Transform tutorialBubbleAnchor;
+        [SerializeField] CanaRound tutorialRound;
+        [SerializeField] string tutorialText = "Bring me water from the jars.";
+        HomeDialogueUI tutorialBubble;
         private CanaPlayer prayingPlayer;
         private Coroutine prayer;
         private Sprite idleSprite;
@@ -33,6 +40,20 @@ namespace CrossTheLine.Cana
         {
             RefreshAppearance();
             idleAnimator.speed = idleAnimationSpeed;
+            if (tutorialBubble && tutorialBubble.IsOpen && tutorialRound && tutorialRound.Finished)
+                tutorialBubble.Close();
+        }
+
+        private void Start()
+        {
+            if (!tutorialBubbleStyle || !tutorialBubbleAnchor || CanaRunStats.Current.WaterTutorialShown) return;
+            tutorialBubble = HomeSpeechBubble.Create(tutorialBubbleStyle, tutorialBubbleAnchor,
+                tutorialBubbleAnchor.position, tutorialFont);
+            tutorialBubble.GetComponent<Canvas>().sortingOrder = 30000;
+            tutorialBubble.dialogueText.fontSize = tutorialFontSize;
+            tutorialBubble.dialogueText.gameObject.AddComponent<CanaOverlayText>();
+            tutorialBubble.Begin(new[] { new HomeDialogueLine { speakerName = "Jesus", content = tutorialText } });
+            CanaRunStats.Current.WaterTutorialShown = true;
         }
 
         private void RefreshAppearance()
@@ -61,6 +82,7 @@ namespace CrossTheLine.Cana
         public bool TryPray(CanaPlayer player)
         {
             if (prayingPlayer || !IsInRange(player) || !player.BeginPrayer()) return false;
+            if (tutorialBubble) tutorialBubble.Close();
             prayingPlayer = player;
             prayer = StartCoroutine(Pray());
             return true;
