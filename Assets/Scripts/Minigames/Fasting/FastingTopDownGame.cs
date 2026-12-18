@@ -33,6 +33,7 @@ namespace CrossTheLine.Minigames
         [SerializeField, Range(0, 1)] float slowMoveMultiplier = .55f;
         [Header("미니게임 진행 효과음")]
         [SerializeField] AudioClip successStage, changeStage, completeMinigame, getItem, feverLoop;
+        [SerializeField, Range(0f, 1f)] float getItemVolume = .65f;
         [SerializeField] AudioClip prayerLoop;
         [SerializeField, Range(0,1)] float prayerLoopVolume = .3f;
         [SerializeField, Range(0,1)] float feverLoopVolume = .3f;
@@ -328,7 +329,7 @@ namespace CrossTheLine.Minigames
             RefreshInvulnerability();
             Vector2 to=player.position;
             foreach(var e in entities){if(!e||!e.gameObject.activeSelf)continue;if(e.kind==FastingTopDownEntity.Kind.Cover)continue;if(e.consumed||!e.Contains(to))continue;
-                if(e.kind==FastingTopDownEntity.Kind.Water){if(StageIndex<3&&!HasWater){HasWater=true;waterGrace=waterRefillProtectionSeconds;e.SetUsed(true);AudioPlayback.PlayEffect(getItem);CurrentBalance.pickups[(int)e.kind]++;Message="수통 충전 · 이 우물은 사용 완료";}}
+                if(e.kind==FastingTopDownEntity.Kind.Water){if(StageIndex<3&&!HasWater){HasWater=true;waterGrace=waterRefillProtectionSeconds;e.SetUsed(true);AudioPlayback.PlayEffect(getItem,getItemVolume);CurrentBalance.pickups[(int)e.kind]++;Message="수통 충전 · 이 우물은 사용 완료";}}
                 else Collect(e);
             }
             for (int i = hazards.Count - 1; i >= 0; i--)
@@ -368,8 +369,11 @@ namespace CrossTheLine.Minigames
                         if (damaged) ApplyEffect(h.kind);
                     }
                 }
-                if (h.PillarFinished && !h.RiseHitConsumed) AvoidedHazards++;
-                if (h.transform.position.y < cameraY - gameCamera.orthographicSize - 3 || SideHazardExited(h))
+                float screenBottom = cameraY - gameCamera.orthographicSize;
+                bool passedScreen = h.kind == FastingTopDownHazard.Kind.Pillar
+                    ? h.body.bounds.max.y < screenBottom
+                    : h.transform.position.y < screenBottom - 3;
+                if (passedScreen || SideHazardExited(h))
                 {
                     if (!h.spent && !h.RiseHitConsumed) AvoidedHazards++;
                     h.spent = true;
@@ -471,7 +475,7 @@ namespace CrossTheLine.Minigames
         }
         void ApplyEffect(FastingTopDownHazard.Kind k){if(screenHitFeedback)screenHitFeedback.Play(k);if(hitFeedback){bool stalagmite=StageIndex==1&&k==FastingTopDownHazard.Kind.Rock;hitFeedback.Play(k,stalagmite);if(stalagmite)root=Mathf.Max(root,hitFeedback.stalagmiteAirSeconds);}if(k==FastingTopDownHazard.Kind.Sand&&hitFeedback){grace=Mathf.Max(grace,hitFeedback.sandAirSeconds);root=Mathf.Max(root,.35f);}if(k==FastingTopDownHazard.Kind.Sand||k==FastingTopDownHazard.Kind.Bat)slow=1.2f;if(k==FastingTopDownHazard.Kind.Thorns)thornSlow=settings.thornSlowSeconds;if(k==FastingTopDownHazard.Kind.Quicksand)root=settings.quicksandStunSeconds;if(k==FastingTopDownHazard.Kind.Reaper)root=.4f;if(k==FastingTopDownHazard.Kind.Crack){root=hitFeedback?hitFeedback.crackFallSeconds:.9f;grace=Mathf.Max(grace,hitFeedback?hitFeedback.crackFallSeconds+hitFeedback.crackBlinkSeconds:1.7f);}if(k==FastingTopDownHazard.Kind.Bat){slow=settings.batSlowSeconds;vision=settings.batVisionSeconds;batDragStartY=player.position.y;batDragRemaining=Mathf.Max(.1f,settings.batDragSeconds);root=Mathf.Max(root,batDragRemaining);}if(k==FastingTopDownHazard.Kind.Fire||k==FastingTopDownHazard.Kind.Pillar)prayerLock=settings.burnPrayerBlockSeconds;if(k==FastingTopDownHazard.Kind.Pillar){root=hitFeedback?hitFeedback.pillarAirSeconds:1.5f;grace=Mathf.Max(grace,hitFeedback?hitFeedback.pillarProtectionSeconds:3);}if(k==FastingTopDownHazard.Kind.Tomb)prayerLock=settings.tombPrayerBlockSeconds;if(k==FastingTopDownHazard.Kind.Reaper)vision=settings.visionSeconds;if(k==FastingTopDownHazard.Kind.Poison){reverse=settings.poisonReverseSeconds;Message="오염된 물 · 방향 반전 / E 수통으로 정화";}grace=Mathf.Max(grace,root+.45f);}
         public void UseWater(){if(!HasWater||!Running||failed||swap>0)return;AudioPlayback.PlayEffect(waterDrink, waterDrinkVolume);HasWater=false;thornSlow=0;slow=root=prayerLock=vision=reverse=0;waterBoost=waterBoostSeconds;Health=Mathf.Min(settings.maximumHealth,Health+waterHeal);grace=Mathf.Max(grace,waterUseProtectionSeconds);Message=$"수통 사용 · 정화 / 지침 +{waterHeal:0.#} / 이동 가속 {waterBoostSeconds:0.#}초";}
-        public void Collect(FastingTopDownEntity e){AudioPlayback.PlayEffect(getItem);float beforeItemPrayer=Prayer;CurrentBalance.pickups[(int)e.kind]++;switch(e.kind){case FastingTopDownEntity.Kind.Shield:CollectShield(e);break;case FastingTopDownEntity.Kind.Flame:CollectSpiritFlame();break;default:float amount=PrayerTarget*(e.kind==FastingTopDownEntity.Kind.Book?(CurrentStageConfiguration?Mathf.Clamp01(CurrentStageConfiguration.bibleCharge):1f):settings.ScriptureFraction(StageIndex,e.kind==FastingTopDownEntity.Kind.Page));Prayer=Mathf.Min(PrayerTarget,Prayer+amount);Message=$"말씀 수집 · 기도 +{amount}";break;}CurrentBalance.itemPrayer+=Prayer-beforeItemPrayer;e.consumed=true;e.gameObject.SetActive(false);ArmGateIfReady();}
+        public void Collect(FastingTopDownEntity e){AudioPlayback.PlayEffect(getItem,getItemVolume);float beforeItemPrayer=Prayer;CurrentBalance.pickups[(int)e.kind]++;switch(e.kind){case FastingTopDownEntity.Kind.Shield:CollectShield(e);break;case FastingTopDownEntity.Kind.Flame:CollectSpiritFlame();break;default:float amount=PrayerTarget*(e.kind==FastingTopDownEntity.Kind.Book?(CurrentStageConfiguration?Mathf.Clamp01(CurrentStageConfiguration.bibleCharge):1f):settings.ScriptureFraction(StageIndex,e.kind==FastingTopDownEntity.Kind.Page));Prayer=Mathf.Min(PrayerTarget,Prayer+amount);Message=$"말씀 수집 · 기도 +{amount}";break;}CurrentBalance.itemPrayer+=Prayer-beforeItemPrayer;e.consumed=true;e.gameObject.SetActive(false);ArmGateIfReady();}
         void ResetCaveOpening()
         {
             caveOpeningBat = null;

@@ -3359,9 +3359,10 @@ MonoBehaviour:
   completeMinigame: {fileID: 8300000, guid: 7cba995a72a5f4cd4a0398059ccbe7e6, type: 3}
   getItem: {fileID: 8300000, guid: 3d6f644069e20124cbfdb0388616e26c, type: 3}
   feverLoop: {fileID: 8300000, guid: 3a2c5a3ba52fd0243ac7126a275b5b69, type: 3}
+  getItemVolume: 0.3
   prayerLoop: {fileID: 8300000, guid: 1350f14ffafee324daaf53cb37f374b5, type: 3}
-  prayerLoopVolume: 0.3
-  feverLoopVolume: 0.3
+  prayerLoopVolume: 0.2
+  feverLoopVolume: 0.2
   shieldBreakVolume: 0.4
   settings: {fileID: 11400000, guid: a588ee22222e9664bb91511001a12d6f, type: 2}
   spawnSettings: {fileID: 11400000, guid: 7c83ac27232ff6d4ba1f52f473198f24, type: 2}
@@ -4878,7 +4879,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2554657358250305200, guid: 1272167a9e7dee448b62a1573cdc630d, type: 3}
       propertyPath: musicLayerVolume
-      value: 0.6
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 2860771016083631263, guid: 1272167a9e7dee448b62a1573cdc630d, type: 3}
       propertyPath: m_Name
@@ -4955,7 +4956,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1263669237534442169, guid: 19857400cabbb0e4285b0a7b099ce778, type: 3}
       propertyPath: musicLayerVolume
-      value: 0.3
+      value: 0.2
       objectReference: {fileID: 0}
     - target: {fileID: 3892234075749957753, guid: 19857400cabbb0e4285b0a7b099ce778, type: 3}
       propertyPath: m_Name
@@ -5031,8 +5032,12 @@ PrefabInstance:
     m_TransformParent: {fileID: 392374229}
     m_Modifications:
     - target: {fileID: 5685518551112414582, guid: 42e93d0320b98414d88ef8e3bf3dc810, type: 3}
+      propertyPath: backgroundVolume
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685518551112414582, guid: 42e93d0320b98414d88ef8e3bf3dc810, type: 3}
       propertyPath: musicLayerVolume
-      value: 1
+      value: 0.8
       objectReference: {fileID: 0}
     - target: {fileID: 6709599809228420797, guid: 42e93d0320b98414d88ef8e3bf3dc810, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5109,7 +5114,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1321481156605090355, guid: 9f7530b5691ea6b4093ee78753710ab1, type: 3}
       propertyPath: musicLayerVolume
-      value: 0.7
+      value: 0.6
       objectReference: {fileID: 0}
     - target: {fileID: 5554002826840645988, guid: 9f7530b5691ea6b4093ee78753710ab1, type: 3}
       propertyPath: m_Name

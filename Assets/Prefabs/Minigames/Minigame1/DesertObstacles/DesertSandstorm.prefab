@@ -139,7 +139,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.FastingTopDownHazard
   kind: 1
   appearanceSound: {fileID: 8300000, guid: 3516a3804f9a6144498f368589b7371a, type: 3}
-  appearanceSoundVolume: 0.35
+  appearanceFadeInSeconds: 0.65
+  appearanceFadeOutSeconds: 0.95
+  appearanceSoundVolume: 0.2
   stopAppearanceSoundOffscreen: 1
   appearanceExitFadeFraction: 1
   hitSound: {fileID: 0}
@@ -173,4 +175,11 @@ MonoBehaviour:
   - {fileID: 1378588545974200336, guid: e19d28f50474ca84db848c32fcde4c77, type: 3}
   - {fileID: -7540268476439280705, guid: e19d28f50474ca84db848c32fcde4c77, type: 3}
   framesPerSecond: 8
+  riseTriggerDistance: 0
+  riseStartDepth: 0
+  firstHarmfulRiseFrame: 2
+  pillarTriggerDistance: 3.6
+  pillarLoopStartFrame: 3
+  pillarLoopEndFrame: 7
   quicksandMaximumScale: 2
+  laneSizeMultiplier: 1

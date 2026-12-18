@@ -73,17 +73,18 @@ MonoBehaviour:
   formationId: 0
   formationCount: 1
   animationFrames:
-  - {fileID: 8547742211581955235, guid: a4bf06ac415b98644a9b185ac5440606, type: 3}
-  - {fileID: -1389291507213000778, guid: a4bf06ac415b98644a9b185ac5440606, type: 3}
-  - {fileID: -7934537521878735851, guid: a4bf06ac415b98644a9b185ac5440606, type: 3}
-  - {fileID: 8419057508136492535, guid: a4bf06ac415b98644a9b185ac5440606, type: 3}
-  - {fileID: -1940200782610531305, guid: a4bf06ac415b98644a9b185ac5440606, type: 3}
-  framesPerSecond: 8
+  - {fileID: -3463288303425810557, guid: 71844accad481794e8dd94ad1615c8a7, type: 3}
+  - {fileID: 4840861804733236924, guid: 71844accad481794e8dd94ad1615c8a7, type: 3}
+  - {fileID: -7643865173643772399, guid: 71844accad481794e8dd94ad1615c8a7, type: 3}
+  - {fileID: -2262397173523195062, guid: 71844accad481794e8dd94ad1615c8a7, type: 3}
+  - {fileID: 2639246830281515994, guid: 71844accad481794e8dd94ad1615c8a7, type: 3}
+  - {fileID: 1785385705541685424, guid: 71844accad481794e8dd94ad1615c8a7, type: 3}
+  - {fileID: -172674435558873641, guid: 71844accad481794e8dd94ad1615c8a7, type: 3}
+  - {fileID: -4429060629613387712, guid: 71844accad481794e8dd94ad1615c8a7, type: 3}
+  framesPerSecond: 10
   pillarTriggerDistance: 3.6
-  pillarWarningSeconds: 0.7
-  pillarRiseSeconds: 0.15
-  pillarBurnSeconds: 1.2
-  pillarFadeSeconds: 0.4
+  pillarLoopStartFrame: 3
+  pillarLoopEndFrame: 7
   quicksandMaximumScale: 2
 --- !u!1 &3510062881541551669
 GameObject:
@@ -166,7 +167,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 30
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 8547742211581955235, guid: a4bf06ac415b98644a9b185ac5440606, type: 3}
+  m_Sprite: {fileID: -3463288303425810557, guid: 71844accad481794e8dd94ad1615c8a7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
