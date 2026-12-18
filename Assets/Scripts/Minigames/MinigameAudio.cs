@@ -54,10 +54,10 @@ namespace CrossTheLine.Minigames
         }
 
         public void PlayResponsiveEffect(AudioClip clip, float volume, float pitch = 1,
-            float startSeconds = 0, double scheduledTime = 0)
+            float startSeconds = 0, double scheduledTime = 0, float maximumSeconds = float.PositiveInfinity)
         {
             if (clip) BorrowVoice().Play(clip, volume, pitch: pitch, offset: startSeconds,
-                scheduledTime: scheduledTime, fadeIn: .03f, fadeOut: .12f);
+                scheduledTime: scheduledTime, limit: maximumSeconds, fadeIn: .03f, fadeOut: .12f);
         }
 
         public void PlayCue(AudioClip clip, float maximumSeconds, float volume = .65f, bool replace = true)

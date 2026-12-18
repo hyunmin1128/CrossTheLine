@@ -665,7 +665,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 170, y: 170}
+  m_SizeDelta: {x: 300, y: 180}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &605697986721319752
 CanvasRenderer:
@@ -695,12 +695,12 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 1a724dd58ab213b4c91b5cb604d4b358, type: 3}
-  m_Type: 3
-  m_PreserveAspect: 0
+  m_Sprite: {fileID: 8287375667702608315, guid: ebd6ee20167472247a9f336fc87b3f04, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 0
-  m_FillAmount: 0.5
+  m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
@@ -2905,12 +2905,12 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 1a724dd58ab213b4c91b5cb604d4b358, type: 3}
-  m_Type: 3
-  m_PreserveAspect: 0
+  m_Sprite: {fileID: 8287375667702608315, guid: ebd6ee20167472247a9f336fc87b3f04, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 0
-  m_FillAmount: 0.5
+  m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 1
   m_UseSpriteMesh: 0
@@ -6554,7 +6554,8 @@ MonoBehaviour:
   ropeSound: {fileID: 8300000, guid: 39b0fec70fee43b49b27dcc66cfcee20, type: 3}
   normalBiteVolume: 0.4
   legendBiteVolume: 0.4
-  fishLostVolume: 0.4
+  fishLostVolume: 0.9
+  fishLostMusicMultiplier: 0.25
   haulVolume: 0.4
   gettingFishVolume: 0.4
   ropeVolume: 0.28
@@ -7027,10 +7028,10 @@ RectTransform:
   - {fileID: 9075194324928229516}
   m_Father: {fileID: 5917151243434415345}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.72}
-  m_AnchorMax: {x: 0.5, y: 0.72}
+  m_AnchorMin: {x: 0.5, y: 0.71}
+  m_AnchorMax: {x: 0.5, y: 0.71}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 170, y: 170}
+  m_SizeDelta: {x: 300, y: 180}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &6899583508394065711
 GameObject:

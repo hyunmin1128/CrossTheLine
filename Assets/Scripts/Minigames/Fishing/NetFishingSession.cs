@@ -7,7 +7,7 @@ namespace CrossTheLine.Minigames.Fishing
     // The same simulation is used by live input and seeded balance tests.
     public sealed class NetFishingSession
     {
-        public enum Phase { Introduction, Exploring, Casting, Waiting, Bite, Fighting, Result, Replacing, Complete, CatchReveal, BitePull, TornNetEscape }
+        public enum Phase { Introduction, Exploring, Casting, Waiting, Bite, Fighting, Result, Replacing, Complete, CatchReveal, BitePull, TornNetEscape, FishEscape }
         readonly NetFishingSettings settings;
         readonly System.Random random;
         public Phase State { get; private set; }=Phase.Introduction;
@@ -136,6 +136,9 @@ namespace CrossTheLine.Minigames.Fishing
                 case Phase.CatchReveal:
                     if (PhaseTime >= Mathf.Max(.1f, settings.catchRevealSeconds)) Change(Phase.Result);
                     break;
+                case Phase.FishEscape:
+                    if (PhaseTime >= Mathf.Max(.1f, settings.fishEscapeSeconds)) Change(Phase.Result);
+                    break;
                 case Phase.Result:
                     if (advance) Change(FishCaught >= settings.goalFish ? Phase.Complete : Phase.Exploring);
                     break;
@@ -164,7 +167,7 @@ namespace CrossTheLine.Minigames.Fishing
             {
                 RecordEscape();
                 ResultMessage = "Time ran out. The fish got away.";
-                Change(Phase.Result);
+                Change(Phase.FishEscape);
                 return;
             }
             UpdateFish(dt);
@@ -207,7 +210,7 @@ namespace CrossTheLine.Minigames.Fishing
             }
             else if(Progress<=0)
             {
-                RecordEscape();ResultMessage="The fish got away.";Change(Phase.Result);
+                RecordEscape();ResultMessage="The fish got away.";Change(Phase.FishEscape);
             }
         }
 
