@@ -451,6 +451,10 @@ MonoBehaviour:
   - {fileID: 7965563927625634670, guid: 177cad6a96be4e84581238b737d3eb54, type: 3}
   - {fileID: -5663021522465836997, guid: 66820dcd8eb2acc499462f08373085f1, type: 3}
   - {fileID: 2352512506056186462, guid: 2b16a646115cd3c4b915d7c4cddc978a, type: 3}
+  coinDropSound: {fileID: 8300000, guid: f899e88851f2bd440820eac28ef75cbe, type: 3}
+  goldPouchDropSound: {fileID: 8300000, guid: 5ec20ac38ca7437409017c102ba5210a, type: 3}
+  coinDropVolume: 0.65
+  goldPouchDropVolume: 0.65
   hitDropSize: 0.28
   highPriestBarrierBreak: {fileID: 8300000, guid: d9957fea7a35c3048a90d06f826422cc, type: 3}
   highPriestBarrierSeconds: 1.3
@@ -463,6 +467,15 @@ MonoBehaviour:
   - {fileID: 1655979708066475882, guid: 5e2de57effdaa3246ab36c85737b7757, type: 3}
   - {fileID: -2311320330893270868, guid: 5e2de57effdaa3246ab36c85737b7757, type: 3}
   - {fileID: 5265889635889817024, guid: 5e2de57effdaa3246ab36c85737b7757, type: 3}
+  whipFrameSeconds:
+  - 0.1
+  - 0.065
+  - 0.045
+  - 0.03
+  - 0.025
+  - 0.038
+  - 0.065
+  - 0.13
   whipHandAnchor: {x: 0.75, y: 0.44}
   actorPrefab: {fileID: 6954052505934863097, guid: b4649d41de82a904eb0ee7a594f836b5, type: 3}
   playBounds:
@@ -489,8 +502,6 @@ MonoBehaviour:
   hitKnockbackDistance: 0.6
   fightMusic: {fileID: 8300000, guid: b268782cc7ca4184fb53570d147f2b5e, type: 3}
   fightMusicVolume: 0.42
-  coinDropSound: {fileID: 8300000, guid: f899e88851f2bd440820eac28ef75cbe, type: 3}
-  goldPouchDropSound: {fileID: 8300000, guid: 5ec20ac38ca7437409017c102ba5210a, type: 3}
   attackAudio: {fileID: 71075656}
   attackClip: {fileID: 8300000, guid: a268913df2c5f2d41b9f01b7272c48fb, type: 3}
   waveClearClip: {fileID: 8300000, guid: 76315c03af50e2040b656141b8d50b2f, type: 3}
@@ -506,6 +517,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: d771565c35cfa464bb1d10d193c54642, type: 3}
   - {fileID: 8300000, guid: b202bf0249d0d3f4486892ea13e70a31, type: 3}
   - {fileID: 8300000, guid: 48c581925bafeb142bba342dd15ff678, type: 3}
+  clockWarningSeconds: 10
   whipSoundVolume: 0.75
   waveClearVolume: 0.65
   clockWarningVolume: 0.4
@@ -513,7 +525,6 @@ MonoBehaviour:
   animalHitVolume: 0.65
   animalAmbientVolume: 0.55
   guardAnimalVolume: 0.6
-  clockWarningSeconds: 10
   animalCallInterval: 2.5
 --- !u!4 &71075658
 Transform:
