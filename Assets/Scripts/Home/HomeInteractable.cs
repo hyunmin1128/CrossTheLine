@@ -48,12 +48,7 @@ public class HomeInteractable : MonoBehaviour
     public void SetNearby(bool nearby, bool dialogueOpen)
     {
         if (floatingIcon) floatingIcon.gameObject.SetActive(CanInteract && !nearby && !dialogueOpen);
-        if (promptText)
-        {
-            bool ownsDialogue = activeDialogue && activeDialogue.IsOpen;
-            promptText.gameObject.SetActive(CanInteract && !DialogueCompleted &&
-                (ownsDialogue || (nearby && !dialogueOpen)));
-        }
+        if (promptText) promptText.gameObject.SetActive(CanInteract && !DialogueCompleted && nearby && !dialogueOpen);
     }
     public void Interact(HomeDialogueUI ui)
     {
@@ -66,6 +61,7 @@ public class HomeInteractable : MonoBehaviour
                 activeDialogue = ui;
                 onDialogueStarted?.Invoke();
                 ui.Begin(lines, FinishDialogue, textBlip);
+                SetNearby(false, true);
             }
         }
         else LoadDestination();
