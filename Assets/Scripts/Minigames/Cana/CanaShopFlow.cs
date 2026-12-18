@@ -71,7 +71,9 @@ namespace CrossTheLine.Cana
             }
             string destination = Application.CanStreamedLevelBeLoaded(clearScene) ? clearScene : titleScene;
             SceneSequenceLink.SkipAutomaticOnNextArrival(destination);
-            SceneFadeTransition.Load(destination, fadeSeconds);
+            float transitionSeconds = Mathf.Max(fadeSeconds, CrossTheLine.Minigames.MinigameFadeVoice.AtmosphereFadeOut);
+            if (CanaAudio.Instance) CanaAudio.Instance.FadeMusic(transitionSeconds);
+            SceneFadeTransition.Load(destination, transitionSeconds);
         }
 
         IEnumerator PreviewResults()

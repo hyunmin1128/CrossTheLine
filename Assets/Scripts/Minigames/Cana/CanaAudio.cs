@@ -85,6 +85,11 @@ namespace CrossTheLine.Cana
         }
         public static void Play(CanaSound sound) { if (Instance) Instance.PlaySound(sound); }
 
+        public void FadeMusic(float seconds)
+        {
+            if (musicFade) musicFade.FadeOut(seconds);
+        }
+
         public void PlayAcrossScene(CanaSound sound)
         {
             var setting = Array.Find(sounds, s => s.sound == sound);

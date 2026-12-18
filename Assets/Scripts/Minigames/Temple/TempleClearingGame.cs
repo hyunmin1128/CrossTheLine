@@ -94,6 +94,7 @@ namespace CrossTheLine.Minigames.Temple
         public TMP_Text heading, status, message;
         [SerializeField] GameObject introductionPanel;
         [SerializeField] TempleEndingView endingPanel;
+        [SerializeField] TempleStorySequence story;
         [Min(.1f)] public float moveSpeed = 4;
         [Min(.1f)] public float attackCooldown = .55f;
         [Min(0)] public float strikeDelay = .16f;
@@ -114,6 +115,7 @@ namespace CrossTheLine.Minigames.Temple
         public AudioSource attackAudio;
         public AudioClip attackClip;
         public AudioClip waveClearClip, clockClip, doveClip, doveFlyingClip;
+        [SerializeField] AudioClip clearClip;
         public AudioClip[] cowClips, sheepClips;
         [Min(0)] public float clockWarningSeconds = 10;
         [SerializeField, Range(0, 1)] float whipSoundVolume = .75f;
@@ -249,6 +251,11 @@ namespace CrossTheLine.Minigames.Temple
                 swingArtwork.enabled = false;
             }
             Refresh();
+            if (story)
+            {
+                if (introductionPanel) introductionPanel.SetActive(false);
+                story.PlayOpening(this);
+            }
         }
 
         void Awake()
@@ -389,6 +396,16 @@ namespace CrossTheLine.Minigames.Temple
             if (State == Phase.Failed && defeatMenu) return;
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
+            if (PuzzleCompletion.ClearPressed && State != Phase.Failed && State != Phase.Complete)
+            {
+                CompleteRun(true);
+                return;
+            }
+            if (story && (State == Phase.Introduction || State == Phase.Complete))
+            {
+                if (InteractionInput.ConfirmPressed(keyboard)) story.Advance();
+                return;
+            }
             int testWave = ReadWaveShortcut(keyboard);
             if (testWave >= 0 && testWave < waves.Length)
             {
@@ -424,8 +441,10 @@ namespace CrossTheLine.Minigames.Temple
 
         void StartRun(int waveIndex)
         {
+            if (story) story.HideTableau();
             if (introductionPanel) introductionPanel.SetActive(false);
             if (endingPanel) endingPanel.gameObject.SetActive(false);
+            SetGameplayVisible(true);
             runElapsed = 0;
             peopleExited = 0;
             Array.Clear(animalsExited, 0, animalsExited.Length);
@@ -437,12 +456,57 @@ namespace CrossTheLine.Minigames.Temple
             }
             crowd.Clear();
             WaveIndex = waveIndex;
-            player.position = new Vector3(-5,-2);
+            player.position = story ? story.StartPosition : new Vector3(-5,-2);
             facing = Vector2.right;
+            if (playerArt) playerArt.flipX = false;
             UpdatePlayerWalk(0, false);
             StartWave();
             musicPlayback ??= new MinigameAudio(gameObject);
             musicPlayback.SetMusic(fightMusic, fightMusicVolume);
+        }
+
+        internal void SetGameplayVisible(bool visible)
+        {
+            heading.transform.parent.gameObject.SetActive(visible);
+            status.transform.parent.gameObject.SetActive(visible);
+            message.transform.parent.gameObject.SetActive(visible);
+            if (exitMarker) exitMarker.gameObject.SetActive(visible);
+        }
+
+        public void ContinueAfterResults()
+        {
+            if (State == Phase.Complete && story) story.ContinueAfterResults();
+        }
+
+        void CompleteRun(bool forced = false)
+        {
+            if (State == Phase.Complete) return;
+            State = Phase.Complete;
+            if (forced)
+            {
+                ClearSpecialEffects();
+                ClearGuardPayment();
+                foreach (var actor in crowd)
+                    if (actor) { actor.gameObject.SetActive(false); Destroy(actor.gameObject); }
+                crowd.Clear();
+                arrivals.Clear();
+                spawned = 0;
+                WaveIndex = waves.Length - 1;
+            }
+            EndSwing();
+            if (attackAudio) attackAudio.Stop();
+            musicPlayback ??= new MinigameAudio(gameObject);
+            musicPlayback.Stop();
+            musicPlayback.PlayEffect(clearClip ? clearClip : waveClearClip, waveClearVolume);
+            if (story)
+            {
+                story.HideTableau();
+                SetGameplayVisible(false);
+                story.ResultsReady(endingPanel);
+            }
+            if (introductionPanel) introductionPanel.SetActive(false);
+            if (endingPanel) endingPanel.Show(runElapsed, WaveIndex + 1, waves.Length, peopleExited, animalsExited);
+            Refresh();
         }
 
         void StartWave()
@@ -502,10 +566,7 @@ namespace CrossTheLine.Minigames.Temple
                 finalExitHold -= dt;
                 if (finalExitHold <= 0)
                 {
-                    State = Phase.Complete;
-                    if (endingPanel) endingPanel.Show(runElapsed, WaveIndex + 1, waves.Length, peopleExited, animalsExited);
-                    musicPlayback?.Stop();
-                    Refresh();
+                    CompleteRun();
                 }
                 return;
             }

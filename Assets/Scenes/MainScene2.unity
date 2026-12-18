@@ -2586,11 +2586,33 @@ MonoBehaviour:
     onFinished:
       m_PersistentCalls:
         m_Calls: []
-    portrait: {fileID: -2037470831614555417, guid: 9164a18d3bb75cc46a9b087ba97e704c, type: 3}
+    portrait: {fileID: 0}
+    speakerName: Philip
+    speakerNameYOffset: 0
+    localizationKey: main2.philip.dialogue.04
+    content: I hear you're recruiting...
+  - onStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onFinished:
+      m_PersistentCalls:
+        m_Calls: []
+    portrait: {fileID: 0}
+    speakerName: Philip
+    speakerNameYOffset: 0
+    localizationKey: main2.philip.dialogue.05
+    content: Do we get paid, or is there at least free food?
+  - onStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onFinished:
+      m_PersistentCalls:
+        m_Calls: []
+    portrait: {fileID: -5179354427563175824, guid: 6d8bb27b3d7fb7649b854896b8142f99, type: 3}
     speakerName: Jesus
     speakerNameYOffset: 0
     localizationKey: main2.philip.dialogue.02
-    content: Ah, nice to meet you.
+    content: Your reward will be great in heaven.
   - onStarted:
       m_PersistentCalls:
         m_Calls: []
@@ -2760,10 +2782,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
+    x: 0.024479168
+    y: 0.34444442
+    width: 0.16666667
+    height: 0.16666666
   near clip plane: 0.1
   far clip plane: 5000
   field of view: 40
