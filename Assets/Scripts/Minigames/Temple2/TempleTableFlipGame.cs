@@ -21,7 +21,7 @@ namespace CrossTheLine.Minigames.Temple2
         public TMP_Text status, message;
         [Header("Start menu")]
         public GameObject startMenu;
-        public TMP_Text heavyInstruction, resistedInstruction, largeInstruction;
+        public TMP_Text heavyInstruction, resistedInstruction, largeInstruction, priestInstruction;
         public UnityEngine.UI.Button beginButton;
         bool awaitingStart;
 
@@ -30,7 +30,7 @@ namespace CrossTheLine.Minigames.Temple2
         public TMP_Text endingElapsed;
         public TMP_Text[] endingTableCounts;
         public UnityEngine.UI.Button replayButton;
-        readonly int[] overturnedByKind = new int[4];
+        readonly int[] overturnedByKind = new int[5];
         float runElapsed;
 
         [Header("Movement and interaction (pixels)")]
@@ -59,7 +59,34 @@ namespace CrossTheLine.Minigames.Temple2
         public int resistedPresses = 24;
         public TempleTableMerchant[] specialMerchantPrefabs;
         public Sprite[] tableTypeIcons;
-        public Sprite[] heavyTableFrames, resistedTableFrames, largeTableFrames;
+        public Sprite[] heavyTableFrames, resistedTableFrames, largeTableFrames, priestTableFrames;
+        [System.Serializable]
+        public sealed class TableMix
+        {
+            [Min(0)] public float normal, heavy, resisted, large, priest;
+            public TableMix(float n, float h, float r, float l, float p)
+            { normal = n; heavy = h; resisted = r; large = l; priest = p; }
+            public float GetWeight(int kind) => kind == 0 ? normal : kind == 1 ? heavy : kind == 2 ? resisted : kind == 3 ? large : priest;
+        }
+        [Header("Representative table weights")]
+        public TableMix[] waveTableMixes =
+        {
+            new TableMix(60, 40, 0, 0, 0),
+            new TableMix(20, 20, 60, 0, 0),
+            new TableMix(10, 60, 30, 0, 0),
+            new TableMix(10, 15, 15, 60, 0),
+            new TableMix(5, 10, 10, 15, 60)
+        };
+        [Header("High priest table timing")]
+        [Min(1)] public int priestTimingHits = 7;
+        [Min(.5f)] public float priestTimingCycle = 1.3f;
+        [Range(.1f, .8f)] public float priestTimingWindow = .35f;
+        readonly List<int> waveKinds = new();
+        float timingPhase;
+        int timingHits;
+        bool timingStarted;
+        public bool PriestTimingOpen => timingPhase >= (1 - priestTimingWindow) * .5f && timingPhase <= (1 + priestTimingWindow) * .5f;
+        bool timingPressedThisCycle;
         int unspawned, groupIndex;
         TempleFlipTable preparedTable;
         float holdProgress;
@@ -115,6 +142,7 @@ namespace CrossTheLine.Minigames.Temple2
                 if (heavyInstruction) heavyInstruction.text = $"Hold Space for {heavyHoldSeconds:0.#}s";
                 if (resistedInstruction) resistedInstruction.text = $"Tap Space {resistedPresses} times";
                 if (largeInstruction) largeInstruction.text = $"Hold Space for {largeHoldSeconds:0.#}s";
+                if (priestInstruction) priestInstruction.text = $"Press Space on green ({priestTimingHits}x)";
                 startMenu.SetActive(true);
                 status.transform.parent.gameObject.SetActive(false);
                 message.transform.parent.gameObject.SetActive(false);
@@ -163,6 +191,7 @@ namespace CrossTheLine.Minigames.Temple2
             elapsed = flipElapsed = cooldown = waveTransition = walkTime = 0;
             remaining = Mathf.Max(1, tablesPerWave[wave]);
             unspawned = remaining;
+            BuildWaveKinds(remaining);
             groupIndex = 0;
             preparedTable = null;
             SpawnGroup();
@@ -174,13 +203,14 @@ namespace CrossTheLine.Minigames.Temple2
         {
             int count = Mathf.Min(unspawned, Mathf.Clamp(tablesPerGroup, 1, tablePositions.Length));
             var positions = PickTablePositions(count);
+            var kinds = TakeGroupKinds(count);
+            int specialIndex = wave == 1 ? kinds.IndexOf(2) : wave == 4 ? kinds.IndexOf(4) : count - 1;
             for (int i = 0; i < count; i++)
             {
                 var table = Instantiate(tablePrefab, (Vector3)positions[i], Quaternion.identity, tableRoot);
-                table.Kind = wave == 0 ? (i == 0 ? 0 : 1) : 1 + (i + groupIndex + wave) % Mathf.Min(3, wave + 1);
-                table.Role = wave > 0 && i == count - 1 ? wave : 0;
-                if (table.Role == 1) table.Kind = 2;
-                Sprite[] variant = table.Kind == 1 ? heavyTableFrames : table.Kind == 2 ? resistedTableFrames : table.Kind == 3 ? largeTableFrames : null;
+                table.Kind = kinds[i];
+                table.Role = wave > 0 && i == specialIndex ? wave : 0;
+                Sprite[] variant = table.Kind == 1 ? heavyTableFrames : table.Kind == 2 ? resistedTableFrames : table.Kind == 3 ? largeTableFrames : table.Kind == 4 ? priestTableFrames : null;
                 if (variant != null && variant.Length == table.flipFrames.Length) table.flipFrames = variant;
                 table.ResetTable();
                 AddTableMarker(table);
@@ -190,6 +220,61 @@ namespace CrossTheLine.Minigames.Temple2
             }
             unspawned -= count;
             groupIndex++;
+        }
+
+        void BuildWaveKinds(int count)
+        {
+            waveKinds.Clear();
+            if (waveTableMixes == null || wave >= waveTableMixes.Length || waveTableMixes[wave] == null)
+            {
+                for (int i = 0; i < count; i++) waveKinds.Add(0);
+                return;
+            }
+            var mix = waveTableMixes[wave];
+            float sum = 0;
+            for (int i = 0; i < 5; i++) sum += Mathf.Max(0, mix.GetWeight(i));
+            if (sum <= 0)
+            {
+                for (int i = 0; i < count; i++) waveKinds.Add(0);
+                return;
+            }
+            var fractions = new float[5];
+            for (int kind = 0; kind < 5; kind++)
+            {
+                float exact = count * Mathf.Max(0, mix.GetWeight(kind)) / sum;
+                int quota = Mathf.FloorToInt(exact);
+                fractions[kind] = exact - quota;
+                for (int i = 0; i < quota; i++) waveKinds.Add(kind);
+            }
+            while (waveKinds.Count < count)
+            {
+                int best = 0;
+                for (int i = 1; i < fractions.Length; i++) if (fractions[i] > fractions[best]) best = i;
+                waveKinds.Add(best);
+                fractions[best] = -1;
+            }
+            for (int i = waveKinds.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (waveKinds[i], waveKinds[j]) = (waveKinds[j], waveKinds[i]);
+            }
+        }
+
+        List<int> TakeGroupKinds(int count)
+        {
+            var group = waveKinds.GetRange(0, count);
+            waveKinds.RemoveRange(0, count);
+            int required = wave == 1 ? 2 : wave == 4 ? 4 : -1;
+            if (required >= 0 && !group.Contains(required))
+            {
+                int next = waveKinds.IndexOf(required);
+                if (next >= 0)
+                {
+                    waveKinds[next] = group[count - 1];
+                    group[count - 1] = required;
+                }
+            }
+            return group;
         }
 
         List<Vector2> PickTablePositions(int count)
@@ -272,6 +357,14 @@ namespace CrossTheLine.Minigames.Temple2
             else
             {
                 direction = Vector2.ClampMagnitude(direction, 1);
+                if (timingStarted && direction.sqrMagnitude > .001f && !flip)
+                {
+                    ClearEffort(preparedTable);
+                    timingStarted = false;
+                    timingPhase = 0;
+                    timingHits = 0;
+                    timingPressedThisCycle = false;
+                }
                 Vector2 motion = direction * (moveSpeed * dt);
                 if (Mathf.Abs(direction.x) > .01f) facingLeft = direction.x < 0;
                 Move(new Vector2(position.x + motion.x, position.y));
@@ -337,6 +430,10 @@ namespace CrossTheLine.Minigames.Temple2
                 preparedTable = nearest;
                 holdProgress = 0;
                 pressProgress = 0;
+                timingPhase = 0;
+                timingHits = 0;
+                timingStarted = false;
+                timingPressedThisCycle = false;
             }
             if (!nearest) return;
             if (nearest.Role == 2 && pressed && !nearest.AbilityUsed)
@@ -368,7 +465,15 @@ namespace CrossTheLine.Minigames.Temple2
                     }
             }
             int kind = nearest.Role == 1 ? 2 : nearest.Kind;
-            if (kind == 2)
+            if (kind == 4)
+            {
+                if (!AdvancePriestTiming(dt, pressed)) 
+                {
+                    if (timingStarted) ShowEffort(nearest, (float)timingHits / Mathf.Max(1, priestTimingHits), largeLiftAngle, true);
+                    return;
+                }
+            }
+            else if (kind == 2)
             {
                 if (pressed) pressProgress++;
                 if (pressProgress < resistedPresses)
@@ -408,6 +513,30 @@ namespace CrossTheLine.Minigames.Temple2
             AdvanceFlip(0);
         }
 
+        bool AdvancePriestTiming(float dt, bool pressed)
+        {
+            if (!timingStarted)
+            {
+                if (!pressed) return false;
+                timingStarted = true;
+                timingPhase = 0;
+                timingPressedThisCycle = false;
+                return false;
+            }
+            float next = timingPhase + dt / Mathf.Max(.5f, priestTimingCycle);
+            if (next >= 1)
+            {
+                timingPressedThisCycle = false;
+                next = Mathf.Repeat(next, 1);
+            }
+            timingPhase = next;
+            if (!pressed || timingPressedThisCycle) return false;
+            timingPressedThisCycle = true;
+            if (PriestTimingOpen) timingHits++;
+            else timingHits = Mathf.Max(0, timingHits - 1);
+            return timingHits >= priestTimingHits;
+        }
+
         void ClearEffort(TempleFlipTable table)
         {
             if (!table) return;
@@ -418,7 +547,7 @@ namespace CrossTheLine.Minigames.Temple2
         void ShowEffort(TempleFlipTable table, float progress, float maxAngle, bool working)
         {
             bool left = position.x > table.transform.position.x;
-            float lift = table.Kind == 3
+            float lift = table.Kind == 3 || table.Kind == 4
                 ? progress < .5f ? progress * .7f : .35f + (progress - .5f) * 1.3f
                 : progress;
             table.SetLift(lift, left, maxAngle);
@@ -545,7 +674,7 @@ namespace CrossTheLine.Minigames.Temple2
                 new Vector2(11,19), new Vector2(-7,16), new Vector2(3,16)
             };
 
-            if (table.Kind == 3 || table.Kind == 1)
+            if (table.Kind == 4 || table.Kind == 3 || table.Kind == 1)
             {
                 slots.Add(new Vector2(-2,16));
                 slots.Add(new Vector2(8,16));
@@ -558,7 +687,7 @@ namespace CrossTheLine.Minigames.Temple2
             }
 
 
-            int extra = table.Kind == 3 ? largeExtraCoins : table.Kind == 1 ? heavyExtraCoins : 0;
+            int extra = table.Kind == 4 ? largeExtraCoins + 1 : table.Kind == 3 ? largeExtraCoins : table.Kind == 1 ? heavyExtraCoins : 0;
             int count = Mathf.Min(coinCount + extra, slots.Count);
             for (int i = 0; i < count; i++)
             {
@@ -682,6 +811,8 @@ namespace CrossTheLine.Minigames.Temple2
                 int kind = preparedTable.Role == 1 ? 2 : preparedTable.Kind;
                 if (preparedTable.Role == 2 && tables.Exists(t => t && t != preparedTable && !t.Overturned && Vector2.Distance(t.transform.position, preparedTable.transform.position) < 160))
                     message.text = "Scribe: clear nearby merchants first";
+                else if (kind == 4)
+                    message.text = !timingStarted ? "Press Space to start timing" : $"HP Table  {timingHits}/{priestTimingHits}   {(PriestTimingOpen && !timingPressedThisCycle ? "<color=#97E59B>PRESS SPACE</color>" : "Wait...")}";
                 else if (kind == 2) message.text = $"Tap Space  {pressProgress}/{resistedPresses}";
                 else if (kind == 3) message.text = $"{(holdProgress < RequiredHoldSeconds(kind) * .5f ? "Lift" : "Tip")}  Hold Space  {holdProgress:0.0}/{RequiredHoldSeconds(kind):0.0}s";
                 else if (kind == 1) message.text = $"Hold Space  {holdProgress:0.0}/{RequiredHoldSeconds(kind):0.0}s";
