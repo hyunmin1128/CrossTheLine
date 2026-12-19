@@ -309,6 +309,8 @@ MonoBehaviour:
   nextScene: Home
   cutscene: {fileID: 1578705873}
   fasting: {fileID: 0}
+  advanceAfterFasting: 0
+  confirmAfterFasting: 0
   completionDelay: 1.5
   fadeSeconds: 0.7
 --- !u!4 &302832529
@@ -1870,7 +1872,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: edce7e7e6909e3b43bf15bb61691fefb, type: 3}
+  m_Sprite: {fileID: 1844418397714767151, guid: 92b1588f9f9bedd4f953c328c3c56439, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_FlipX: 0
   m_FlipY: 0
