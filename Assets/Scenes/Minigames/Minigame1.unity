@@ -3362,7 +3362,7 @@ MonoBehaviour:
   getItemVolume: 0.3
   prayerLoop: {fileID: 8300000, guid: 1350f14ffafee324daaf53cb37f374b5, type: 3}
   prayerLoopVolume: 0.2
-  feverLoopVolume: 0.2
+  feverLoopVolume: 0.1
   shieldBreakVolume: 0.4
   settings: {fileID: 11400000, guid: a588ee22222e9664bb91511001a12d6f, type: 2}
   spawnSettings: {fileID: 11400000, guid: 7c83ac27232ff6d4ba1f52f473198f24, type: 2}
@@ -3728,7 +3728,7 @@ Camera:
     x: 0
     y: 0
     width: 1
-    height: 0.9995504
+    height: 1
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
