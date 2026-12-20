@@ -81,7 +81,6 @@ namespace CrossTheLine.Minigames.Temple
             public Vector2 Origin;
             public float Drift, Spin, Elapsed;
         }
-        [SerializeField] AudioClip highPriestBarrierBreak;
         [SerializeField, Min(0)] float highPriestBarrierSeconds = 1.3f;
         [SerializeField] Sprite[] whipSwingFrames;
         [SerializeField, Tooltip("재생 순서대로 지정하는 채찍 프레임별 지속 시간(초).")]
@@ -98,7 +97,7 @@ namespace CrossTheLine.Minigames.Temple
         [Min(.1f)] public float moveSpeed = 4;
         [Min(.1f)] public float attackCooldown = .55f;
         [Min(0)] public float strikeDelay = .16f;
-        [Min(.1f)] public float attackRange = 2;
+        [Min(.1f)] public float attackRange = 2.4f;
         [Min(.05f)] public float swingDuration = .18f;
         [Min(1)] public int whipDamage = 1;
         public Animator attackAnimator;
@@ -111,17 +110,16 @@ namespace CrossTheLine.Minigames.Temple
         float hitStopRemaining, hitSlowRemaining;
         [Header("Temple Sound Effects")]
         [SerializeField] AudioClip fightMusic;
-        [SerializeField, Range(0,1)] float fightMusicVolume = .42f;
+        [SerializeField, Range(0,1)] float fightMusicVolume = .18f;
         public AudioSource attackAudio;
         public AudioClip attackClip;
         public AudioClip waveClearClip, clockClip, doveClip, doveFlyingClip;
         [SerializeField] AudioClip clearClip;
         public AudioClip[] cowClips, sheepClips;
         [Min(0)] public float clockWarningSeconds = 10;
-        [SerializeField, Range(0, 1)] float whipSoundVolume = .75f;
+        [SerializeField, Range(0, 1)] float whipSoundVolume = .32f;
         [SerializeField, Range(0, 1)] float waveClearVolume = .65f;
         [SerializeField, Range(0, 1)] float clockWarningVolume = .4f;
-        [SerializeField, Range(0, 1)] float barrierBreakVolume = .4f;
         [SerializeField, Range(0, 1)] float animalHitVolume = .65f;
         [SerializeField, Range(0, 1)] float animalAmbientVolume = .55f;
         [SerializeField, Range(0, 1)] float guardAnimalVolume = .6f;
@@ -509,7 +507,7 @@ namespace CrossTheLine.Minigames.Temple
             Refresh();
         }
 
-        void StartWave()
+        void StartWave(bool continuing = false)
         {
             ClearWhipImpact();
             arrivals.Clear();
@@ -531,12 +529,13 @@ namespace CrossTheLine.Minigames.Temple
             ClearSpecialEffects();
             ClearGuardPayment();
             lastGroupTime = 0;
-            WaveElapsed = cooldown = finalExitHold = 0;
+            WaveElapsed = finalExitHold = 0;
+            if (!continuing) cooldown = 0;
             clockWarningPlayed = false;
             nextCrowdSound = 0;
             nextAnimalCall = .45f;
             nextCallingRole = 0;
-            EndSwing();
+            if (!continuing) EndSwing();
             State = Phase.Active;
             SpawnArrivals();
             Refresh();
@@ -555,7 +554,8 @@ namespace CrossTheLine.Minigames.Temple
             if (State == Phase.Intermission)
             {
                 runElapsed += dt;
-                if ((transition -= dt) <= 0) { WaveIndex++; StartWave(); }
+                AdvancePlayer(dt, move, attack);
+                if ((transition -= dt) <= 0) { WaveIndex++; StartWave(continuing: true); }
                 return;
             }
             if (State != Phase.Active) return;
@@ -576,6 +576,59 @@ namespace CrossTheLine.Minigames.Temple
             AdvanceGuardPayment(dt);
             AdvanceSpecialEffects(dt);
             runElapsed += dt;
+            AdvancePlayer(dt, move, attack);
+            if (hitStopRemaining > 0) return;
+
+            bool finalWave = WaveIndex + 1 == waves.Length;
+            for (int i = crowd.Count - 1; i >= 0; i--)
+                if (crowd[i].Advance(dt, finalWave && crowd[i].Role == Role.HighPriest
+                    ? exit.position + Vector3.left * .65f : exit.position))
+                {
+                    int role = (int)crowd[i].Role;
+                    if (role < animalsExited.Length) animalsExited[role]++;
+                    else peopleExited++;
+                    Destroy(crowd[i].gameObject);
+                    crowd.RemoveAt(i);
+                }
+            SpawnArrivals();
+            if (Remaining == 0)
+            {
+                if (finalWave) finalExitHold = .5f;
+                else
+                {
+                    State = Phase.Intermission;
+                    transition = .65f;
+                }
+                if (attackAudio) attackAudio.Stop();
+                PlaySound(waveClearClip, waveClearVolume);
+
+            }
+            else if (!OnlyDepartingActors && WaveElapsed >= waves[WaveIndex].timeLimit)
+            {
+                ClearGuardPayment();
+                ClearSpecialEffects();
+                State = Phase.Failed;
+                musicPlayback?.Stop();
+                if (attackAudio) attackAudio.Stop();
+                defeatMenu = GameOverMenu.Open(Begin);
+                if (defeatMenu) defeatMenu.EnableChoices();
+            }
+            else if (!OnlyDepartingActors && !clockWarningPlayed && clockWarningSeconds > 0 && waves[WaveIndex].timeLimit - WaveElapsed <= clockWarningSeconds)
+            {
+                clockWarningPlayed = true;
+                PlaySound(clockClip, clockWarningVolume);
+            }
+            if (State == Phase.Active) PlayAmbientAnimalCall();
+            if (State != Phase.Active && State != Phase.Intermission)
+            {
+                EndSwing();
+                UpdatePlayerWalk(0, false);
+            }
+            Refresh();
+        }
+
+        void AdvancePlayer(float dt, Vector2 move, bool attack)
+        {
             cooldown = Mathf.Max(0, cooldown - dt);
             move = Vector2.ClampMagnitude(move, 1);
             if (attackTime < 0 && move.sqrMagnitude > .01f)
@@ -602,54 +655,6 @@ namespace CrossTheLine.Minigames.Temple
             UpdatePlayerWalk(dt, attackTime < 0 && (player.position - previousPosition).sqrMagnitude > 0);
             playerArt.sortingOrder = Mathf.RoundToInt(-player.position.y * 20);
             AdvanceSwing(dt);
-            if (hitStopRemaining > 0) return;
-
-            bool finalWave = WaveIndex + 1 == waves.Length;
-            for (int i = crowd.Count - 1; i >= 0; i--)
-                if (crowd[i].Advance(dt, finalWave && crowd[i].Role == Role.HighPriest
-                    ? exit.position + Vector3.left * .65f : exit.position))
-                {
-                    int role = (int)crowd[i].Role;
-                    if (role < animalsExited.Length) animalsExited[role]++;
-                    else peopleExited++;
-                    Destroy(crowd[i].gameObject);
-                    crowd.RemoveAt(i);
-                }
-            SpawnArrivals();
-            if (Remaining == 0)
-            {
-                if (finalWave) finalExitHold = .5f;
-                else
-                {
-                    State = Phase.Intermission;
-                    transition = 2;
-                }
-                if (attackAudio) attackAudio.Stop();
-                PlaySound(waveClearClip, .65f);
-
-            }
-            else if (!OnlyDepartingActors && WaveElapsed >= waves[WaveIndex].timeLimit)
-            {
-                ClearGuardPayment();
-                ClearSpecialEffects();
-                State = Phase.Failed;
-                musicPlayback?.Stop();
-                if (attackAudio) attackAudio.Stop();
-                defeatMenu = GameOverMenu.Open(Begin);
-                if (defeatMenu) defeatMenu.EnableChoices();
-            }
-            else if (!OnlyDepartingActors && !clockWarningPlayed && clockWarningSeconds > 0 && waves[WaveIndex].timeLimit - WaveElapsed <= clockWarningSeconds)
-            {
-                clockWarningPlayed = true;
-                PlaySound(clockClip, .4f);
-            }
-            if (State == Phase.Active) PlayAmbientAnimalCall();
-            if (State != Phase.Active)
-            {
-                EndSwing();
-                UpdatePlayerWalk(0, false);
-            }
-            Refresh();
         }
 
         void UpdatePlayerWalk(float dt, bool moving)
@@ -804,6 +809,14 @@ namespace CrossTheLine.Minigames.Temple
                 if (!actor || actor.IsLeaving || struck.Contains(actor)) continue;
                 actor.AlignPixels(sceneCamera.transform.position, pixel, showFlinch: false);
                 Bounds target = actor.artwork.bounds;
+                // The whip sweeps around Jesus, including targets above him.
+                Vector2 center = body.center;
+                Vector2 nearest = target.ClosestPoint(new Vector3(center.x, center.y, target.center.z));
+                if ((nearest - center).sqrMagnitude <= attackRange * attackRange)
+                {
+                    ApplyWhipPressure(actor);
+                    continue;
+                }
                 foreach (var run in frame.runs)
                 {
                     int x = swingArtwork.flipX ? -run.x - run.width : run.x;
@@ -1151,7 +1164,6 @@ namespace CrossTheLine.Minigames.Temple
 
         void BreakPriestBarrier(Vector2 center)
         {
-            PlaySound(highPriestBarrierBreak, barrierBreakVolume);
             var burst = new BarrierBurst { Origin = center };
             for (int i = 0; i < burst.Sparks.Length; i++)
             {
@@ -1694,10 +1706,10 @@ namespace CrossTheLine.Minigames.Temple
             message.text = State switch
             {
                 Phase.Introduction => "Move: WASD / Arrow Keys    Pressure: Space    Start: Enter",
-                Phase.Intermission => "Courtyard cleared. Next wave incoming.",
+                Phase.Intermission => "",
                 Phase.Failed when !defeatMenu => $"Wave {WaveIndex + 1} timed out. Press R to retry.",
                 Phase.Complete => "All waves cleared. Press R to play again.",
-                _ => Incoming > 0 && InCourtyard == 0 ? "More arrivals incoming..." : ""
+                _ => ""
             };
         }
     }

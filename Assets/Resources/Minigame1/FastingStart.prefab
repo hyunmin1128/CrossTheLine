@@ -949,10 +949,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.MinigameStartScreen
   animatedImage: {fileID: 6015075241460220400}
   animationFrames:
-  - {fileID: 21300000, guid: a1ae456e4e920694a8c90c8534887987, type: 3}
-  - {fileID: 21300000, guid: 0132d6c7c8d27914e8b79b58055d8953, type: 3}
-  - {fileID: 21300000, guid: d80db537032bce1479fd12b41f7c3c3f, type: 3}
-  - {fileID: 21300000, guid: 1ed8c7394543c5b4a92c921a87a64bfa, type: 3}
+  - {fileID: 2089947900074343327, guid: 085333e6a85bff047b1e475137892b3a, type: 3}
+  - {fileID: 6322921619018305749, guid: 085333e6a85bff047b1e475137892b3a, type: 3}
+  - {fileID: 730563636157072852, guid: 085333e6a85bff047b1e475137892b3a, type: 3}
+  - {fileID: -9055808092766198403, guid: 085333e6a85bff047b1e475137892b3a, type: 3}
   framesPerSecond: 8
 --- !u!1 &4247600802188058711
 GameObject:
@@ -965,6 +965,7 @@ GameObject:
   - component: {fileID: 6270868140694406618}
   - component: {fileID: 6460563990137687042}
   - component: {fileID: 6015075241460220400}
+  - component: {fileID: 1012529123259597173}
   m_Layer: 0
   m_Name: Jesus Walking
   m_TagString: Untagged
@@ -1019,7 +1020,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a1ae456e4e920694a8c90c8534887987, type: 3}
+  m_Sprite: {fileID: 2089947900074343327, guid: 085333e6a85bff047b1e475137892b3a, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -1029,6 +1030,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &1012529123259597173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4247600802188058711}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3eec7ee9f09283147879f2cda07fb57f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.FastingWalkingImagePixelFit
 --- !u!1 &4654490338423657760
 GameObject:
   m_ObjectHideFlags: 0

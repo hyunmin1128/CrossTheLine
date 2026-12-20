@@ -1796,7 +1796,7 @@ PrefabInstance:
     - target: {fileID: 4730262774404054689, guid: 8e71402280fb25242a71f09e3e18c9dd, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 5b55c643e8a547545bc32cd329b09388, type: 3}
+      objectReference: {fileID: 2089947900074343327, guid: 085333e6a85bff047b1e475137892b3a, type: 3}
     - target: {fileID: 4730262774404054689, guid: 8e71402280fb25242a71f09e3e18c9dd, type: 3}
       propertyPath: m_SortingOrder
       value: 32767
@@ -1807,11 +1807,11 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: b9c3c054d6139ee4095032d97969f120, type: 2}
     - target: {fileID: 5513729572364424318, guid: 8e71402280fb25242a71f09e3e18c9dd, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 5513729572364424318, guid: 8e71402280fb25242a71f09e3e18c9dd, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 5513729572364424318, guid: 8e71402280fb25242a71f09e3e18c9dd, type: 3}
       propertyPath: m_LocalScale.z
@@ -3514,10 +3514,10 @@ MonoBehaviour:
   useFullCameraArea: 1
   visibleSpriteRect:
     serializedVersion: 2
-    x: -0.4375
-    y: -0.90625
-    width: 0.875
-    height: 1.78125
+    x: -0.21875
+    y: -0.46875
+    width: 0.4375
+    height: 0.9375
 --- !u!114 &1922565233
 MonoBehaviour:
   m_ObjectHideFlags: 0

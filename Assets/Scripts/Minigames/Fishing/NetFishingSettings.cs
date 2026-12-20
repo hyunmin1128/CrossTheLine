@@ -30,6 +30,9 @@ namespace CrossTheLine.Minigames.Fishing
         public Rect boatBounds=new Rect(-7.3f,-2.6f,14.6f,5.7f);
         [Min(.1f)] public float castRadius=1.35f;
         [Min(1)] public float spotLifetimeSeconds=15f;
+        [Tooltip("Normalized camera area in which fishing spots may appear.")]
+        public Rect spotViewportBounds = new Rect(.08f, .12f, .84f, .68f);
+        [Min(0)] public float minimumSpotSeparation = .9f;
         [Min(0)] public float castSeconds=1.1f;
         public Vector2 biteDelay=new Vector2(1,10);
         [Min(.1f)] public float biteNoticeSeconds=3f;

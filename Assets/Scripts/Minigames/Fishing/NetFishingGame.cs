@@ -68,12 +68,13 @@ namespace CrossTheLine.Minigames.Fishing
         [SerializeField, Range(0,1)] float splashEffectVolume = .12f;
         [SerializeField, Range(0,1)] float bubbleEffectVolume = .16f;
         [SerializeField] AudioClip[] castSounds;
-        [SerializeField] AudioClip normalBiteSound, legendBiteSound, fishLostSound, haulSound, gettingFishSound, ropeSound;
+        [SerializeField] AudioClip normalBiteSound, legendBiteSound, fishLostSound, gettingFishSound, ropeSound;
         [SerializeField, Range(0, 1)] float normalBiteVolume = .4f;
         [SerializeField, Range(0, 1)] float legendBiteVolume = .4f;
+        [SerializeField] AudioClip biteNoticeSound;
+        [SerializeField, Range(0, 1)] float biteNoticeVolume = .65f;
         [SerializeField, Range(0, 1)] float fishLostVolume = .9f;
         [SerializeField, Range(0, 1)] float fishLostMusicMultiplier = .25f;
-        [SerializeField, Range(0, 1)] float haulVolume = .4f;
         [SerializeField, Range(0, 1)] float gettingFishVolume = .4f;
         [SerializeField, Range(0, 1)] float ropeVolume = .28f;
         MinigameAudio audioPlayback;
@@ -118,9 +119,9 @@ namespace CrossTheLine.Minigames.Fishing
             nextFishOverride=null;
             netHitHighlight=0;
             pullingAnimationTime=0;
-            audioPlayback?.Stop();lostFishCueEnd=0;nextCastSound=0;Paused=false;ActiveSpot=0;ResetSpotTimer();boat.position=boatRest;previous=Session.State;Refresh();
+            audioPlayback?.Stop();lostFishCueEnd=0;nextCastSound=0;Paused=false;boat.position=boatRest;ActiveSpot=-1;ChooseNextSpot();previous=Session.State;Refresh();
         }
-        public void StartGame(){Session.Start();AudioPlayback.PrepareResponsiveEffects(2,fishLostSound);AudioPlayback.SetMusic(fishingMusic,fishingMusicVolume);UpdateFishingEffectLoop();Refresh();}
+        public void StartGame(){Session.Start();AudioPlayback.PrepareResponsiveEffects(3,fishLostSound,biteNoticeSound);AudioPlayback.SetMusic(fishingMusic,fishingMusicVolume);UpdateFishingEffectLoop();Refresh();}
         public void TogglePause(){if(Session==null||Session.State==NetFishingSession.Phase.Introduction||Session.State==NetFishingSession.Phase.Complete)return;Paused=!Paused;audioPlayback?.SetPaused(Paused);Refresh();}
         void Update()
         {
@@ -298,7 +299,7 @@ namespace CrossTheLine.Minigames.Fishing
                 var p=boat.position+(Vector3)Vector2.ClampMagnitude(direction,1)*settings.boatSpeed*dt;
                 p.x=Mathf.Clamp(p.x,settings.boatBounds.xMin,settings.boatBounds.xMax);p.y=Mathf.Clamp(p.y,settings.boatBounds.yMin,settings.boatBounds.yMax);boat.position=p;
                 bool startedCast = cast && TryCast();
-                if (!startedCast && fishingSpots.Length > 1)
+                if (!startedCast && fishingSpots.Length > 0)
                 {
                     SpotSecondsRemaining -= dt;
                     if (SpotSecondsRemaining <= 0) ChooseNextSpot();
@@ -315,17 +316,19 @@ namespace CrossTheLine.Minigames.Fishing
             {
                 if (previous == NetFishingSession.Phase.Fighting)
                     audioPlayback?.StopTransientEffects();
-                if(Session.State==NetFishingSession.Phase.Exploring&&previous!=NetFishingSession.Phase.Introduction&&fishingSpots.Length>1)
+                if(Session.State==NetFishingSession.Phase.Exploring&&previous!=NetFishingSession.Phase.Introduction&&fishingSpots.Length>0)
                     ChooseNextSpot();
                 switch (Session.State)
                 {
                     case NetFishingSession.Phase.Casting:
-                    case NetFishingSession.Phase.Bite:
                     case NetFishingSession.Phase.BitePull:
                     case NetFishingSession.Phase.Waiting:
                         AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
                         if (Session.State == NetFishingSession.Phase.Waiting)
                             AudioPlayback.PlayEffect(splashSound, splashEffectVolume);
+                        break;
+                    case NetFishingSession.Phase.Bite:
+                        AudioPlayback.SetPhaseAudio(biteNoticeSound, biteNoticeVolume, .03f, .1f);
                         break;
                     case NetFishingSession.Phase.Fighting:
                         pullingAnimationTime = 0;
@@ -333,7 +336,7 @@ namespace CrossTheLine.Minigames.Fishing
                             Session.IsLegend ? legendBiteVolume : normalBiteVolume, .05f, .1f);
                         break;
                     case NetFishingSession.Phase.CatchReveal:
-                        AudioPlayback.SetPhaseAudio(haulSound, haulVolume, .03f, .1f);
+                        AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
                         break;
                     case NetFishingSession.Phase.Result:
                         if (Session.LastCatch > 0)
@@ -398,18 +401,39 @@ namespace CrossTheLine.Minigames.Fishing
 
         void ChooseNextSpot()
         {
-            // Move the school across the map at 50 and 100 fish.
-            float targetX=Session.JourneyLeg==1?-2.5f:Session.JourneyLeg==2?0:2.5f;
-            float best=float.PositiveInfinity;
-            int next=ActiveSpot;
-            for(int i=0;i<fishingSpots.Length;i++)
-            {
-                if(i==ActiveSpot)continue;
-                float score=Mathf.Abs(fishingSpots[i].position.x-targetX)+Random.Range(0f,1.5f);
-                if(score<best){best=score;next=i;}
-            }
-            ActiveSpot=next;
             ResetSpotTimer();
+            if (fishingSpots.Length == 0) return;
+
+            int previousSpot = ActiveSpot;
+            Vector3 previousPosition = previousSpot >= 0 ? fishingSpots[previousSpot].position : Vector3.zero;
+            ActiveSpot = (ActiveSpot + 1) % fishingSpots.Length;
+            Transform marker = fishingSpots[ActiveSpot];
+
+            // Convert the legal boat positions to the corresponding fishing spot positions.
+            Vector3 castOffset = GetCastBoatPosition(Vector3.up * -netDepthBelowBubble);
+            Rect boatBounds = settings.boatBounds;
+            Vector2 min = boatBounds.min - (Vector2)castOffset;
+            Vector2 max = boatBounds.max - (Vector2)castOffset;
+            if (sceneCamera)
+            {
+                float depth = sceneCamera.WorldToViewportPoint(marker.position).z;
+                Rect viewport = settings.spotViewportBounds;
+                Vector3 visibleMin = sceneCamera.ViewportToWorldPoint(new Vector3(viewport.xMin, viewport.yMin, depth));
+                Vector3 visibleMax = sceneCamera.ViewportToWorldPoint(new Vector3(viewport.xMax, viewport.yMax, depth));
+                min = Vector2.Max(min, visibleMin);
+                max = Vector2.Min(max, visibleMax);
+            }
+            if (min.x > max.x || min.y > max.y) return;
+
+            Vector2 position = min;
+            float minimumDistanceSquared = settings.minimumSpotSeparation * settings.minimumSpotSeparation;
+            for (int attempt = 0; attempt < 12; attempt++)
+            {
+                position = new Vector2(Random.Range(min.x, max.x), Random.Range(min.y, max.y));
+                if (previousSpot < 0 || (position - (Vector2)previousPosition).sqrMagnitude >= minimumDistanceSquared)
+                    break;
+            }
+            marker.position = new Vector3(position.x, position.y, marker.position.z);
         }
         public void Refresh() => Refresh(0);
 
@@ -520,7 +544,7 @@ namespace CrossTheLine.Minigames.Fishing
             timerText.text=$"Time Left: {Mathf.CeilToInt(Mathf.Max(0,Session.CatchLimitSeconds-Session.FightTime))}s";
             resultText.text=state==NetFishingSession.Phase.Replacing?$"{Session.ResultMessage}\n{Mathf.CeilToInt(Mathf.Max(0,settings.replacementSeconds-Session.PhaseTime))}s until the net is ready\nYour catch is saved":$"{Session.ResultMessage}\nFish Caught: {Session.FishCaught} / {settings.goalFish}";
             if(state==NetFishingSession.Phase.Result&&Session.ReachedMilestone)
-                resultText.text+=Session.JourneyLeg==2?"\n50 fish caught! The school moves to the center.":"\n100 fish caught! The school moves to the right.";
+                resultText.text+=Session.JourneyLeg==2?"\n50 fish caught!":"\n100 fish caught!";
             if (state == NetFishingSession.Phase.Result || (state == NetFishingSession.Phase.Replacing && Session.PhaseTime >= settings.replacementSeconds))
                 resultText.text += "\nPress Space to continue";
             if (state == NetFishingSession.Phase.Complete) RefreshEnding();
@@ -538,7 +562,7 @@ namespace CrossTheLine.Minigames.Fishing
                 label.anchorMin = label.anchorMax = new Vector2(Mathf.Clamp(point.x, .14f, .86f), Mathf.Min(.92f, point.y + .08f));
                 label.anchoredPosition = Vector2.zero;
                 label.sizeDelta = new Vector2(230, 50);
-                string time = fishingSpots.Length > 1 ? $"{Mathf.CeilToInt(SpotSecondsRemaining)}s" : "";
+                string time = fishingSpots.Length > 0 ? $"{Mathf.CeilToInt(SpotSecondsRemaining)}s" : "";
                 string hint = "";
                 if (ready)
                 {
