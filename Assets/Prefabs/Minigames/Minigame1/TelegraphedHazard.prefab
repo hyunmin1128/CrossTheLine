@@ -46,6 +46,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.FastingTopDownHazard
   kind: 0
+  appearanceSound: {fileID: 0}
+  appearanceFadeInSeconds: 0.65
+  appearanceFadeOutSeconds: 0.95
+  appearanceSoundVolume: 0.35
+  stopAppearanceSoundOffscreen: 0
+  appearanceExitFadeFraction: 0
+  hitSound: {fileID: 0}
+  hitSoundVolume: 0.65
   size: {x: 1.7, y: 1}
   velocity: {x: 0, y: 0}
   warning: 0
@@ -56,6 +64,28 @@ MonoBehaviour:
   arrow: {fileID: 0}
   occupiedLanes: 1
   artworkWidth: 0.03125
+  artworkCenter: {x: 0, y: 0}
+  collisionOffset: {x: 0, y: 0}
+  minimumVisibleReactionSeconds: 0
+  collisionHeight: 0
+  scrollOnly: 0
+  rotateRollingRock: 1
+  expandsOnApproach: 0
+  fixedApproachScale: 0
+  authoredWallOrientation: 0
+  verticalWall: 0
+  formationId: 0
+  formationCount: 1
+  animationFrames: []
+  framesPerSecond: 8
+  riseTriggerDistance: 0
+  riseStartDepth: 0
+  firstHarmfulRiseFrame: 2
+  pillarTriggerDistance: 3.6
+  pillarLoopStartFrame: 3
+  pillarLoopEndFrame: 7
+  quicksandMaximumScale: 2
+  laneSizeMultiplier: 1
 --- !u!1 &6894135670161316202
 GameObject:
   m_ObjectHideFlags: 0

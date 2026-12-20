@@ -68,10 +68,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.FastingFireSpriteLoop
   target: {fileID: 8714492157160335437}
   frames:
-  - {fileID: -2969337942446801578, guid: 7b16a1ea3dcb9a54c822a6b8e9f023d5, type: 3}
-  - {fileID: 7930114959436986624, guid: 7b16a1ea3dcb9a54c822a6b8e9f023d5, type: 3}
-  - {fileID: -4279940365266761354, guid: 7b16a1ea3dcb9a54c822a6b8e9f023d5, type: 3}
-  - {fileID: -7779725336386670013, guid: 7b16a1ea3dcb9a54c822a6b8e9f023d5, type: 3}
+  - {fileID: 7977996287053905969, guid: 1811932e1b7dc4042868aff306f4ca9b, type: 3}
+  - {fileID: 4689341531907193076, guid: 1811932e1b7dc4042868aff306f4ca9b, type: 3}
+  - {fileID: -3541694898345376784, guid: 1811932e1b7dc4042868aff306f4ca9b, type: 3}
+  - {fileID: 619181537726558586, guid: 1811932e1b7dc4042868aff306f4ca9b, type: 3}
   framesPerSecond: 8
 --- !u!1 &6705533164990113535
 GameObject:
@@ -100,7 +100,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0, y: -0, z: 0}
-  m_LocalScale: {x: 0.625, y: 0.625, z: 1}
+  m_LocalScale: {x: 3, y: 3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7010861111260858337}
@@ -154,7 +154,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 11
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2969337942446801578, guid: 7b16a1ea3dcb9a54c822a6b8e9f023d5, type: 3}
+  m_Sprite: {fileID: 7977996287053905969, guid: 1811932e1b7dc4042868aff306f4ca9b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

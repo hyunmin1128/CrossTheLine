@@ -8,6 +8,81 @@ namespace CrossTheLine.Minigames
     {
         readonly List<(SortingGroup group, float y, int sequence)> depthOrder = new();
         SortingGroup playerDepth;
+        [Header("Pixel artwork")]
+        [SerializeField] bool snapWorldSpriteScale = true;
+        readonly List<SpriteRenderer> pixelRenderers = new();
+        readonly List<(Transform transform, Vector3 scale, Vector3 position)> pixelRestore = new();
+        readonly HashSet<Transform> pixelProcessed = new();
+
+        void OnEnable()
+        {
+            RenderPipelineManager.beginCameraRendering += SnapArtworkForCamera;
+            RenderPipelineManager.endCameraRendering += RestoreArtworkAfterCamera;
+        }
+
+        void UnsubscribeArtworkRendering()
+        {
+            RenderPipelineManager.beginCameraRendering -= SnapArtworkForCamera;
+            RenderPipelineManager.endCameraRendering -= RestoreArtworkAfterCamera;
+            RestoreArtwork();
+        }
+
+        void SnapArtworkForCamera(ScriptableRenderContext context, Camera camera)
+        {
+            if (!snapWorldSpriteScale || camera != gameCamera || !player) return;
+            RestoreArtwork();
+            pixelProcessed.Clear();
+            SnapArtworkRoot(player);
+            if (entities != null)
+                foreach (var entity in entities)
+                    if (entity && entity.gameObject.activeInHierarchy) SnapArtworkRoot(entity.transform);
+            foreach (var hazard in hazards)
+                if (hazard && hazard.gameObject.activeInHierarchy && !hazard.IsAuthoredMazeWall)
+                    SnapArtworkRoot(hazard.transform);
+        }
+
+        void SnapArtworkRoot(Transform root)
+        {
+            root.GetComponentsInChildren(false, pixelRenderers);
+            foreach (var renderer in pixelRenderers)
+            {
+                if (!renderer || !renderer.enabled || !renderer.sprite) continue;
+                var sprite = renderer.sprite;
+                if (sprite.rect.width <= 1 || sprite.rect.height <= 1) continue;
+                var at = renderer.transform;
+                if (!pixelProcessed.Add(at)) continue;
+                var scale = at.localScale;
+                var worldScale = at.lossyScale;
+                // The 960x540 reference camera uses 32 world pixels per unit.
+                float x = Mathf.Abs(worldScale.x) * 32 / sprite.pixelsPerUnit;
+                float y = Mathf.Abs(worldScale.y) * 32 / sprite.pixelsPerUnit;
+                if (x < .001f || y < .001f) continue;
+                float sx = Mathf.Max(1, Mathf.Round(x)) / x;
+                float sy = Mathf.Max(1, Mathf.Round(y)) / y;
+                if (Mathf.Abs(sx-1) < .001f && Mathf.Abs(sy-1) < .001f) continue;
+                pixelRestore.Add((at, scale, at.localPosition));
+                Vector3 center = renderer.bounds.center;
+                at.localScale = new Vector3(scale.x*sx, scale.y*sy, scale.z);
+                at.position += center-renderer.bounds.center;
+            }
+        }
+
+        void RestoreArtworkAfterCamera(ScriptableRenderContext context, Camera camera)
+        {
+            if (camera == gameCamera) RestoreArtwork();
+        }
+
+        void RestoreArtwork()
+        {
+            for (int i = pixelRestore.Count-1; i >= 0; i--)
+            {
+                var saved = pixelRestore[i];
+                if (!saved.transform) continue;
+                saved.transform.localScale = saved.scale;
+                saved.transform.localPosition = saved.position;
+            }
+            pixelRestore.Clear();
+        }
 
         static SortingGroup DepthGroup(Transform root)
         {
@@ -19,6 +94,7 @@ namespace CrossTheLine.Minigames
         void LateUpdate()
         {
             SyncPrayerAudio(Time.unscaledDeltaTime);
+            SyncStageAudioMix(Time.unscaledDeltaTime);
             if (!player) return;
             if (!playerDepth) playerDepth = DepthGroup(player);
 

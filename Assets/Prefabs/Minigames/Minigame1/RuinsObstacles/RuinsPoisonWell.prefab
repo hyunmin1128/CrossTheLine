@@ -45,9 +45,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eac10e0d0a8b42e4496867475bafc576, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.FastingTopDownHazard
+  kind: 9
+  appearanceSound: {fileID: 0}
+  appearanceFadeInSeconds: 0.65
+  appearanceFadeOutSeconds: 0.95
+  appearanceSoundVolume: 0.35
+  stopAppearanceSoundOffscreen: 0
+  appearanceExitFadeFraction: 0
   hitSound: {fileID: 8300000, guid: 5173641f00fe9044aa6c92ff7c7c2300, type: 3}
   hitSoundVolume: 0.65
-  kind: 9
   size: {x: 2.25, y: 1.8000001}
   velocity: {x: 0, y: 0}
   warning: 0
@@ -57,17 +63,29 @@ MonoBehaviour:
   footprint: {fileID: 0}
   arrow: {fileID: 0}
   occupiedLanes: 1
-  artworkWidth: 0.64
-  artworkCenter: {x: 0, y: 0}
+  artworkWidth: 0.8125
+  artworkCenter: {x: 0, y: 0.015625}
+  collisionOffset: {x: 0, y: 0}
+  minimumVisibleReactionSeconds: 0
   collisionHeight: 1.8000001
   scrollOnly: 1
   rotateRollingRock: 0
   expandsOnApproach: 0
+  fixedApproachScale: 0
+  authoredWallOrientation: 0
+  verticalWall: 0
   formationId: 0
   formationCount: 1
   animationFrames: []
   framesPerSecond: 8
+  riseTriggerDistance: 0
+  riseStartDepth: 0
+  firstHarmfulRiseFrame: 2
+  pillarTriggerDistance: 3.6
+  pillarLoopStartFrame: 3
+  pillarLoopEndFrame: 7
   quicksandMaximumScale: 2
+  laneSizeMultiplier: 1
 --- !u!1 &7069362380145380390
 GameObject:
   m_ObjectHideFlags: 0
@@ -94,7 +112,7 @@ Transform:
   m_GameObject: {fileID: 7069362380145380390}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -0, y: -0.015625, z: -0}
   m_LocalScale: {x: 3.515625, y: 3.515625, z: 3.515625}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -149,7 +167,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 30
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 84159d5aed34ef14a8c71725c94d1fc3, type: 3}
+  m_Sprite: {fileID: 479083290349853677, guid: 46eb2767582acf246be6742743fa42ec, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

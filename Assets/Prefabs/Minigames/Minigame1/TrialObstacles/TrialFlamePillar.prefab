@@ -47,7 +47,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.FastingTopDownHazard
   kind: 12
   appearanceSound: {fileID: 0}
+  appearanceFadeInSeconds: 0.65
+  appearanceFadeOutSeconds: 0.95
   appearanceSoundVolume: 0.35
+  stopAppearanceSoundOffscreen: 0
+  appearanceExitFadeFraction: 0
   hitSound: {fileID: 8300000, guid: 927891d2d95f7e24b8a98bccdda0dc85, type: 3}
   hitSoundVolume: 0.65
   size: {x: 2.25, y: 1.4}
@@ -59,8 +63,8 @@ MonoBehaviour:
   footprint: {fileID: 0}
   arrow: {fileID: 0}
   occupiedLanes: 1
-  artworkWidth: 0.37
-  artworkCenter: {x: 0.004999995, y: 0.325}
+  artworkWidth: 0.8125
+  artworkCenter: {x: 0.03125, y: -0.015625}
   collisionOffset: {x: 0, y: 0}
   minimumVisibleReactionSeconds: 0
   collisionHeight: 1.4
@@ -82,10 +86,14 @@ MonoBehaviour:
   - {fileID: -172674435558873641, guid: 71844accad481794e8dd94ad1615c8a7, type: 3}
   - {fileID: -4429060629613387712, guid: 71844accad481794e8dd94ad1615c8a7, type: 3}
   framesPerSecond: 10
+  riseTriggerDistance: 0
+  riseStartDepth: 0
+  firstHarmfulRiseFrame: 2
   pillarTriggerDistance: 3.6
   pillarLoopStartFrame: 3
   pillarLoopEndFrame: 7
   quicksandMaximumScale: 2
+  laneSizeMultiplier: 1
 --- !u!1 &3510062881541551669
 GameObject:
   m_ObjectHideFlags: 0
@@ -112,7 +120,7 @@ Transform:
   m_GameObject: {fileID: 3510062881541551669}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.030405376, y: -1.9763513, z: 0}
+  m_LocalPosition: {x: -0.03125, y: 0.015625, z: -0}
   m_LocalScale: {x: 6.081081, y: 6.081081, z: 6.081081}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -112,13 +112,18 @@ MonoBehaviour:
   sandAirSeconds: 1.35
   sandAirHeight: 3.6
   quicksandSinkSeconds: 2
+  pillarAirSeconds: 1.5
+  pillarAirHeight: 4.3
+  pillarProtectionSeconds: 3
   crackFallSeconds: 0.9
   crackBlinkSeconds: 0.8
   crackFallDepth: 1.2
-  crackGroundSprite: {fileID: -2114233804336852664, guid: 73542342aac84ec4b9df6c571becfbc4, type: 3}
+  crackGroundSprite: {fileID: -2510272682149787360, guid: 9344be68b3bf8cf4d8da0a54b4044c4d, type: 3}
   crackOpeningWidth: 4
   sortingOrder: 100
   rockColor: {r: 0.46, g: 0.34, b: 0.23, a: 1}
   thornColor: {r: 0.19, g: 0.31, b: 0.12, a: 1}
   sandColor: {r: 0.94, g: 0.73, b: 0.32, a: 1}
   pitColor: {r: 0.48, g: 0.29, b: 0.1, a: 1}
+  stalagmiteAirSeconds: 0.7
+  stalagmiteAirHeight: 2.4

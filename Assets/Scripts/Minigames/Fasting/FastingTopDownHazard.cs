@@ -17,6 +17,7 @@ namespace CrossTheLine.Minigames
         Camera appearanceCamera;
         MinigameFadeVoice appearanceFade;
         float visibleSoundVolume;
+        internal bool HasActiveAppearanceSound => appearanceFade && appearanceFade.Active;
 
 
         bool appearancePlayed;

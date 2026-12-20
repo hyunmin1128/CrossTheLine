@@ -66,19 +66,23 @@ MonoBehaviour:
   obstacles:
   - kind: 10
     prefab: {fileID: 7181128913574350801, guid: 6f2d535ce80be054badd73466e1102bd, type: 3}
-    spawnWeight: 21.666666
+    verticalPrefab: {fileID: 0}
+    spawnWeight: 20
     damage: 1
   - kind: 11
     prefab: {fileID: 5093751361388045489, guid: f53b5624e5079264fa9aa2cd8fde3aa5, type: 3}
-    spawnWeight: 21.666666
+    verticalPrefab: {fileID: 0}
+    spawnWeight: 20
     damage: 1
   - kind: 12
     prefab: {fileID: 4461426899149977085, guid: ad8fe97f8ae66f34aac3c9eabd122204, type: 3}
-    spawnWeight: 21.666666
+    verticalPrefab: {fileID: 0}
+    spawnWeight: 20
     damage: 2
   - kind: 13
     prefab: {fileID: 4420324107226570237, guid: d1831d347b22a4246beaeca5d2156c76, type: 3}
-    spawnWeight: 35
+    verticalPrefab: {fileID: 0}
+    spawnWeight: 40
     damage: 3
   waveInterval: 0.84
   attackSeconds: 6.5
@@ -102,7 +106,7 @@ MonoBehaviour:
   scrollSpeed: 5.42
   playerMoveSpeed: 6.6
   prayerMoveMultiplier: 0.15
-  hazardSpeedMultiplier: 1.70
+  hazardSpeedMultiplier: 1.7
   advancedSettings: {fileID: 11400000, guid: b063cbc8f72c7bd4e8a86ae1b42f4d46, type: 2}
   desertArt: {fileID: 11400000, guid: 55e04b424207d1944b120e760f5acc56, type: 2}
   caveArt: {fileID: 11400000, guid: b172e82b8d1d3c2479adab94a6691ab1, type: 2}
@@ -134,11 +138,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6905656150295997754, guid: 03ecab1cffc8e3941a00099ae559e4db, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.625
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6905656150295997754, guid: 03ecab1cffc8e3941a00099ae559e4db, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.625
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6905656150295997754, guid: 03ecab1cffc8e3941a00099ae559e4db, type: 3}
       propertyPath: m_LocalScale.z
@@ -191,7 +195,7 @@ PrefabInstance:
     - target: {fileID: 8714492157160335437, guid: 03ecab1cffc8e3941a00099ae559e4db, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -2969337942446801578, guid: 7b16a1ea3dcb9a54c822a6b8e9f023d5, type: 3}
+      objectReference: {fileID: 7977996287053905969, guid: 1811932e1b7dc4042868aff306f4ca9b, type: 3}
     - target: {fileID: 8714492157160335437, guid: 03ecab1cffc8e3941a00099ae559e4db, type: 3}
       propertyPath: m_Color.b
       value: 1
@@ -220,11 +224,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1572351727318201875, guid: a2f35fdb2d5810849b1154f7f268a644, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.81632656
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1572351727318201875, guid: a2f35fdb2d5810849b1154f7f268a644, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.81632656
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1572351727318201875, guid: a2f35fdb2d5810849b1154f7f268a644, type: 3}
       propertyPath: m_LocalScale.z
@@ -366,11 +370,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1345535378867113841, guid: 797f6f78a7da538469bfce1b23cd8752, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.6666667
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1345535378867113841, guid: 797f6f78a7da538469bfce1b23cd8752, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.6666667
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1345535378867113841, guid: 797f6f78a7da538469bfce1b23cd8752, type: 3}
       propertyPath: m_LocalScale.z
@@ -468,11 +472,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8159191535485044857, guid: d2b7dde1a3f183c4b919bad3d035cf9b, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8159191535485044857, guid: d2b7dde1a3f183c4b919bad3d035cf9b, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8159191535485044857, guid: d2b7dde1a3f183c4b919bad3d035cf9b, type: 3}
       propertyPath: m_LocalScale.z
@@ -554,11 +558,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6905656150295997754, guid: 03ecab1cffc8e3941a00099ae559e4db, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.625
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6905656150295997754, guid: 03ecab1cffc8e3941a00099ae559e4db, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.625
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6905656150295997754, guid: 03ecab1cffc8e3941a00099ae559e4db, type: 3}
       propertyPath: m_LocalScale.z
@@ -611,7 +615,7 @@ PrefabInstance:
     - target: {fileID: 8714492157160335437, guid: 03ecab1cffc8e3941a00099ae559e4db, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -2969337942446801578, guid: 7b16a1ea3dcb9a54c822a6b8e9f023d5, type: 3}
+      objectReference: {fileID: 7977996287053905969, guid: 1811932e1b7dc4042868aff306f4ca9b, type: 3}
     - target: {fileID: 8714492157160335437, guid: 03ecab1cffc8e3941a00099ae559e4db, type: 3}
       propertyPath: m_Color.b
       value: 1
@@ -680,11 +684,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1345535378867113841, guid: 797f6f78a7da538469bfce1b23cd8752, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.6666667
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1345535378867113841, guid: 797f6f78a7da538469bfce1b23cd8752, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.6666667
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1345535378867113841, guid: 797f6f78a7da538469bfce1b23cd8752, type: 3}
       propertyPath: m_LocalScale.z
@@ -758,11 +762,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3241994076706067230, guid: a8794bda295dffe41ba64d8b62a52b51, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.71428573
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 3241994076706067230, guid: a8794bda295dffe41ba64d8b62a52b51, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.71428573
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 3241994076706067230, guid: a8794bda295dffe41ba64d8b62a52b51, type: 3}
       propertyPath: m_LocalScale.z

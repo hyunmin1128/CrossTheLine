@@ -13,20 +13,19 @@ MonoBehaviour:
   m_Name: FastingCaveObstacleArt
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.FastingCaveObstacleArt
   background: {fileID: -1947325734655801210, guid: f4e5756d23a392e40a5e59680eb05ef3, type: 3}
-  stalagmite: {fileID: -7323123083701031367, guid: ac860d086a007df4ba5c211772acbe26, type: 3}
-  fallingRock: {fileID: 907180060966303384, guid: 43377f6a00b4a6246a08e3f1a3b6c937, type: 3}
-  crack: {fileID: -2114233804336852664, guid: 73542342aac84ec4b9df6c571becfbc4, type: 3}
+  stalagmite: {fileID: 6386846862640715713, guid: f40f245b0f93d7b46907180828855bbc, type: 3}
+  fallingRock: {fileID: 1796965984667577565, guid: ccf2a03e6a230fb44a7cf773b43b0cca, type: 3}
+  crack: {fileID: -2510272682149787360, guid: 9344be68b3bf8cf4d8da0a54b4044c4d, type: 3}
   batFrames:
-  - {fileID: 3772812001997586333, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: 1284425156171360464, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: -1936085847543769569, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: 1466300177189382137, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: 4497293826386631562, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: -4051054751218304001, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: 3524149966106308142, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: -1276838024932502884, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: 4063428202471931980, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: 727149968569796620, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
+  - {fileID: -7704544585033915525, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: -4144138571622408900, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: -725834246340728915, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: 6662921551485334544, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: 8979078193057376372, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: -1186924986460962069, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: 1356209360282233023, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: 2142497175289705721, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: 7214215138798249827, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
   batFramesPerSecond: 10
   maximumBatCount: 3
   maximumFixedCount: 2

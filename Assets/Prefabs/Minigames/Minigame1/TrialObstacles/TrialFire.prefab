@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 3024121683208834639}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.06367925, y: 0.1273585, z: 0}
+  m_LocalPosition: {x: 0.015625, y: 0.0625, z: -0}
   m_LocalScale: {x: 1.3584906, y: 1.3584906, z: 1.3584906}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -139,7 +139,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.FastingTopDownHazard
   kind: 10
   appearanceSound: {fileID: 0}
+  appearanceFadeInSeconds: 0.65
+  appearanceFadeOutSeconds: 0.95
   appearanceSoundVolume: 1
+  stopAppearanceSoundOffscreen: 0
+  appearanceExitFadeFraction: 0
   hitSound: {fileID: 8300000, guid: e5ea39a6ddcca4647971335842c3b944, type: 3}
   hitSoundVolume: 1
   size: {x: 2.25, y: 0.9551887}
@@ -151,8 +155,8 @@ MonoBehaviour:
   footprint: {fileID: 0}
   arrow: {fileID: 0}
   occupiedLanes: 1
-  artworkWidth: 1.65625
-  artworkCenter: {x: -0.046875, y: -0.09375}
+  artworkWidth: 0.78125
+  artworkCenter: {x: -0.015625, y: -0.0625}
   collisionOffset: {x: 0, y: 0}
   minimumVisibleReactionSeconds: 0
   collisionHeight: 0.9551887
@@ -166,4 +170,11 @@ MonoBehaviour:
   formationCount: 1
   animationFrames: []
   framesPerSecond: 8
+  riseTriggerDistance: 0
+  riseStartDepth: 0
+  firstHarmfulRiseFrame: 2
+  pillarTriggerDistance: 3.6
+  pillarLoopStartFrame: 3
+  pillarLoopEndFrame: 7
   quicksandMaximumScale: 2
+  laneSizeMultiplier: 1

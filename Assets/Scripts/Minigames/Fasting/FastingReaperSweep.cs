@@ -25,12 +25,12 @@ namespace CrossTheLine.Minigames
         internal float TrackingSeconds => Mathf.Max(.1f,followSeconds)+Mathf.Max(.1f,lockSeconds);
         FastingTopDownHazard hazard;
         FastingTopDownGame game;
-        LineRenderer trail,range,rangeFill;
+        LineRenderer range,rangeFill;
         float clock,minX,maxX,trackedX;
         void Awake()
         {
             hazard=GetComponent<FastingTopDownHazard>();
-            trail=MakeLine("StraightScytheSlash",2,slashWidth,slashColor,2,false);
+
             range=MakeLine("LockedAttackRange",5,.055f,new Color(1,.35f,.25f,.9f),-1,true);
             rangeFill=MakeLine("LockedAttackArea",2,1,new Color(1,.2f,.12f,.13f),-2,true);
         }
@@ -45,7 +45,9 @@ namespace CrossTheLine.Minigames
         public void BeginTracking(FastingTopDownGame owner,int escapeLane)
         {
             game=owner;var road=game.SpawnRoadRange;float half=hazard.size.x*.5f;
-            minX=road.x;maxX=road.y;
+            float shift=game.settings.laneSpacing*.35f;
+            minX=Mathf.Max(road.x,transform.position.x-shift);
+            maxX=Mathf.Min(road.y,transform.position.x+shift);
             // Keep the reserved escape lane clear even while tracking changes the attack's X.
             float escape=game.SpawnLaneX(escapeLane);
             if(escape<transform.position.x)minX=Mathf.Max(minX,escape+half+.6f);
@@ -115,8 +117,8 @@ namespace CrossTheLine.Minigames
         void RefreshLines()
         {
             bool alive=!hazard.spent&&hazard.body.enabled;
-            trail.enabled=alive&&hazard.Active&&(!Choreographed||CurrentPhase==AttackPhase.Dashing);
-            trail.SetPosition(0,new Vector3(-hazard.size.x*.5f,0,0));trail.SetPosition(1,new Vector3(hazard.size.x*.5f,0,0));
+
+
             range.enabled=rangeFill.enabled=alive&&Choreographed&&CurrentPhase==AttackPhase.Preparing;
             if(!range.enabled)return;
             float half=hazard.size.x*.5f,top=transform.position.y+hazard.size.y*.5f;

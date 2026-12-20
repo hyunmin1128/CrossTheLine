@@ -24,6 +24,22 @@ namespace CrossTheLine.Minigames
         public void SetMusic(AudioClip clip, float volume = .3f) =>
             SetLoop(ref music, clip, volume);
 
+        public void SetMusicGain(float gain)
+        {
+            if (music && music.Active) music.Gain = Mathf.Clamp01(gain);
+        }
+
+        public bool HasActiveTransient
+        {
+            get
+            {
+                foreach (var voice in transients)
+                    if (voice && voice.Active && voice != music && voice != effectLoop && voice != phaseAudio)
+                        return true;
+                return false;
+            }
+        }
+
         void SetLoop(ref MinigameFadeVoice voice, AudioClip clip, float volume,
             float fadeIn = MinigameFadeVoice.AtmosphereFadeIn, float fadeOut = MinigameFadeVoice.AtmosphereFadeOut)
         {

@@ -147,10 +147,10 @@ MonoBehaviour:
   stackText: {fileID: 5479813015150664232}
   feverText: {fileID: 3303645888507404634}
   fireFrames:
-  - {fileID: -2969337942446801578, guid: 7b16a1ea3dcb9a54c822a6b8e9f023d5, type: 3}
-  - {fileID: 7930114959436986624, guid: 7b16a1ea3dcb9a54c822a6b8e9f023d5, type: 3}
-  - {fileID: -4279940365266761354, guid: 7b16a1ea3dcb9a54c822a6b8e9f023d5, type: 3}
-  - {fileID: -7779725336386670013, guid: 7b16a1ea3dcb9a54c822a6b8e9f023d5, type: 3}
+  - {fileID: 7977996287053905969, guid: 1811932e1b7dc4042868aff306f4ca9b, type: 3}
+  - {fileID: 4689341531907193076, guid: 1811932e1b7dc4042868aff306f4ca9b, type: 3}
+  - {fileID: -3541694898345376784, guid: 1811932e1b7dc4042868aff306f4ca9b, type: 3}
+  - {fileID: 619181537726558586, guid: 1811932e1b7dc4042868aff306f4ca9b, type: 3}
   prayerState: {fileID: 7947851424755275322}
   waterSkin: {fileID: 0}
   waterAvailableColor: {r: 1, g: 1, b: 1, a: 1}
@@ -1039,7 +1039,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Start Test [Enter]"
+  m_text: 'Start Test [Enter]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1313,7 +1313,19 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Move: WASD / Arrow Keys    Pray: Hold Space (slows movement)\nWaterskin: E    Restart: R\nFull Bible: Complete this zone's prayer\nPage / Scrap: Charge the prayer gauge\nHoly Fire: Boost prayer (3 = Fever)\nShield: Block 1 hit (carry up to 3)\nWell: Refill an empty waterskin"
+  m_text: 'Move: WASD / Arrow Keys    Pray: Hold Space (slows movement)
+
+    Waterskin: E    Restart: R
+
+    Full Bible: Complete this zone''s prayer
+
+    Page / Scrap: Charge the prayer gauge
+
+    Holy Fire: Boost prayer (3 = Fever)
+
+    Shield: Block 1 hit (carry up to 3)
+
+    Well: Refill an empty waterskin'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2347,7 +2359,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "40 Days of Fasting & Prayer in the Wilderness"
+  m_text: 40 Days of Fasting & Prayer in the Wilderness
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

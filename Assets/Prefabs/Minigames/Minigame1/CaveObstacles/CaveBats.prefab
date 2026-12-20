@@ -47,9 +47,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.FastingTopDownHazard
   kind: 4
   appearanceSound: {fileID: 8300000, guid: 48e23c85ef0a3f844b576c6183ab3c2a, type: 3}
+  appearanceFadeInSeconds: 0.65
+  appearanceFadeOutSeconds: 0.95
+  appearanceSoundVolume: 0.55
   stopAppearanceSoundOffscreen: 1
   appearanceExitFadeFraction: 1
-  appearanceSoundVolume: 0.55
   hitSound: {fileID: 8300000, guid: b52f40b17c9da2541b6c155990fa1f02, type: 3}
   hitSoundVolume: 0.75
   size: {x: 2.25, y: 1.1865234}
@@ -61,8 +63,8 @@ MonoBehaviour:
   footprint: {fileID: 0}
   arrow: {fileID: 0}
   occupiedLanes: 1
-  artworkWidth: 0.64
-  artworkCenter: {x: -0.005, y: 0}
+  artworkWidth: 0.96875
+  artworkCenter: {x: -0.015625, y: 0}
   collisionOffset: {x: 0, y: 0}
   minimumVisibleReactionSeconds: 0
   collisionHeight: 1.1865234
@@ -75,18 +77,24 @@ MonoBehaviour:
   formationId: 0
   formationCount: 1
   animationFrames:
-  - {fileID: 3772812001997586333, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: 1284425156171360464, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: -1936085847543769569, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: 1466300177189382137, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: 4497293826386631562, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: -4051054751218304001, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: 3524149966106308142, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: -1276838024932502884, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: 4063428202471931980, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
-  - {fileID: 727149968569796620, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
+  - {fileID: -7704544585033915525, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: -4144138571622408900, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: -725834246340728915, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: 6662921551485334544, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: 8979078193057376372, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: -1186924986460962069, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: 1356209360282233023, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: 2142497175289705721, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
+  - {fileID: 7214215138798249827, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
   framesPerSecond: 10
+  riseTriggerDistance: 0
+  riseStartDepth: 0
+  firstHarmfulRiseFrame: 2
+  pillarTriggerDistance: 3.6
+  pillarLoopStartFrame: 3
+  pillarLoopEndFrame: 7
   quicksandMaximumScale: 2
+  laneSizeMultiplier: 1
 --- !u!1 &5594858345934707861
 GameObject:
   m_ObjectHideFlags: 0
@@ -113,7 +121,7 @@ Transform:
   m_GameObject: {fileID: 5594858345934707861}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.017578125, y: 0, z: 0}
+  m_LocalPosition: {x: 0.015625, y: -0, z: -0}
   m_LocalScale: {x: 3.515625, y: 3.515625, z: 3.515625}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -168,7 +176,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 30
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 3772812001997586333, guid: c9d2d9b631f4c0c48b2f94607d564b63, type: 3}
+  m_Sprite: {fileID: -7704544585033915525, guid: 3aba3693bf0bcf04a9ea58cae4e4566c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

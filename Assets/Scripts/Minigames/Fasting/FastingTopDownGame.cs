@@ -35,9 +35,17 @@ namespace CrossTheLine.Minigames
         [SerializeField] AudioClip successStage, changeStage, completeMinigame, getItem, feverLoop;
         [SerializeField, Range(0f, 1f)] float getItemVolume = .65f;
         [SerializeField] AudioClip prayerLoop;
-        [SerializeField, Range(0,1)] float prayerLoopVolume = .3f;
-        [SerializeField, Range(0,1)] float feverLoopVolume = .3f;
+        [SerializeField, Range(0,1)] float prayerLoopVolume = .43f;
+        [SerializeField, Range(0,1)] float feverLoopVolume = .24f;
         [SerializeField, Range(0,1)] float shieldBreakVolume = .4f;
+        [Header("Background mix clarity")]
+        [SerializeField, Range(.1f, 1f)] float combinedMusicGainLimit = .9f;
+        [SerializeField, Range(0, 1)] float backgroundGainWhilePraying = .72f;
+        [SerializeField, Range(0, 1)] float musicGainWhilePraying = .65f;
+        [SerializeField, Range(0, 1)] float musicGainWhileFever = .75f;
+        [SerializeField, Range(0, 1)] float musicGainDuringEffects = .82f;
+        [SerializeField, Min(.01f)] float musicDuckAttackSeconds = .18f, musicDuckReleaseSeconds = .55f;
+        float backgroundBaseGain, layerBaseGain, backgroundDuck = 1, layerDuck = 1;
         bool useAlternateFinalMusic, useAlternateLaugh;
         MinigameAudio audioPlayback, stageMusicLayerPlayback;
         MinigameAudio AudioPlayback => audioPlayback ??= new MinigameAudio(gameObject);
@@ -48,10 +56,12 @@ namespace CrossTheLine.Minigames
 
         void OnDisable()
         {
+            UnsubscribeArtworkRendering();
             pillarShakeRemaining = 0f;
             if (gameCamera) gameCamera.ResetWorldToCameraMatrix();
             if (prayerAudio) prayerAudio.Stop();
             prayerFadeStart = prayerFadeTarget = prayerFadeElapsed = 0;
+            backgroundDuck = layerDuck = 1;
             audioPlayback?.Stop();
             stageMusicLayerPlayback?.Stop();
         }
@@ -90,6 +100,27 @@ namespace CrossTheLine.Minigames
             prayerAudio.volume = Mathf.SmoothStep(prayerFadeStart, prayerFadeTarget, prayerFadeElapsed / duration);
             if (!shouldPlay && prayerAudio.volume <= 0 && prayerAudio.isPlaying) prayerAudio.Stop();
         }
+        void SyncStageAudioMix(float dt)
+        {
+            if (!Running) return;
+            bool prayer = (Praying || PrayerPreparing) && Prayer < PrayerTarget && swap <= 0 && prayerLoop;
+            bool effects = audioPlayback != null && audioPlayback.HasActiveTransient;
+            if (!effects)
+                foreach (var h in hazards)
+                    if (h && h.HasActiveAppearanceSound) { effects = true; break; }
+
+            float common = FeverActive ? musicGainWhileFever : effects ? musicGainDuringEffects : 1;
+            if (effects) common = Mathf.Min(common, musicGainDuringEffects);
+            float backgroundTarget = prayer ? Mathf.Min(common, backgroundGainWhilePraying) : common;
+            float layerTarget = prayer ? Mathf.Min(common, musicGainWhilePraying) : common;
+            backgroundDuck = Mathf.MoveTowards(backgroundDuck, backgroundTarget,
+                dt / Mathf.Max(.01f, backgroundTarget < backgroundDuck ? musicDuckAttackSeconds : musicDuckReleaseSeconds));
+            layerDuck = Mathf.MoveTowards(layerDuck, layerTarget,
+                dt / Mathf.Max(.01f, layerTarget < layerDuck ? musicDuckAttackSeconds : musicDuckReleaseSeconds));
+            audioPlayback?.SetMusicGain(backgroundBaseGain * backgroundDuck);
+            stageMusicLayerPlayback?.SetMusicGain(layerBaseGain * layerDuck);
+        }
+
         internal void PlayReaperLaugh(FastingReaperSweep reaper)
         {
             var clip = useAlternateLaugh && reaper.alternatePreparationSound
@@ -685,9 +716,13 @@ namespace CrossTheLine.Minigames
 
         void PlayStageMusic(AudioClip background, float backgroundVolume, AudioClip layer, float volume)
         {
-            AudioPlayback.SetMusic(background, backgroundVolume);
+            float combined = (background ? Mathf.Clamp01(backgroundVolume) : 0) + (layer ? Mathf.Clamp01(volume) : 0);
+            float scale = combined > combinedMusicGainLimit ? combinedMusicGainLimit / combined : 1;
+            backgroundBaseGain = background ? Mathf.Clamp01(backgroundVolume) * scale : 0;
+            layerBaseGain = layer ? Mathf.Clamp01(volume) * scale : 0;
+            AudioPlayback.SetMusic(background, backgroundBaseGain * backgroundDuck);
             if (layer || stageMusicLayerPlayback != null)
-                (stageMusicLayerPlayback ??= new MinigameAudio(gameObject)).SetMusic(layer, volume);
+                (stageMusicLayerPlayback ??= new MinigameAudio(gameObject)).SetMusic(layer, layerBaseGain * layerDuck);
         }
 
         void ApplyStage(bool first){ApplyStageConfiguration();batDragRemaining=0;ResetCaveOpening();if(!first)UpdateStageMusic();if(caveVisionMask)caveVisionMask.Clear();thornSlow=0;prayerHeldFor=0;Praying=false;CacheMapStarts();gateArmed=false;gate.gameObject.SetActive(false);for(int n=0;n<entities.Length;n++)if(entities[n])entities[n].transform.position=entityStarts[n];for(int n=0;n<backgrounds.Length;n++)if(backgrounds[n])backgrounds[n].transform.position=backgroundStarts[n];ClearHazards();cameraY=2.5f;wave=1.5f;waveNumber=lastVisionWave=0;slow=root=prayerLock=vision=0;SetStageEyelids(0);gate.position=new Vector3(0,settings.stageLength);foreach(var e in entities){if(!e)continue;e.SetUsed(false);e.gameObject.SetActive(false);if(e.stage==StageIndex)PlaceEntity(e,true);}if(encounterDirector)encounterDirector.ResetEncounter();Color[] colors={Color.white,new Color(.4f,.45f,.62f),new Color(.65f,.59f,.55f),new Color(.75f,.37f,.28f)};ApplyStageBackgrounds(colors[StageIndex]);Message=first?"WASD 이동 · Space 기도 · E 수통":$"{settings.places[StageIndex]} · 지침 1칸 회복";Follow();}
