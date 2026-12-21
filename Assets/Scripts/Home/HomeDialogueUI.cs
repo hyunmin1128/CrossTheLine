@@ -67,6 +67,7 @@ public class HomeDialogueUI : MonoBehaviour
     System.Action completed;
     public bool IsSuspended { get; private set; }
     public bool IsOpen { get; private set; }
+    public event System.Action<HomeDialogueLine> LineStarted;
     UnityEngine.UI.Image dialogueBackground, pointerImage;
     float arrowElapsed;
     bool wasComplete;
@@ -184,7 +185,8 @@ public class HomeDialogueUI : MonoBehaviour
     }
     void ShowLine()
     {
-        Apply(lines[index]);
+        HomeDialogueLine line = lines[index];
+        Apply(line);
         page = 1;
         dialogueText.pageToDisplay = page;
         dialogueText.textWrappingMode = TextWrappingModes.Normal;
@@ -195,7 +197,8 @@ public class HomeDialogueUI : MonoBehaviour
         dialogueText.ForceMeshUpdate();
         if (continueArrow) continueArrow.gameObject.SetActive(false);
         ResetTextBlip();
-        lines[index].onStarted?.Invoke();
+        LineStarted?.Invoke(line);
+        line.onStarted?.Invoke();
     }
     void ResetTextBlip()
     {

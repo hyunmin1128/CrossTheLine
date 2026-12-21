@@ -14,6 +14,7 @@ public sealed class WildernessTransition : MonoBehaviour
     public string nextScene = "Minigame1";
     public CanvasGroup black;
     public TMP_Text firstCaption, secondCaption;
+    [SerializeField] WildernessSkyCycle skyCycle;
     [Header("Tired Effect")]
     public Sprite tiredEffectSprite;
     [Min(0)] public float tiredLeadDistance = 15f;
@@ -36,6 +37,7 @@ public sealed class WildernessTransition : MonoBehaviour
     AudioSource narrationAudio;
     float tiredUntil;
     bool isTired;
+    bool walkingThroughCycles;
     void Awake()
     {
         black.alpha = 0;
@@ -48,6 +50,20 @@ public sealed class WildernessTransition : MonoBehaviour
             player.dialogueUI && player.dialogueUI.IsOpen) return;
 
         float distance = transform.position.x - player.transform.position.x;
+        if (!player.MovementLocked && skyCycle && player.transform.position.x >= skyCycle.transform.position.x)
+        {
+            if (!walkingThroughCycles)
+            {
+                walkingThroughCycles = true;
+                Phase = "Walking";
+                player.SetForwardOnly(true);
+            }
+            float skyStart = skyCycle.transform.position.x;
+            float skyEnd = transform.position.x - tiredLeadDistance;
+            // Leave the final walk and collapse under the last sky color.
+            if (skyEnd <= skyStart) skyEnd = transform.position.x;
+            skyCycle.SetProgress(Mathf.InverseLerp(skyStart, skyEnd, player.transform.position.x));
+        }
         if (!isTired && !player.MovementLocked && tiredEffectSprite && player.characterSprite &&
             player.characterSprite.sprite && tiredSeconds > 0 && distance <= tiredLeadDistance)
             StartTiredEffect();
@@ -85,8 +101,10 @@ public sealed class WildernessTransition : MonoBehaviour
     {
         if (tiredEffect) Destroy(tiredEffect.gameObject);
         if (narrationAudio) narrationAudio.Stop();
-        if (isTired && player) player.SetForwardOnly(false);
+        if ((isTired || walkingThroughCycles) && player) player.SetForwardOnly(false);
+        if (skyCycle) skyCycle.ResetView();
         isTired = false;
+        walkingThroughCycles = false;
     }
     public void Begin()
     {

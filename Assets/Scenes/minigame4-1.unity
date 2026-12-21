@@ -251,6 +251,8 @@ MonoBehaviour:
     content: ...Looks like I'm buying dinner tonight.
   dialogueArtwork: {fileID: 1218260736}
   idleArtwork: {fileID: 1391425529}
+  nextScene: MainScene5
+  fadeSeconds: 0.7
 --- !u!4 &99427831
 Transform:
   m_ObjectHideFlags: 0

@@ -8,6 +8,8 @@ public sealed class ArrivalDialogue : MonoBehaviour
     [SerializeField] HomeDialogueLine[] lines;
     [SerializeField] GameObject dialogueArtwork;
     [SerializeField] GameObject idleArtwork;
+    [SerializeField] string nextScene;
+    [SerializeField, Min(.01f)] float fadeSeconds = .7f;
 
     IEnumerator Start()
     {
@@ -22,5 +24,6 @@ public sealed class ArrivalDialogue : MonoBehaviour
         }
         if (dialogueArtwork) dialogueArtwork.SetActive(false);
         if (idleArtwork) idleArtwork.SetActive(true);
+        if (!string.IsNullOrEmpty(nextScene)) SceneFadeTransition.Load(nextScene, fadeSeconds);
     }
 }
