@@ -30,6 +30,8 @@ public sealed class DiscipleBoatJourney : MonoBehaviour
     [SerializeField, Min(.01f)] float boardingSeconds = .45f;
     [SerializeField, Min(0)] float boardingArc = .75f;
     [SerializeField] int speakingOrder = 40;
+    [SerializeField] string nextScene;
+    [SerializeField, Min(.01f)] float fadeSeconds = .7f;
 
     readonly Dictionary<string, SpriteRenderer> speakers = new();
     readonly List<SpriteRenderer> speakingHistory = new();
@@ -135,6 +137,11 @@ public sealed class DiscipleBoatJourney : MonoBehaviour
             yield return Board(disciple, seat);
         }
         nextStop++;
+        if (nextStop == stops.Length && !string.IsNullOrEmpty(nextScene))
+        {
+            SceneFadeTransition.Load(nextScene, fadeSeconds);
+            yield break;
+        }
         readyToSail = true;
     }
 

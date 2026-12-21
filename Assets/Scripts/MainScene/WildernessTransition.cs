@@ -15,6 +15,8 @@ public sealed class WildernessTransition : MonoBehaviour
     public CanvasGroup black;
     public TMP_Text firstCaption, secondCaption;
     [SerializeField] WildernessSkyCycle skyCycle;
+    [SerializeField] Transform doveGuideStart;
+    [SerializeField] BaptismDove guideDove;
     [Header("Tired Effect")]
     public Sprite tiredEffectSprite;
     [Min(0)] public float tiredLeadDistance = 15f;
@@ -38,6 +40,7 @@ public sealed class WildernessTransition : MonoBehaviour
     float tiredUntil;
     bool isTired;
     bool walkingThroughCycles;
+    bool doveStartedGuiding;
     void Awake()
     {
         black.alpha = 0;
@@ -50,6 +53,12 @@ public sealed class WildernessTransition : MonoBehaviour
             player.dialogueUI && player.dialogueUI.IsOpen) return;
 
         float distance = transform.position.x - player.transform.position.x;
+        if (!doveStartedGuiding && !player.MovementLocked && guideDove && doveGuideStart &&
+            player.transform.position.x >= doveGuideStart.position.x)
+        {
+            doveStartedGuiding = true;
+            guideDove.StartGuiding(Camera.main, player.transform);
+        }
         if (!player.MovementLocked && skyCycle && player.transform.position.x >= skyCycle.transform.position.x)
         {
             if (!walkingThroughCycles)
@@ -103,14 +112,17 @@ public sealed class WildernessTransition : MonoBehaviour
         if (narrationAudio) narrationAudio.Stop();
         if ((isTired || walkingThroughCycles) && player) player.SetForwardOnly(false);
         if (skyCycle) skyCycle.ResetView();
+        if (doveStartedGuiding && guideDove) guideDove.Hide();
         isTired = false;
         walkingThroughCycles = false;
+        doveStartedGuiding = false;
     }
     public void Begin()
     {
         if (IsPlaying) return;
         if (!Application.CanStreamedLevelBeLoaded(nextScene)) { Debug.LogError("Wilderness scene is missing from Build Settings: " + nextScene, this); return; }
         IsPlaying = true;
+        if (guideDove) guideDove.FinishGuiding();
         if (tiredEffect) tiredEffect.enabled = false;
         player.ScriptedMove = 0;
         player.SetMovementLocked(true);

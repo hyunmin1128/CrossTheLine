@@ -7,6 +7,7 @@ public class HomeInteractable : MonoBehaviour
 {
     public enum ActionType { Dialogue, LoadScene, DialogueThenLoadScene }
     public ActionType action;
+    [SerializeField] bool startOnApproach;
     [TextArea(2, 4)]
     public string prompt = "[E]\nTalk";
     [SerializeField] LocalizedString localizedPrompt = new LocalizedString();
@@ -20,6 +21,7 @@ public class HomeInteractable : MonoBehaviour
     public Transform speechAnchor;
     public Vector3 bubbleOffset = new Vector3(0, 0.5f, 0);
     public bool DialogueCompleted { get; private set; }
+    public bool StartsOnApproach => startOnApproach && !DialogueCompleted;
     public bool CanInteract => isActiveAndEnabled && !loading && (!DialogueCompleted || (monologue && monologue.CanAdvance));
     HomeDialogueUI activeDialogue;
     HomeDialogueUI monologue;
@@ -47,8 +49,8 @@ public class HomeInteractable : MonoBehaviour
     }
     public void SetNearby(bool nearby, bool dialogueOpen)
     {
-        if (floatingIcon) floatingIcon.gameObject.SetActive(CanInteract && !nearby && !dialogueOpen);
-        if (promptText) promptText.gameObject.SetActive(CanInteract && !DialogueCompleted && nearby && !dialogueOpen);
+        if (floatingIcon) floatingIcon.gameObject.SetActive(!startOnApproach && CanInteract && !nearby && !dialogueOpen);
+        if (promptText) promptText.gameObject.SetActive(!startOnApproach && CanInteract && !DialogueCompleted && nearby && !dialogueOpen);
     }
     public void Interact(HomeDialogueUI ui)
     {

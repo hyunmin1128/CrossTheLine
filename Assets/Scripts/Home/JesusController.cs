@@ -42,13 +42,6 @@ public class JesusController : MonoBehaviour
     {
         var keyboard = Keyboard.current;
         bool talking = dialogueUI && dialogueUI.IsOpen;
-        input = 0;
-        if (keyboard != null && !talking && !MovementLocked)
-            input = ((keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) ? 1 : 0) -
-                ((!forwardOnly && (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed)) ? 1 : 0);
-        if (MovementLocked) input = ScriptedMove;
-        if (animator) animator.SetBool("IsWalking", input != 0);
-        if (characterSprite && input != 0) characterSprite.flipX = input < 0;
         HomeInteractable target = null;
         float closest = float.PositiveInfinity;
         foreach (var item in nearby)
@@ -57,11 +50,20 @@ public class JesusController : MonoBehaviour
             float distance = (item.transform.position - transform.position).sqrMagnitude;
             if (distance < closest) { closest = distance; target = item; }
         }
-        if (!MovementLocked && keyboard != null && (keyboard[interactionKey].wasPressedThisFrame || InteractionInput.ConfirmPressed(keyboard)))
+        if (!MovementLocked && !talking && target && target.StartsOnApproach)
+            target.Interact(dialogueUI);
+        else if (!MovementLocked && keyboard != null && (keyboard[interactionKey].wasPressedThisFrame || InteractionInput.ConfirmPressed(keyboard)))
         {
             if (talking) dialogueUI.Advance(); else if (target) target.Interact(dialogueUI);
         }
         talking = dialogueUI && dialogueUI.IsOpen;
+        input = 0;
+        if (keyboard != null && !talking && !MovementLocked)
+            input = ((keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) ? 1 : 0) -
+                ((!forwardOnly && (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed)) ? 1 : 0);
+        if (MovementLocked) input = ScriptedMove;
+        if (animator) animator.SetBool("IsWalking", input != 0);
+        if (characterSprite && input != 0) characterSprite.flipX = input < 0;
         foreach (var item in interactables) if (item) item.SetNearby(nearby.Contains(item), talking);
     }
     void FixedUpdate()
