@@ -14,42 +14,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.Fishing.NetFishingSettings
   fishTuning:
   - name: Fish 1
-    spawnWeights: {x: 1, y: 40, z: 29}
+    spawnWeights: {x: 1, y: 20, z: 10}
     moveSpeed: 0.27
     netDamageMultiplier: 0.55
   - name: Fish 2
-    spawnWeights: {x: 1, y: 40, z: 29}
+    spawnWeights: {x: 1, y: 20, z: 10}
     moveSpeed: 0.27
     netDamageMultiplier: 0.55
   - name: Fish 3
-    spawnWeights: {x: 1, y: 40, z: 29}
+    spawnWeights: {x: 1, y: 20, z: 10}
     moveSpeed: 0.27
     netDamageMultiplier: 0.55
   - name: Fish 4
-    spawnWeights: {x: 1, y: 40, z: 29}
+    spawnWeights: {x: 1, y: 20, z: 10}
     moveSpeed: 0.27
     netDamageMultiplier: 0.55
   - name: Fish 5
-    spawnWeights: {x: 0, y: 59, z: 62}
+    spawnWeights: {x: 0, y: 79, z: 74}
     moveSpeed: 0.43
     netDamageMultiplier: 1
   - name: Fish 6
-    spawnWeights: {x: 0, y: 59, z: 62}
+    spawnWeights: {x: 0, y: 79, z: 74}
     moveSpeed: 0.43
     netDamageMultiplier: 1
   - name: Fish 7
-    spawnWeights: {x: 0, y: 59, z: 62}
+    spawnWeights: {x: 0, y: 79, z: 74}
     moveSpeed: 0.43
     netDamageMultiplier: 1
   - name: Fish 8
-    spawnWeights: {x: 0, y: 59, z: 62}
+    spawnWeights: {x: 0, y: 79, z: 74}
     moveSpeed: 0.43
     netDamageMultiplier: 1
   - name: Fish 9
-    spawnWeights: {x: 0, y: 0, z: 32}
+    spawnWeights: {x: 0, y: 0, z: 60}
     moveSpeed: 0.6
     netDamageMultiplier: 1
   goalFish: 150
+  catchRevealSeconds: 0.65
   minimumCatch: 1
   maximumCatch: 8
   boatSpeed: 1.8
@@ -59,11 +60,21 @@ MonoBehaviour:
     y: -2
     width: 8.2
     height: 3.55
-  castRadius: 0.32
+  castRadius: 4.25
+  castMinimumHorizontalDistance: 0.25
+  castVerticalTolerance: 1.2
   spotLifetimeSeconds: 15
+  spotViewportBounds:
+    serializedVersion: 2
+    x: 0.08
+    y: 0.12
+    width: 0.84
+    height: 0.68
+  minimumSpotSeparation: 0.9
   castSeconds: 0.595
   biteDelay: {x: 1, y: 10}
   biteNoticeSeconds: 3
+  bitePullSeconds: 0.36
   maximumCatchSeconds: 40
   catchZoneHeight: 0.34
   tapLift: 0.2
@@ -90,15 +101,21 @@ MonoBehaviour:
   expertFishSpeed: 0.6
   fishRetargetSeconds: {x: 0.7, y: 1.5}
   legendChance: 0.01
+  middleFishingStartsAt: 30
+  lateFishingStartsAt: 90
   earlyFishWeights: {x: 1, y: 0, z: 0}
-  middleFishWeights: {x: 40, y: 59, z: 0}
-  lateFishWeights: {x: 29, y: 62, z: 32}
+  middleFishWeights: {x: 20, y: 79, z: 0}
+  lateFishWeights: {x: 10, y: 74, z: 60}
   normalFishNetDamageMultiplier: 0.55
   legendCatch: 25
   legendFishSpeedMultiplier: 3.1
   legendProgressRequired: 1
   normalProgressRequired: 0.9
   netDamagePerSecond: 0.024
+  fastFishNetDamageMultiplier: 1
+  expertFishNetDamageMultiplier: 1
+  legendFishNetDamageMultiplier: 1
   badTapNetDamage: 0.008
   replacementSeconds: 6
+  tornNetEscapeSeconds: 0.7
   fishEscapeSeconds: 0.85

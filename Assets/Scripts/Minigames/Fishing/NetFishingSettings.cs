@@ -28,7 +28,9 @@ namespace CrossTheLine.Minigames.Fishing
         [Header("배와 스팟")]
         [Min(.1f)] public float boatSpeed=3.2f;
         public Rect boatBounds=new Rect(-7.3f,-2.6f,14.6f,5.7f);
-        [Min(.1f)] public float castRadius=1.35f;
+        [Min(.1f), Tooltip("Maximum horizontal casting distance from the boat to a spot on the right.")] public float castRadius=4.25f;
+        [Min(0)] public float castMinimumHorizontalDistance = .25f;
+        [Min(.1f)] public float castVerticalTolerance = 1.2f;
         [Min(1)] public float spotLifetimeSeconds=15f;
         [Tooltip("Normalized camera area in which fishing spots may appear.")]
         public Rect spotViewportBounds = new Rect(.08f, .12f, .84f, .68f);
@@ -56,12 +58,12 @@ namespace CrossTheLine.Minigames.Fishing
         [Header("Legend 물고기")]
         [Range(0,1)] public float legendChance=.01f;
 
-        [Min(1)] public int middleFishingStartsAt = 50;
-        [Min(2)] public int lateFishingStartsAt = 100;
+        [Min(1)] public int middleFishingStartsAt = 30;
+        [Min(2)] public int lateFishingStartsAt = 90;
         [Tooltip("Relative weight per fish in the normal, fast and expert groups. Legend chance is rolled separately.")]
         public Vector3Int earlyFishWeights = new Vector3Int(1, 0, 0);
-        public Vector3Int middleFishWeights = new Vector3Int(40, 59, 0);
-        public Vector3Int lateFishWeights = new Vector3Int(29, 62, 32);
+        public Vector3Int middleFishWeights = new Vector3Int(20, 79, 0);
+        public Vector3Int lateFishWeights = new Vector3Int(10, 79, 40);
         [Range(0, 1)] public float normalFishNetDamageMultiplier = .55f;
         [Min(1)] public int legendCatch=25;
         [Min(1)] public float legendFishSpeedMultiplier=3.1f;
