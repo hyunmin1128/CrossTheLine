@@ -81,7 +81,6 @@ namespace CrossTheLine.Minigames.Fishing
         [SerializeField, Range(0, 1)] float gettingFishVolume = .4f;
         [SerializeField, Range(0, 1)] float ropeVolume = .28f;
         MinigameAudio audioPlayback;
-        const float LostFishCueDuration = 1.8f;
         double lostFishCueEnd;
         MinigameAudio AudioPlayback => audioPlayback ??= new MinigameAudio(gameObject);
         int nextCastSound;
@@ -309,7 +308,7 @@ namespace CrossTheLine.Minigames.Fishing
                 var p=boat.position+(Vector3)Vector2.ClampMagnitude(direction,1)*settings.boatSpeed*dt;
                 p.x=Mathf.Clamp(p.x,settings.boatBounds.xMin,settings.boatBounds.xMax);p.y=Mathf.Clamp(p.y,settings.boatBounds.yMin,settings.boatBounds.yMax);boat.position=p;
                 bool startedCast = cast && TryCast();
-                if (!startedCast && fishingSpots.Length > 1)
+                if (!startedCast && fishingSpots.Length > 0)
                 {
                     SpotSecondsRemaining -= dt;
                     if (SpotSecondsRemaining <= 0) ChooseNextSpot();
@@ -326,29 +325,31 @@ namespace CrossTheLine.Minigames.Fishing
             {
                 if (previous == NetFishingSession.Phase.Fighting)
                     audioPlayback?.StopTransientEffects();
-                if(Session.State==NetFishingSession.Phase.Exploring&&previous!=NetFishingSession.Phase.Introduction&&fishingSpots.Length>1)
+                if(Session.State==NetFishingSession.Phase.Exploring&&previous!=NetFishingSession.Phase.Introduction&&fishingSpots.Length>0)
                     ChooseNextSpot();
                 switch (Session.State)
                 {
                     case NetFishingSession.Phase.Casting:
-                    case NetFishingSession.Phase.Bite:
                     case NetFishingSession.Phase.BitePull:
                     case NetFishingSession.Phase.Waiting:
                         AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
                         if (Session.State == NetFishingSession.Phase.Waiting)
                             AudioPlayback.PlayEffect(splashSound, splashEffectVolume);
                         break;
+                    case NetFishingSession.Phase.Bite:
+                        AudioPlayback.SetPhaseAudio(biteNoticeSound, biteNoticeVolume, .03f, .1f);
+                        break;
                     case NetFishingSession.Phase.Fighting:
                         pullingAnimationTime = 0;
                         AudioPlayback.SetPhaseAudio(Session.IsLegend ? legendBiteSound : normalBiteSound,
-                            Session.IsLegend ? legendBiteVolume : normalBiteVolume, .05f, .1f);
+                            Session.IsLegend ? legendBiteVolume : normalBiteVolume, .05f, .1f, loop: true);
                         break;
                     case NetFishingSession.Phase.CatchReveal:
-                        AudioPlayback.SetPhaseAudio(haulSound, haulVolume, .03f, .1f);
+                        AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
                         break;
                     case NetFishingSession.Phase.Result:
                         if (Session.LastCatch > 0)
-                            AudioPlayback.SetPhaseAudio(gettingFishSound, gettingFishVolume, .03f, .1f);
+                            AudioPlayback.SetPhaseAudio(gettingFishSound, gettingFishVolume, .03f, .1f, loop: true);
                         else if (previous != NetFishingSession.Phase.FishEscape)
                             PlayLostFishCue();
                         break;
@@ -357,13 +358,15 @@ namespace CrossTheLine.Minigames.Fishing
                         PlayLostFishCue();
                         break;
                     case NetFishingSession.Phase.Replacing:
+                        break;
                     case NetFishingSession.Phase.Exploring:
                         AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
+                        if (double.IsPositiveInfinity(lostFishCueEnd))
+                            lostFishCueEnd = AudioSettings.dspTime + .25f;
                         break;
                     case NetFishingSession.Phase.Complete:
                         AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
                         AudioPlayback.SetMusic(null);
-                        AudioPlayback.PlayEffect(clearSound, .55f);
                         lostFishCueEnd = 0;
                         break;
                 }
@@ -376,12 +379,11 @@ namespace CrossTheLine.Minigames.Fishing
 
         void PlayLostFishCue()
         {
-            AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
-            AudioPlayback.PlayResponsiveEffect(fishLostSound, fishLostVolume,
-                startSeconds: .1f, maximumSeconds: LostFishCueDuration);
+            AudioPlayback.SetPhaseAudio(fishLostSound, fishLostVolume, .03f, .1f,
+                loop: true, startSeconds: .1f);
             if (fishLostSound)
             {
-                lostFishCueEnd = AudioSettings.dspTime + LostFishCueDuration;
+                lostFishCueEnd = double.PositiveInfinity;
                 AudioPlayback.SetMusic(fishingMusic, fishingMusicVolume * fishLostMusicMultiplier);
             }
         }

@@ -86,13 +86,14 @@ namespace CrossTheLine.Minigames
             cue.Play(clip, volume, scheduledTime: start, limit: maximumSeconds);
         }
 
-        public void SetPhaseAudio(AudioClip clip, float volume = .4f, float fadeIn = .22f, float fadeOut = .4f)
+        public void SetPhaseAudio(AudioClip clip, float volume = .4f, float fadeIn = .22f, float fadeOut = .4f,
+            bool loop = false, float startSeconds = 0f)
         {
             if (phaseAudio) phaseAudio.FadeOut(fadeOut);
             phaseAudio = null;
             if (!clip) return;
             phaseAudio = BorrowVoice();
-            phaseAudio.Play(clip, volume, fadeIn: fadeIn, fadeOut: fadeOut);
+            phaseAudio.Play(clip, volume, loop: loop, offset: startSeconds, fadeIn: fadeIn, fadeOut: fadeOut);
         }
 
         public void SetPaused(bool paused)
