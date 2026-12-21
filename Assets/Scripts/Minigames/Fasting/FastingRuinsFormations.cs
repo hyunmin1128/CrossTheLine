@@ -91,17 +91,9 @@ namespace CrossTheLine.Minigames
             for(int i=0;i<count;i++){
                 int column=vertical||!pair?first:i%2==0?first:adjacent;
                 int row=vertical||!pair?i:i/2;
-                int before=hazards.Count;
+
                 SpawnAbove(kind,column,1,offset+row*(kind==FastingTopDownHazard.Kind.Wall?3.05f:2.1f),true,false,id,count);
-                if(hazards.Count>before&&kind==FastingTopDownHazard.Kind.Wall){
-                    var h=hazards[hazards.Count-1];
-                    h.body.transform.localScale*=settings.laneSpacing/h.body.bounds.size.x;
-                    h.artworkWidth=h.body.sprite.bounds.size.x;h.artworkCenter=h.body.sprite.bounds.center;
-                    h.body.transform.localPosition=-(Vector3)h.artworkCenter*h.body.transform.localScale.x;
-                    h.size=new Vector2(settings.laneSpacing,3.05f);
-                    h.collisionHeight=3.05f;
-                    h.ConfigureLanes(1,settings.laneSpacing/ .75f);
-                }
+
             }
         }
         void SpawnRuinsWall(int preferred,float offset)

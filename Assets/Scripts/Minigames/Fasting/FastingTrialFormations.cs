@@ -43,7 +43,7 @@ namespace CrossTheLine.Minigames
             int original=encounterDirector?encounterDirector.OpenLane:escape;
             if(encounterDirector)encounterDirector.ReserveSweepEscape(escape);
             var h=Instantiate(ConfiguredObstacle(FastingTopDownHazard.Kind.Reaper,trialArt.reaper),hazardRoot);h.name="Reaper_FourLaneScytheSweep";
-            h.ConfigureSweep(settings.laneSpacing);h.Enlarge(settings.laterStageObstacleScale,true);h.warning=trialArt.reaperWarningSeconds;h.velocity=Vector2.down*trialArt.reaperSpeed;h.lifetime=12;
+            h.ConfigureSweep(settings.laneSpacing);h.warning=trialArt.reaperWarningSeconds;h.velocity=Vector2.down*trialArt.reaperSpeed;h.lifetime=12;
             // Display the authored pixels at their imported PPU rather than fitting one lane.
             h.body.transform.localScale=Vector3.one;
             h.body.transform.localPosition=-(Vector3)h.artworkCenter;

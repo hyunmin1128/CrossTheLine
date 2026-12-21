@@ -188,9 +188,36 @@ namespace CrossTheLine.Minigames
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetArrival() => beginOnArrivalScene = null;
 
+        void ConfigureOriginalArtwork()
+        {
+            const int pixelsPerUnit=10;
+            var pixelCamera=gameCamera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
+            if(pixelCamera){pixelCamera.assetsPPU=pixelsPerUnit;pixelCamera.refResolutionX=320;pixelCamera.refResolutionY=180;}
+            gameCamera.orthographicSize=180f/(2f*pixelsPerUnit);
+            for(int i=0;i<backgrounds.Length;i++)
+            {
+                var tile=backgrounds[i];if(!tile||!tile.sprite)continue;
+                tile.transform.localScale=Vector3.one;
+                Vector3 center=new Vector3(0,-2+i*tile.sprite.bounds.size.y,tile.transform.position.z);
+                tile.transform.position=center-tile.sprite.bounds.center;
+            }
+            if(playerBody&&playerBody.sprite)
+            {
+                var sprite=playerBody.sprite;
+                playerBody.transform.localScale=Vector3.one;
+                var position=playerBody.transform.localPosition;
+                position.y=-.11875f-sprite.bounds.min.y;
+                playerBody.transform.localPosition=position;
+                if(playArea)playArea.visibleSpriteRect=new Rect(sprite.bounds.min,sprite.bounds.size);
+                if(hitFeedback)hitFeedback.CaptureRestPose();
+            }
+            foreach(var entity in entities)if(entity)entity.UseOriginalArtwork();
+        }
+
         void Start()
         {
             InitializeStageConfigurations();
+            ConfigureOriginalArtwork();
             CacheMapStarts();
             Application.runInBackground = true;
             JourneyRuntimeFonts.Apply(gameObject.scene);
@@ -585,7 +612,7 @@ namespace CrossTheLine.Minigames
             if(!configuredPrefab&&StageIndex==2&&ruinsArt)h.body.color=Color.white;
             if(!configuredPrefab&&StageIndex==3&&trialArt)h.body.color=Color.white;
             if(StageIndex==2&&ruinsArt)h.collisionHeight*=ruinsArt.obstacleScale;
-            h.ConfigureLanes(lanes,StageIndex==2&&ruinsArt?settings.laneSpacing*ruinsArt.obstacleScale:StageIndex==3&&(kind==FastingTopDownHazard.Kind.Thorns||kind==FastingTopDownHazard.Kind.Pillar)?settings.laneSpacing/.75f:settings.laneSpacing);if(StageIndex>0)h.Enlarge(settings.laterStageObstacleScale);h.transform.position=new Vector3(h.transform.position.x,cameraY+gameCamera.orthographicSize+Mathf.Max(2.5f,h.body.bounds.extents.y+1)+Mathf.Max(0,heightOffset),0);if(!AcceptHazard(h,keepLane)){Destroy(h.gameObject);return;}RegisterHazard(h);
+            h.ConfigureLanes(lanes,StageIndex==2&&ruinsArt?settings.laneSpacing*ruinsArt.obstacleScale:StageIndex==3&&(kind==FastingTopDownHazard.Kind.Thorns||kind==FastingTopDownHazard.Kind.Pillar)?settings.laneSpacing/.75f:settings.laneSpacing);h.transform.position=new Vector3(h.transform.position.x,cameraY+gameCamera.orthographicSize+Mathf.Max(2.5f,h.body.bounds.extents.y+1)+Mathf.Max(0,heightOffset),0);if(!AcceptHazard(h,keepLane)){Destroy(h.gameObject);return;}RegisterHazard(h);
         }
         FastingTopDownHazard ConfiguredObstacle(FastingTopDownHazard.Kind kind, FastingTopDownHazard fallback, bool vertical = false)
         {
@@ -825,7 +852,7 @@ namespace CrossTheLine.Minigames
         }
         void RecycleMap()
         {
-            if(backgrounds.Length>0){float height=backgrounds[0].bounds.size.y;foreach(var bg in backgrounds){if(!bg)continue;while(bg.bounds.max.y<gameCamera.transform.position.y-9)bg.transform.position+=Vector3.up*(height*backgrounds.Length);}}
+            if(backgrounds.Length>0){float height=backgrounds[0].bounds.size.y;foreach(var bg in backgrounds){if(!bg)continue;while(bg.bounds.max.y<gameCamera.transform.position.y-gameCamera.orthographicSize)bg.transform.position+=Vector3.up*(height*backgrounds.Length);}}
             foreach(var e in entities){if(!e||e.stage!=StageIndex||e.kind==FastingTopDownEntity.Kind.Cover)continue;if(e.transform.position.y<player.position.y-7)PlaceEntity(e,false);}
         }
         void KeepInsideCamera()

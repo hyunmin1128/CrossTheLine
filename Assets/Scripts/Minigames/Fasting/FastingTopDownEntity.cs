@@ -24,6 +24,15 @@ namespace CrossTheLine.Minigames
                 return bounds;
             }
         }
+        public void UseOriginalArtwork()
+        {
+            if(kind==Kind.Cover)return;
+            var symbol=transform.Find("Symbol");
+            if(!symbol||!symbol.TryGetComponent<SpriteRenderer>(out var renderer)||!renderer.sprite)return;
+            symbol.localScale=Vector3.one;
+            symbol.localPosition=-(Vector3)renderer.sprite.bounds.center;
+            footprint=renderer.sprite.bounds.size;
+        }
         public void SetUsed(bool used){consumed=used;if(kind==Kind.Water)foreach(var r in GetComponentsInChildren<SpriteRenderer>(true))r.color=used?new Color(.38f,.34f,.30f,.7f):Color.white;}
         public bool Contains(Vector2 point)=>new Rect((Vector2)transform.position-footprint*.5f,footprint).Contains(point);
         public Rect ShelterArea=>new Rect((Vector2)transform.position+new Vector2(-laneWidth*.5f,-laneWidth*1.5f),Vector2.one*laneWidth);

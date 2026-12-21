@@ -64,7 +64,7 @@ namespace CrossTheLine.Minigames
             if(Acquiring)
             {
                 float t=1-acquireRemaining/Mathf.Max(.01f,acquireSeconds);Color c=goldColor;c.a*=Mathf.Sin(Mathf.PI*t);
-                for(int n=0;n<8;n++){float a=n*Mathf.PI/4;Spark(center+Point(a,shieldRadius+Vector2.one*t*.55f),.045f+.025f*(1-t),c);}
+                for(int n=0;n<3;n++){float a=n*Mathf.PI*2f/3f;Spark(center+Point(a,shieldRadius+Vector2.one*t*.55f),.045f+.025f*(1-t),c);}
             }
             if(Breaking)
             {

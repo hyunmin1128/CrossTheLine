@@ -57,10 +57,15 @@ namespace CrossTheLine.Minigames
                 var shield=shields[i];if(!shield)continue;bool visible=i<game.ShieldCount&&sprite;
                 shield.gameObject.SetActive(visible);if(!visible)continue;VisibleCount++;
                 float phase=angle+i*Mathf.PI*2/Mathf.Max(1,game.ShieldCount),depth=Mathf.Sin(phase);
-                float size=.64f/Mathf.Max(.01f,sprite.bounds.size.y)*(1-depth*.12f);
-                shield.transform.localScale=Vector3.one*size;
+                Vector3 parentScale=orbitRoot.lossyScale;
+                shield.transform.localScale=new Vector3(1f/Mathf.Abs(parentScale.x),1f/Mathf.Abs(parentScale.y),1f);
                 Vector2 radius=game.playerAura?game.playerAura.MembraneRadii:orbitRadius;
                 if(game.playerAura){Vector3 scale=game.playerAura.transform.lossyScale;radius=Vector2.Scale(radius,new Vector2(Mathf.Abs(scale.x),Mathf.Abs(scale.y)));}
+                if(game.effectSprites&&game.effectSprites.editableAuraSprites)
+                {
+                    var membrane=FastingEffectSprites.Frame(game.effectSprites.bubble,0);
+                    if(membrane)radius=membrane.bounds.extents;
+                }
                 radius=new Vector2(Mathf.Max(.01f,radius.x),Mathf.Max(.01f,radius.y));
                 Vector2 extents=Vector2.Scale(sprite.bounds.extents,new Vector2(Mathf.Abs(shield.transform.lossyScale.x),Mathf.Abs(shield.transform.lossyScale.y)));
                 // A horizontal belt around the membrane: projected front/back paths intentionally cross its silhouette.

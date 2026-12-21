@@ -187,7 +187,6 @@ namespace CrossTheLine.Minigames
         void Awake(){reaperSweep=GetComponent<FastingReaperSweep>();}
         public float ApproachScale{get;private set;}=1;
         public float quicksandMaximumScale=2;
-        [SerializeField, Min(.1f)] float laneSizeMultiplier = 1;
         public float MaximumApproachScale=>1;
         Vector2 baseSize;
         public bool Active=>warning<=0&&!spent;
@@ -199,13 +198,6 @@ namespace CrossTheLine.Minigames
         }
         public void SetAnimation(Sprite[] frames,float speed){animationFrames=frames;framesPerSecond=Mathf.Max(1,speed);if(frames!=null&&frames.Length>0)body.sprite=frames[0];}
         public void ConfigureSweep(float laneWidth){ConfigureLanes(1,laneWidth);occupiedLanes=4;size=baseSize=new Vector2(laneWidth*4,1.6f);fixedApproachScale=true;}
-        public void Enlarge(float factor,bool preserveSweepWidth=false)
-        {
-            body.transform.localScale*=factor;body.transform.localPosition*=factor;
-            if(secondBody){secondBody.transform.localScale*=factor;secondBody.transform.localPosition*=factor;}
-            bodyLaneOffset*=factor;secondLaneOffset*=factor;
-            size=baseSize=Vector2.Scale(baseSize,new Vector2(preserveSweepWidth?1:factor,factor));visualReady=false;
-        }
         Sprite mazeArtwork;
         float wallBreakRemaining;
         SpriteRenderer[] wallFragments;
@@ -258,37 +250,31 @@ namespace CrossTheLine.Minigames
         public void ConfigureWallSegment(bool vertical,float length,float thicknessMultiplier=1,float floorThickness=0)
         {
             verticalWall=vertical;
-            // Slight overlap covers the transparent edge pixels in the authored wall sprite.
-            length+=.16f;
-            var bounds=body.sprite.bounds;bool tall=bounds.size.y>=bounds.size.x;
+            var bounds=body.sprite.bounds;
+            bool tall=bounds.size.y>=bounds.size.x;
             body.transform.localRotation=Quaternion.Euler(0,0,authoredWallOrientation||vertical==tall?0:90);
-            float scale=length/(authoredWallOrientation?(vertical?bounds.size.y:bounds.size.x):Mathf.Max(bounds.size.x,bounds.size.y));
-            var wallScale=Vector3.one*scale;
-            if(authoredWallOrientation){if(vertical)wallScale.x*=thicknessMultiplier;else wallScale.y*=thicknessMultiplier;}
-            body.transform.localScale=baseBodyScale=wallScale;
-            artworkCenter=bounds.center;bodyLaneOffset=Vector3.zero;
-            body.transform.localPosition=-(body.transform.localRotation*Vector3.Scale(artworkCenter,wallScale));
-            float thickness=(authoredWallOrientation?(vertical?bounds.size.x:bounds.size.y):Mathf.Min(bounds.size.x,bounds.size.y))*scale*(authoredWallOrientation?thicknessMultiplier:1);
-            size=baseSize=vertical?new Vector2(thickness,length):new Vector2(length,thickness);
+            body.transform.localScale=baseBodyScale=Vector3.one;
+            artworkCenter=bounds.center;bodyLaneOffset=Vector2.zero;
+            body.transform.localPosition=-(body.transform.localRotation*(Vector3)artworkCenter);
+            Vector2 dimensions=body.bounds.size;
+            size=baseSize=dimensions;
             collisionOffset=Vector2.zero;
-            if(!vertical&&floorThickness>0){collisionOffset=Vector2.down*(thickness-floorThickness)*.5f;size=baseSize=new Vector2(length,floorThickness);}
+            if(!vertical&&floorThickness>0){float floor=Mathf.Min(dimensions.y,floorThickness);collisionOffset=Vector2.down*(dimensions.y-floor)*.5f;size=baseSize=new Vector2(dimensions.x,floor);}
             occupiedLanes=1;fixedApproachScale=true;visualReady=true;ApproachScale=1;
         }
         public void ConfigureLanes(int count,float laneWidth)
         {
             occupiedLanes=Mathf.Clamp(count,1,2);
-            float desiredWidth=laneWidth*.75f;
-            float visualWidth=artworkWidth>0?artworkWidth:body.sprite?body.sprite.bounds.size.x:1;
-            float scale=desiredWidth/Mathf.Max(.01f,visualWidth);
-            body.transform.localScale=Vector3.one*scale;
+            var bounds=body.sprite.bounds;
+            artworkCenter=bounds.center;
+            body.transform.localScale=Vector3.one;
             bodyLaneOffset=occupiedLanes==2?new Vector3(-laneWidth*.45f,0):Vector3.zero;
-            body.transform.localPosition=bodyLaneOffset-(Vector3)artworkCenter*scale;
-            size=new Vector2((occupiedLanes-1)*laneWidth+desiredWidth,1.15f);
-            if(kind==Kind.Sand)size.y=2.2f;
-            if(collisionHeight>0)size.y=collisionHeight;
+            body.transform.localPosition=bodyLaneOffset-(Vector3)artworkCenter;
+            size=new Vector2(bounds.size.x+(occupiedLanes-1)*laneWidth*.9f,bounds.size.y);
+            if(kind==Kind.Pillar&&animationFrames!=null)
+                foreach(var frame in animationFrames)if(frame)size=Vector2.Max(size,frame.bounds.size);
             baseSize=size;
-            if(occupiedLanes==2){var o=new GameObject("SecondSandCloud");o.transform.SetParent(transform,false);secondLaneOffset=new Vector3(laneWidth*.45f,0);o.transform.localPosition=secondLaneOffset-(Vector3)artworkCenter*scale;o.transform.localScale=body.transform.localScale;secondBody=o.AddComponent<SpriteRenderer>();secondBody.sprite=body.sprite;secondBody.sharedMaterial=body.sharedMaterial;secondBody.color=body.color;secondBody.sortingOrder=body.sortingOrder;}
-            if (!Mathf.Approximately(laneSizeMultiplier, 1)) Enlarge(laneSizeMultiplier);
+            if(occupiedLanes==2){var o=new GameObject("SecondSandCloud");o.transform.SetParent(transform,false);secondLaneOffset=new Vector3(laneWidth*.45f,0);o.transform.localPosition=secondLaneOffset-(Vector3)artworkCenter;o.transform.localScale=Vector3.one;secondBody=o.AddComponent<SpriteRenderer>();secondBody.sprite=body.sprite;secondBody.sharedMaterial=body.sharedMaterial;secondBody.color=body.color;secondBody.sortingOrder=body.sortingOrder;}
             visualReady=false;
         }
         public void UpdateApproach(Vector2 player)
@@ -349,7 +335,7 @@ namespace CrossTheLine.Minigames
             {
                 wallBreakRemaining = Mathf.Max(0, wallBreakRemaining - dt);
                 float remaining = wallBreakRemaining / .24f;
-                body.transform.localScale = baseBodyScale * Mathf.Lerp(.65f, 1, remaining);
+                body.transform.localScale = baseBodyScale;
                 var color = body.color;
                 color.a = remaining;
                 body.color = color;

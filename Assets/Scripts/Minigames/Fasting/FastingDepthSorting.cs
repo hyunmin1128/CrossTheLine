@@ -32,16 +32,18 @@ namespace CrossTheLine.Minigames
             if (!snapWorldSpriteScale || camera != gameCamera || !player) return;
             RestoreArtwork();
             pixelProcessed.Clear();
-            SnapArtworkRoot(player);
+            var pixelCamera = camera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
+            float pixelsPerUnit = pixelCamera && pixelCamera.enabled ? pixelCamera.assetsPPU : 10f;
+            SnapArtworkRoot(player, pixelsPerUnit);
             if (entities != null)
                 foreach (var entity in entities)
-                    if (entity && entity.gameObject.activeInHierarchy) SnapArtworkRoot(entity.transform);
+                    if (entity && entity.gameObject.activeInHierarchy) SnapArtworkRoot(entity.transform, pixelsPerUnit);
             foreach (var hazard in hazards)
                 if (hazard && hazard.gameObject.activeInHierarchy && !hazard.IsAuthoredMazeWall)
-                    SnapArtworkRoot(hazard.transform);
+                    SnapArtworkRoot(hazard.transform, pixelsPerUnit);
         }
 
-        void SnapArtworkRoot(Transform root)
+        void SnapArtworkRoot(Transform root, float pixelsPerUnit)
         {
             root.GetComponentsInChildren(false, pixelRenderers);
             foreach (var renderer in pixelRenderers)
@@ -49,13 +51,15 @@ namespace CrossTheLine.Minigames
                 if (!renderer || !renderer.enabled || !renderer.sprite) continue;
                 var sprite = renderer.sprite;
                 if (sprite.rect.width <= 1 || sprite.rect.height <= 1) continue;
+                // Water droplets deliberately use half-size artwork.
+                if (renderer.name.StartsWith("IllustratedWaterTrail", System.StringComparison.Ordinal)) continue;
                 var at = renderer.transform;
                 if (!pixelProcessed.Add(at)) continue;
                 var scale = at.localScale;
                 var worldScale = at.lossyScale;
-                // The 960x540 reference camera uses 32 world pixels per unit.
-                float x = Mathf.Abs(worldScale.x) * 32 / sprite.pixelsPerUnit;
-                float y = Mathf.Abs(worldScale.y) * 32 / sprite.pixelsPerUnit;
+                // Match the active camera pixel grid.
+                float x = Mathf.Abs(worldScale.x) * pixelsPerUnit / sprite.pixelsPerUnit;
+                float y = Mathf.Abs(worldScale.y) * pixelsPerUnit / sprite.pixelsPerUnit;
                 if (x < .001f || y < .001f) continue;
                 float sx = Mathf.Max(1, Mathf.Round(x)) / x;
                 float sy = Mathf.Max(1, Mathf.Round(y)) / y;
@@ -103,7 +107,13 @@ namespace CrossTheLine.Minigames
             if (entities != null)
                 foreach (var entity in entities)
                     if (entity && entity.gameObject.activeInHierarchy)
-                        depthOrder.Add((DepthGroup(entity.transform), entity.transform.position.y, depthOrder.Count));
+                    {
+                        var group = DepthGroup(entity.transform);
+                        if (entity.stage == 0 && entity.kind == FastingTopDownEntity.Kind.Water)
+                            group.sortingOrder = -1;
+                        else
+                            depthOrder.Add((group, entity.transform.position.y, depthOrder.Count));
+                    }
 
             foreach (var hazard in hazards)
                 if (hazard && hazard.gameObject.activeInHierarchy)
