@@ -31,6 +31,8 @@ namespace CrossTheLine.Minigames.Fishing
         [Min(.1f), Tooltip("Maximum horizontal casting distance from the boat to a spot on the right.")] public float castRadius=4.25f;
         [Min(0)] public float castMinimumHorizontalDistance = .25f;
         [Min(.1f)] public float castVerticalTolerance = 1.2f;
+        [Min(.1f)] public float castAlignmentRadius = 1.4f;
+        [Min(.1f)] public float castAlignmentSpeed = 4.5f;
         [Min(1)] public float spotLifetimeSeconds=15f;
         [Tooltip("Normalized camera area in which fishing spots may appear.")]
         public Rect spotViewportBounds = new Rect(.08f, .12f, .84f, .68f);

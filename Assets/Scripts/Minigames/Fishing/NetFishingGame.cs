@@ -25,7 +25,8 @@ namespace CrossTheLine.Minigames.Fishing
         [Tooltip("Center of the water-entry net relative to the casting sprite pivot, in pixels.")]
         public Vector2 waterEntryOffsetPixels;
         public TMP_Text fishWarningText;
-        Vector3 castLanding, castWaterEntry;
+        Vector3 castLanding, castWaterEntry, castAlignmentTarget;
+        bool aligningCast;
         [SerializeField, Min(0f)] float netDepthBelowBubble = .55f;
         [Header("Canvas 화면")]
         public GameObject introduction,fightPanel,resultPanel,completePanel,pausePanel;
@@ -128,7 +129,8 @@ namespace CrossTheLine.Minigames.Fishing
             nextFishOverride=null;
             netHitHighlight=0;
             pullingAnimationTime=0;
-            audioPlayback?.Stop();lostFishCueEnd=0;nextCastSound=0;Paused=false;ActiveSpot=0;ResetSpotTimer();boat.position=boatRest;previous=Session.State;Refresh();
+            aligningCast = false;
+            audioPlayback?.Stop();lostFishCueEnd=0;nextCastSound=0;Paused=false;boat.position=boatRest;ActiveSpot=-1;ChooseNextSpot();previous=Session.State;Refresh();
         }
         public void StartGame(){Session.Start();AudioPlayback.PrepareResponsiveEffects(3,fishLostSound,biteNoticeSound);AudioPlayback.SetMusic(fishingMusic,fishingMusicVolume);UpdateFishingEffectLoop();Refresh();}
         public void TogglePause(){if(Session==null||Session.State==NetFishingSession.Phase.Introduction||Session.State==NetFishingSession.Phase.Complete)return;Paused=!Paused;audioPlayback?.SetPaused(Paused);Refresh();}
@@ -216,20 +218,38 @@ namespace CrossTheLine.Minigames.Fishing
             if (!Session.Cast(legend, CurrentFishIndex)) return false;
             nextFishOverride = null;
             castLanding = landing;
-            if (waterEntryOffsetPixels != Vector2.zero && throwingFrames != null && throwingFrames.Length > 0)
-                castWaterEntry = GetNetWaterEntry();
+            castAlignmentTarget = GetCastAlignmentTarget(spot);
+            aligningCast = (boat.position - castAlignmentTarget).sqrMagnitude > .0001f;
+            if (!aligningCast) BeginAlignedCast();
+            return true;
+        }
+        void BeginAlignedCast()
+        {
+            boat.position = castAlignmentTarget;
+            aligningCast = false;
+            castWaterEntry = waterEntryOffsetPixels != Vector2.zero && throwingFrames is { Length: > 0 }
+                ? GetNetWaterEntry() : boat.position;
             if (castSounds != null && castSounds.Length > 0)
             {
                 AudioPlayback.PlayEffect(castSounds[nextCastSound], castEffectVolume);
                 nextCastSound = (nextCastSound + 1) % castSounds.Length;
             }
-            return true;
         }
         bool CanCastAtSpot(Vector3 spot)
         {
             Vector2 offset = spot - boat.position;
             return offset.x >= settings.castMinimumHorizontalDistance && offset.x <= settings.castRadius &&
-                Mathf.Abs(offset.y) <= settings.castVerticalTolerance;
+                Mathf.Abs(offset.y) <= settings.castVerticalTolerance &&
+                Vector2.Distance(boat.position, GetCastAlignmentTarget(spot)) <= settings.castAlignmentRadius;
+        }
+        Vector3 GetCastAlignmentTarget(Vector3 spot)
+        {
+            Vector3 entry = crewBody && throwingFrames is { Length: > 0 } ? GetNetWaterEntry() : boat.position;
+            Vector3 target = boat.position + spot - entry;
+            target.x = Mathf.Clamp(target.x, settings.boatBounds.xMin, settings.boatBounds.xMax);
+            target.y = Mathf.Clamp(target.y, settings.boatBounds.yMin, settings.boatBounds.yMax);
+            target.z = boat.position.z;
+            return target;
         }
         int GetThrowingFrame(int count)
         {
@@ -313,6 +333,19 @@ namespace CrossTheLine.Minigames.Fishing
                     SpotSecondsRemaining -= dt;
                     if (SpotSecondsRemaining <= 0) ChooseNextSpot();
                 }
+            }
+            if (aligningCast && Session.State == NetFishingSession.Phase.Casting)
+            {
+                float distance = Vector3.Distance(boat.position, castAlignmentTarget);
+                float moveTime = distance / settings.castAlignmentSpeed;
+                boat.position = Vector3.MoveTowards(boat.position, castAlignmentTarget, settings.castAlignmentSpeed * dt);
+                if (moveTime > dt)
+                {
+                    Refresh(dt);
+                    return;
+                }
+                BeginAlignedCast();
+                dt -= moveTime;
             }
             if (tap && Session.State == NetFishingSession.Phase.Fighting)
             {
@@ -466,7 +499,7 @@ namespace CrossTheLine.Minigames.Fishing
             {
                 crewBody.flipX=false;
                 crewBody.sprite=crewIdle;
-                if(state==NetFishingSession.Phase.Casting)
+                if(state==NetFishingSession.Phase.Casting && !aligningCast)
                 {
                     int count=throwingFrames?.Length??0;
                     if(count>0)
@@ -589,7 +622,7 @@ namespace CrossTheLine.Minigames.Fishing
                 castNet.position=Vector3.Lerp(waterEntry,castLanding,sink);
                 var renderer=castNet.GetComponent<SpriteRenderer>();
                 if(submergedNet)renderer.sprite=submergedNet;
-                if (alignedEntry)
+                if (alignedEntry && crewBody)
                 {
                     Vector3 scale = crewBody.transform.lossyScale;
                     var parentScale = castNet.parent ? castNet.parent.lossyScale : Vector3.one;
