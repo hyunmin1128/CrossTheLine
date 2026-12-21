@@ -51,6 +51,10 @@ namespace CrossTheLine.Minigames.Fishing
         public UnityEngine.UI.Image pullingNetImage;
         public UnityEngine.UI.Image tearLeft,tearRight;
         public UnityEngine.UI.Button startButton,retryButton;
+        [SerializeField] UnityEngine.UI.Button continueButton;
+        [SerializeField] AudioClip clearSound;
+        [SerializeField] string nextScene = "minigame4-1";
+        bool leavingResults;
         public NetFishingSession Session { get; private set; }
         public bool Paused { get; private set; }
         public int ActiveSpot { get; private set; }
@@ -105,20 +109,27 @@ namespace CrossTheLine.Minigames.Fishing
             pullingCrewImage=pullingCrew.GetComponent<UnityEngine.UI.Image>();
             if(crewBody)crewRest=crewBody.transform.localPosition;
             startButton.onClick.AddListener(StartGame);retryButton.onClick.AddListener(Restart);
+            if (continueButton) continueButton.onClick.AddListener(ContinueAfterClear);
             Restart();
         }
-        void OnDestroy(){if(startButton)startButton.onClick.RemoveListener(StartGame);if(retryButton)retryButton.onClick.RemoveListener(Restart);}
+        void OnDestroy()
+        {
+            if (startButton) startButton.onClick.RemoveListener(StartGame);
+            if (retryButton) retryButton.onClick.RemoveListener(Restart);
+            if (continueButton) continueButton.onClick.RemoveListener(ContinueAfterClear);
+        }
         public void Restart()
         {
             int seed=randomSeed!=0?randomSeed:System.Environment.TickCount;
             Session=new NetFishingSession(settings,seed);
+            leavingResults = false;
             // Cosmetic draws must not change fish movement, rewards or the existing balance RNG.
             fishRandom=new System.Random(seed^0x278FA);
             CurrentFish=null;CurrentFishIndex=-1;
             nextFishOverride=null;
             netHitHighlight=0;
             pullingAnimationTime=0;
-            audioPlayback?.Stop();lostFishCueEnd=0;nextCastSound=0;Paused=false;boat.position=boatRest;ActiveSpot=-1;ChooseNextSpot();previous=Session.State;Refresh();
+            audioPlayback?.Stop();lostFishCueEnd=0;nextCastSound=0;Paused=false;ActiveSpot=0;ResetSpotTimer();boat.position=boatRest;previous=Session.State;Refresh();
         }
         public void StartGame(){Session.Start();AudioPlayback.PrepareResponsiveEffects(3,fishLostSound,biteNoticeSound);AudioPlayback.SetMusic(fishingMusic,fishingMusicVolume);UpdateFishingEffectLoop();Refresh();}
         public void TogglePause(){if(Session==null||Session.State==NetFishingSession.Phase.Introduction||Session.State==NetFishingSession.Phase.Complete)return;Paused=!Paused;audioPlayback?.SetPaused(Paused);Refresh();}
@@ -128,11 +139,22 @@ namespace CrossTheLine.Minigames.Fishing
             var k=Keyboard.current;var m=Mouse.current;
             if(k!=null&&k.escapeKey.wasPressedThisFrame)TogglePause();
             if(Paused)return;
+            if (Session.State == NetFishingSession.Phase.Complete)
+            {
+                if (InteractionInput.ConfirmPressed(k)) ContinueAfterClear();
+                else if (!leavingResults && k != null && k.rKey.wasPressedThisFrame) Restart();
+                return;
+            }
+            if (PuzzleCompletion.ClearPressed)
+            {
+                Session.ClearForTesting();
+                Tick(0, Vector2.zero, false, false);
+                return;
+            }
             if(Session.State==NetFishingSession.Phase.Introduction){if(k!=null&&k.enterKey.wasPressedThisFrame)StartGame();return;}
-            if(Session.State==NetFishingSession.Phase.Complete){if(k!=null&&k.rKey.wasPressedThisFrame)Restart();return;}
             if (k != null)
             {
-                if (k.digit0Key.wasPressedThisFrame || k.numpad0Key.wasPressedThisFrame) nextFishOverride = 0;
+                if (k.lKey.wasPressedThisFrame) nextFishOverride = 0;
                 else if (k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame) nextFishOverride = 1;
                 else if (k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame) nextFishOverride = 2;
                 else if (k.digit3Key.wasPressedThisFrame || k.numpad3Key.wasPressedThisFrame) nextFishOverride = 3;
@@ -156,6 +178,15 @@ namespace CrossTheLine.Minigames.Fishing
             bool tap=(k!=null&&k.spaceKey.wasPressedThisFrame)||(m!=null&&m.leftButton.wasPressedThisFrame);
             bool cast=(k!=null&&(k.eKey.wasPressedThisFrame||k.spaceKey.wasPressedThisFrame));
             Tick(Time.deltaTime,direction,cast,tap,k!=null&&k.spaceKey.wasPressedThisFrame);
+        }
+
+        void ContinueAfterClear()
+        {
+            if (leavingResults || Session?.State != NetFishingSession.Phase.Complete ||
+                !Application.CanStreamedLevelBeLoaded(nextScene)) return;
+
+            leavingResults = true;
+            SceneFadeTransition.Load(nextScene, .55f);
         }
         public bool TryCast()
         {
@@ -278,7 +309,7 @@ namespace CrossTheLine.Minigames.Fishing
                 var p=boat.position+(Vector3)Vector2.ClampMagnitude(direction,1)*settings.boatSpeed*dt;
                 p.x=Mathf.Clamp(p.x,settings.boatBounds.xMin,settings.boatBounds.xMax);p.y=Mathf.Clamp(p.y,settings.boatBounds.yMin,settings.boatBounds.yMax);boat.position=p;
                 bool startedCast = cast && TryCast();
-                if (!startedCast && fishingSpots.Length > 0)
+                if (!startedCast && fishingSpots.Length > 1)
                 {
                     SpotSecondsRemaining -= dt;
                     if (SpotSecondsRemaining <= 0) ChooseNextSpot();
@@ -295,19 +326,17 @@ namespace CrossTheLine.Minigames.Fishing
             {
                 if (previous == NetFishingSession.Phase.Fighting)
                     audioPlayback?.StopTransientEffects();
-                if(Session.State==NetFishingSession.Phase.Exploring&&previous!=NetFishingSession.Phase.Introduction&&fishingSpots.Length>0)
+                if(Session.State==NetFishingSession.Phase.Exploring&&previous!=NetFishingSession.Phase.Introduction&&fishingSpots.Length>1)
                     ChooseNextSpot();
                 switch (Session.State)
                 {
                     case NetFishingSession.Phase.Casting:
+                    case NetFishingSession.Phase.Bite:
                     case NetFishingSession.Phase.BitePull:
                     case NetFishingSession.Phase.Waiting:
                         AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
                         if (Session.State == NetFishingSession.Phase.Waiting)
                             AudioPlayback.PlayEffect(splashSound, splashEffectVolume);
-                        break;
-                    case NetFishingSession.Phase.Bite:
-                        AudioPlayback.SetPhaseAudio(biteNoticeSound, biteNoticeVolume, .03f, .1f);
                         break;
                     case NetFishingSession.Phase.Fighting:
                         pullingAnimationTime = 0;
@@ -315,7 +344,7 @@ namespace CrossTheLine.Minigames.Fishing
                             Session.IsLegend ? legendBiteVolume : normalBiteVolume, .05f, .1f);
                         break;
                     case NetFishingSession.Phase.CatchReveal:
-                        AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
+                        AudioPlayback.SetPhaseAudio(haulSound, haulVolume, .03f, .1f);
                         break;
                     case NetFishingSession.Phase.Result:
                         if (Session.LastCatch > 0)
@@ -334,6 +363,7 @@ namespace CrossTheLine.Minigames.Fishing
                     case NetFishingSession.Phase.Complete:
                         AudioPlayback.SetPhaseAudio(null, fadeOut: .1f);
                         AudioPlayback.SetMusic(null);
+                        AudioPlayback.PlayEffect(clearSound, .55f);
                         lostFishCueEnd = 0;
                         break;
                 }

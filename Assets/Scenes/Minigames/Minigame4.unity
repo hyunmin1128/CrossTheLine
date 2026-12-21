@@ -1196,6 +1196,10 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 930703964351519267, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_Transition
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1326925929069513760, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
       propertyPath: m_fontAsset
       value: 
@@ -1340,6 +1344,38 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 5085072116532240156, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5085072116532240156, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5085072116532240156, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5085072116532240156, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5085072116532240156, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 320
+      objectReference: {fileID: 0}
+    - target: {fileID: 5085072116532240156, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 55
+      objectReference: {fileID: 0}
+    - target: {fileID: 5085072116532240156, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5085072116532240156, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 50
+      objectReference: {fileID: 0}
     - target: {fileID: 5186948697519832646, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
       propertyPath: m_fontSize
       value: 16
@@ -1440,6 +1476,30 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 6419868378802230623, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_text
+      value: Space to continue
+      objectReference: {fileID: 0}
+    - target: {fileID: 6419868378802230623, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6419868378802230623, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_fontColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6419868378802230623, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 6419868378802230623, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6419868378802230623, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_enableAutoSizing
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6633347546187062650, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
       propertyPath: m_fontAsset
       value: 
@@ -1449,9 +1509,21 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 7217155759149098191, guid: b6111c28c66934b97aee73d8a058aae7, type: 2}
     - target: {fileID: 6665215385250729953, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: nextScene
+      value: minigame4-1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6665215385250729953, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: clearSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 7cba995a72a5f4cd4a0398059ccbe7e6, type: 3}
+    - target: {fileID: 6665215385250729953, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
       propertyPath: sceneCamera
       value: 
       objectReference: {fileID: 49691600}
+    - target: {fileID: 6665215385250729953, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: continueButton
+      value: 
+      objectReference: {fileID: 5123340779271146681}
     - target: {fileID: 6809581141617512411, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
       propertyPath: m_fontSize
       value: 22
@@ -1507,6 +1579,22 @@ PrefabInstance:
     - target: {fileID: 7557053467046398397, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 7597558860436937865, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_Color.a
+      value: 0.92
+      objectReference: {fileID: 0}
+    - target: {fileID: 7597558860436937865, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_Color.b
+      value: 0.19
+      objectReference: {fileID: 0}
+    - target: {fileID: 7597558860436937865, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_Color.g
+      value: 0.13
+      objectReference: {fileID: 0}
+    - target: {fileID: 7597558860436937865, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: m_Color.r
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 8107458496878592064, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
       propertyPath: m_fontAsset
@@ -1557,6 +1645,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+--- !u!114 &5123340779271146681 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 930703964351519267, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+  m_PrefabInstance: {fileID: 5123340779271146680}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -91,6 +91,11 @@ namespace CrossTheLine.Minigames.Fishing
         float Range(float low,float high)=>low+(high-low)*(float)random.NextDouble();
         void Change(Phase phase){State=phase;PhaseTime=0;}
         public void Start(){if(State==Phase.Introduction)Change(Phase.Exploring);}
+        internal void ClearForTesting()
+        {
+            FishCaught = Mathf.Max(FishCaught, settings.goalFish);
+            Change(Phase.Complete);
+        }
         public bool Cast(bool isLegend=false, int fishType=0)
         {
             if(State!=Phase.Exploring)return false;
