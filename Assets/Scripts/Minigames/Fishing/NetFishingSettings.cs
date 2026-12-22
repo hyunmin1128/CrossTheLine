@@ -57,6 +57,10 @@ namespace CrossTheLine.Minigames.Fishing
         [Range(0,1)] public float normalTravelWidth=0.48f, fastTravelWidth=0.76f, expertTravelWidth=0.92f, legendTravelWidth=0.99f;
         [Min(.05f)] public float fastFishSpeed=.43f, expertFishSpeed=.60f;
         public Vector2 fishRetargetSeconds=new Vector2(.7f,1.5f);
+        [Header("물고기 회피 반응")]
+        [Min(.05f)] public float normalEscapeReactionSeconds = .50f, fastEscapeReactionSeconds = .33f, expertEscapeReactionSeconds = .22f;
+        [Min(1)] public float escapeSpeedMultiplier = 1.27f;
+        [Min(1)] public float legendDashSpeedMultiplier = 1.82f;
         [Header("Legend 물고기")]
         [Range(0,1)] public float legendChance=.01f;
 

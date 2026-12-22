@@ -237,7 +237,7 @@ namespace CrossTheLine.Minigames.Fishing
                 }
                 if (LegendWarning) return;
                 float target = phase < 1.4f ? TravelTarget(up ? .12f : .88f) : legendDashTarget;
-                speed*=settings.legendFishSpeedMultiplier*(phase>=1.95f?1.75f:1f);
+                speed*=settings.legendFishSpeedMultiplier*(phase>=1.95f?settings.legendDashSpeedMultiplier:1f);
                 Fish=Mathf.MoveTowards(Fish,target,speed*dt);
                 return;
             }
@@ -246,14 +246,15 @@ namespace CrossTheLine.Minigames.Fishing
             timeInZone = Inside ? timeInZone + dt : 0;
             escapeCooldown = Mathf.Max(0, escapeCooldown - dt);
             retarget -= dt;
-            float reactionTime = ExpertFish ? .24f : FastFish ? .36f : .55f;
+            float reactionTime = ExpertFish ? settings.expertEscapeReactionSeconds
+                : FastFish ? settings.fastEscapeReactionSeconds : settings.normalEscapeReactionSeconds;
             if (escapeCooldown <= 0 && timeInZone >= reactionTime)
             {
                 float escape = EscapeTarget();
                 if (Mathf.Abs(escape - Fish) > .02f)
                 {
                     fishTarget = escape;
-                    swimSpeed = baseSpeed * 1.2f;
+                    swimSpeed = baseSpeed * settings.escapeSpeedMultiplier;
                     retarget = Mathf.Abs(fishTarget - Fish) / swimSpeed + .2f;
                     escapeCooldown = retarget + (FastFish ? 1f : 1.55f);
                     timeInZone = 0;

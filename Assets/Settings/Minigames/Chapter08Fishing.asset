@@ -15,39 +15,39 @@ MonoBehaviour:
   fishTuning:
   - name: Fish 1
     spawnWeights: {x: 1, y: 20, z: 10}
-    moveSpeed: 0.27
+    moveSpeed: 0.3
     netDamageMultiplier: 0.55
   - name: Fish 2
     spawnWeights: {x: 1, y: 20, z: 10}
-    moveSpeed: 0.27
+    moveSpeed: 0.3
     netDamageMultiplier: 0.55
   - name: Fish 3
     spawnWeights: {x: 1, y: 20, z: 10}
-    moveSpeed: 0.27
+    moveSpeed: 0.3
     netDamageMultiplier: 0.55
   - name: Fish 4
     spawnWeights: {x: 1, y: 20, z: 10}
-    moveSpeed: 0.27
+    moveSpeed: 0.3
     netDamageMultiplier: 0.55
   - name: Fish 5
     spawnWeights: {x: 0, y: 79, z: 74}
-    moveSpeed: 0.43
+    moveSpeed: 0.47
     netDamageMultiplier: 1
   - name: Fish 6
     spawnWeights: {x: 0, y: 79, z: 74}
-    moveSpeed: 0.43
+    moveSpeed: 0.47
     netDamageMultiplier: 1
   - name: Fish 7
     spawnWeights: {x: 0, y: 79, z: 74}
-    moveSpeed: 0.43
+    moveSpeed: 0.47
     netDamageMultiplier: 1
   - name: Fish 8
     spawnWeights: {x: 0, y: 79, z: 74}
-    moveSpeed: 0.43
+    moveSpeed: 0.47
     netDamageMultiplier: 1
   - name: Fish 9
     spawnWeights: {x: 0, y: 0, z: 60}
-    moveSpeed: 0.6
+    moveSpeed: 0.65
     netDamageMultiplier: 1
   goalFish: 150
   catchRevealSeconds: 0.65
@@ -89,19 +89,24 @@ MonoBehaviour:
   expertProgressGainPerSecond: 0.045
   legendProgressGainPerSecond: 0.04
   progressLossPerSecond: 0.035
-  fishSpeed: 0.27
+  fishSpeed: 0.3
   fastCatchSeconds: 35
   expertCatchSeconds: 30
   legendCatchSeconds: 30
   fastCatchReward: {x: 9, y: 16}
   expertCatchReward: {x: 17, y: 24}
-  normalTravelWidth: 0.66
-  fastTravelWidth: 0.76
-  expertTravelWidth: 0.92
+  normalTravelWidth: 0.7
+  fastTravelWidth: 0.8
+  expertTravelWidth: 0.94
   legendTravelWidth: 0.99
-  fastFishSpeed: 0.43
-  expertFishSpeed: 0.6
+  fastFishSpeed: 0.47
+  expertFishSpeed: 0.65
   fishRetargetSeconds: {x: 0.7, y: 1.5}
+  normalEscapeReactionSeconds: 0.5
+  fastEscapeReactionSeconds: 0.33
+  expertEscapeReactionSeconds: 0.22
+  escapeSpeedMultiplier: 1.27
+  legendDashSpeedMultiplier: 1.82
   legendChance: 0.01
   middleFishingStartsAt: 30
   lateFishingStartsAt: 90
