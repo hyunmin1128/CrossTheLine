@@ -1524,6 +1524,14 @@ PrefabInstance:
       propertyPath: continueButton
       value: 
       objectReference: {fileID: 5123340779271146681}
+    - target: {fileID: 6665215385250729953, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: bubbleEffectVolume
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6665215385250729953, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
+      propertyPath: splashEffectVolume
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6809581141617512411, guid: 8b0446d069b4d9543b4d1e7140059d9d, type: 3}
       propertyPath: m_fontSize
       value: 22

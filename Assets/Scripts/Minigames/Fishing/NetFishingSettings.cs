@@ -80,7 +80,7 @@ namespace CrossTheLine.Minigames.Fishing
         [Min(0)] public float fastFishNetDamageMultiplier = 1, expertFishNetDamageMultiplier = 1, legendFishNetDamageMultiplier = 1;
         [Min(0)] public float badTapNetDamage=.012f;
         [Min(0)] public float replacementSeconds=6;
-        [Min(.1f)] public float tornNetEscapeSeconds = .7f;
+        [Min(.1f)] public float tornNetEscapeSeconds = 2.2f;
         [Min(.1f)] public float fishEscapeSeconds = .85f;
 
         public int FishingLeg(int fishCaught)

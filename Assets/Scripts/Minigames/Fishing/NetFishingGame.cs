@@ -21,9 +21,11 @@ namespace CrossTheLine.Minigames.Fishing
         [SerializeField] float[] throwingFrameSeconds;
         [SerializeField] Sprite[] holdingNetFrames;
         [SerializeField, Min(1f)] float holdingNetFramesPerSecond = 10f;
+        [SerializeField] Vector2 holdingNetBubbleOffsetPixels = new Vector2(88f, -12f);
         public Sprite submergedNet,legendFish;
         [Tooltip("Center of the water-entry net relative to the casting sprite pivot, in pixels.")]
         public Vector2 waterEntryOffsetPixels;
+        [SerializeField] Vector2 bubbleSurfaceOffsetPixels = new Vector2(0f, -9f);
         public TMP_Text fishWarningText;
         Vector3 castLanding, castWaterEntry, castAlignmentTarget;
         bool aligningCast;
@@ -62,6 +64,7 @@ namespace CrossTheLine.Minigames.Fishing
         public float SpotSecondsRemaining { get; private set; }
         public float LastTapTime { get; private set; }=-100;
         Vector3 boatRest,pullRest,netRest,crewRest;
+        int[] bubbleSortingOrders;
         UnityEngine.UI.Image pullingCrewImage;
         System.Random fishRandom;
         NetFishingSession.Phase previous;
@@ -94,11 +97,18 @@ namespace CrossTheLine.Minigames.Fishing
         [SerializeField] Vector2 fishInNetSize = new Vector2(168, 92);
         [SerializeField] Sprite tornNetPullingFrame;
         [SerializeField] Vector2 tornNetGapPosition = new Vector2(.635f, .37f);
+        UnityEngine.UI.Image detachedCrewImage, detachedNetImage;
+        Sprite detachedCrewSprite, detachedIntactSprite, detachedTornSprite;
+        bool tornEscapeActive;
+        readonly System.Collections.Generic.List<(GameObject target, bool active)> tornEscapeHUD = new();
+        static readonly Rect TornCrewCrop = new Rect(0, 0, 183, 180);
+        static readonly Rect TornNetCrop = new Rect(180, 32, 78, 53);
         UnityEngine.UI.Image caughtFishInNet;
         int? nextFishOverride;
 
         void OnDisable()
         {
+            ClearTornNetEscape();
             lostFishCueEnd = 0;
             audioPlayback?.Stop();
         }
@@ -108,12 +118,17 @@ namespace CrossTheLine.Minigames.Fishing
             boatRest=boat.position;pullRest=pullingCrew.anchoredPosition;netRest=pullingNet.anchoredPosition;
             pullingCrewImage=pullingCrew.GetComponent<UnityEngine.UI.Image>();
             if(crewBody)crewRest=crewBody.transform.localPosition;
+            bubbleSortingOrders = new int[spotBubbles.Length];
+            for (int i = 0; i < spotBubbles.Length; i++) if (spotBubbles[i]) bubbleSortingOrders[i] = spotBubbles[i].sortingOrder;
             startButton.onClick.AddListener(StartGame);retryButton.onClick.AddListener(Restart);
             if (continueButton) continueButton.onClick.AddListener(ContinueAfterClear);
             Restart();
         }
         void OnDestroy()
         {
+            ClearTornNetEscape();
+            if (detachedCrewSprite) Destroy(detachedCrewSprite);
+            if (detachedTornSprite) Destroy(detachedTornSprite);
             if (startButton) startButton.onClick.RemoveListener(StartGame);
             if (retryButton) retryButton.onClick.RemoveListener(Restart);
             if (continueButton) continueButton.onClick.RemoveListener(ContinueAfterClear);
@@ -245,12 +260,19 @@ namespace CrossTheLine.Minigames.Fishing
         Vector3 GetCastAlignmentTarget(Vector3 spot)
         {
             Vector3 entry = crewBody && throwingFrames is { Length: > 0 } ? GetNetWaterEntry() : boat.position;
-            Vector3 target = boat.position + spot - entry;
+            Vector3 target = boat.position + BubbleSurfacePoint(spot) - entry;
             target.x = Mathf.Clamp(target.x, settings.boatBounds.xMin, settings.boatBounds.xMax);
             target.y = Mathf.Clamp(target.y, settings.boatBounds.yMin, settings.boatBounds.yMax);
             target.z = boat.position.z;
             return target;
         }
+        Vector3 BubbleSurfacePoint(Vector3 spot)
+        {
+            if (bubbleFrames == null || bubbleFrames.Length == 0 || !bubbleFrames[0]) return spot;
+            Vector3 offset = (Vector3)(bubbleSurfaceOffsetPixels / bubbleFrames[0].pixelsPerUnit);
+            return spot + offset;
+        }
+
         int GetThrowingFrame(int count)
         {
             if (throwingFrameSeconds == null || throwingFrameSeconds.Length != count)
@@ -484,6 +506,7 @@ namespace CrossTheLine.Minigames.Fishing
         {
             if(Session==null)return;
             var state=Session.State;bool fighting=state==NetFishingSession.Phase.Fighting;
+            if (state != NetFishingSession.Phase.TornNetEscape) ClearTornNetEscape();
             bool revealingCatch = state == NetFishingSession.Phase.CatchReveal;
             bool escapingFish = state is NetFishingSession.Phase.FishEscape or NetFishingSession.Phase.TornNetEscape;
             bool waitingForBite = state == NetFishingSession.Phase.Waiting || state == NetFishingSession.Phase.Bite;
@@ -497,6 +520,7 @@ namespace CrossTheLine.Minigames.Fishing
             if(tearRight)tearRight.gameObject.SetActive(false);
             if(crewBody)
             {
+                bool holdingPose = false;
                 crewBody.flipX=false;
                 crewBody.sprite=crewIdle;
                 if(state==NetFishingSession.Phase.Casting && !aligningCast)
@@ -520,11 +544,15 @@ namespace CrossTheLine.Minigames.Fishing
                     float elapsed = Mathf.Max(0f, Session.CastElapsed - settings.castSeconds);
                     int frame = Mathf.FloorToInt(elapsed * holdingNetFramesPerSecond) % holdingNetFrames.Length;
                     crewBody.sprite = holdingNetFrames[frame];
+                    holdingPose = true;
                 }
                 var pose=crewBody.sprite;
                 crewBody.transform.localPosition=crewRest;
                 if(pose&&pose!=crewIdle)
                     crewBody.transform.localPosition+=(Vector3)(throwingCrewOffsetPixels/pose.pixelsPerUnit);
+                if (holdingPose && pose)
+                    crewBody.transform.localPosition += crewBody.transform.localRotation * Vector3.Scale(
+                        (Vector3)((waterEntryOffsetPixels - holdingNetBubbleOffsetPixels) / pose.pixelsPerUnit), crewBody.transform.localScale);
             }
             introduction.SetActive(state==NetFishingSession.Phase.Introduction);
             bool animateFills = fighting && fightPanel.activeSelf;
@@ -721,6 +749,7 @@ namespace CrossTheLine.Minigames.Fishing
             caughtFishInNet.sprite = CurrentFish;
             caughtFishInNet.color = Color.white;
             var netFish = caughtFishInNet.rectTransform;
+            netFish.localScale = Vector3.one;
             var panel = (RectTransform)pullingCrew.parent;
             Vector2 jitter = new Vector2(Mathf.Sin(struggle * Mathf.PI * 8) * 8,
                 Mathf.Sin(struggle * Mathf.PI * 6) * 5) * (1 - jump);
@@ -745,12 +774,133 @@ namespace CrossTheLine.Minigames.Fishing
             float netAngle = -24 + Mathf.Sin(struggle * Mathf.PI * 8) * 12;
             netFish.rotation = panel.rotation * Quaternion.Euler(0, 0, Mathf.Lerp(netAngle, 0, throwProgress));
         }
+        UnityEngine.UI.Image CreateEscapeImage(string objectName)
+        {
+            var imageObject = new GameObject(objectName, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            imageObject.transform.SetParent(pullingCrew.parent, false);
+            var image = imageObject.GetComponent<UnityEngine.UI.Image>();
+            image.raycastTarget = false;
+            image.preserveAspect = false;
+            return image;
+        }
+
+        static Sprite CropEscapeSprite(Sprite source, Rect crop)
+        {
+            Rect sourceRect = source.rect;
+            return Sprite.Create(source.texture, new Rect(sourceRect.position + crop.position, crop.size),
+                new Vector2(.5f, .5f), source.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+        }
+
+        void ClearTornNetEscape()
+        {
+            if (!tornEscapeActive) return;
+            tornEscapeActive = false;
+            if (pullingCrewImage) pullingCrewImage.enabled = true;
+            if (detachedCrewImage) detachedCrewImage.gameObject.SetActive(false);
+            if (detachedNetImage) detachedNetImage.gameObject.SetActive(false);
+            if (detachedIntactSprite) Destroy(detachedIntactSprite);
+            detachedIntactSprite = null;
+            foreach (var entry in tornEscapeHUD) if (entry.target) entry.target.SetActive(entry.active);
+            tornEscapeHUD.Clear();
+        }
+
+        void HideTornEscapeHUD()
+        {
+            var targets = new[] { netFill.transform.parent, catchFill.transform.parent,
+                fightPanel.transform.Find("Catch Controls Panel"), fightPanel.transform.Find("ProgressLabel"),
+                fightPanel.transform.Find("Fish Zone Label"),
+                fightPanel.transform.parent.Find("Net Durability Panel"),
+                fightPanel.transform.parent.Find("NetLabel") };
+            foreach (var target in targets)
+            {
+                if (!target) continue;
+                tornEscapeHUD.Add((target.gameObject, target.gameObject.activeSelf));
+                target.gameObject.SetActive(false);
+            }
+        }
+
+        bool ShowTornNetEscape(float progress)
+        {
+            if (!pullingCrewImage || !tornNetPullingFrame || pullingFrames == null || pullingFrames.Length == 0)
+                return false;
+
+            if (!tornEscapeActive)
+            {
+                int frame = Mathf.FloorToInt(pullingAnimationTime * Mathf.Max(1, pullingFramesPerSecond)) % pullingFrames.Length;
+                var intactSource = pullingFrames[frame];
+                if (!intactSource || intactSource.rect.width < TornNetCrop.xMax || intactSource.rect.height < TornNetCrop.yMax ||
+                    tornNetPullingFrame.rect.width < TornNetCrop.xMax || tornNetPullingFrame.rect.height < TornNetCrop.yMax)
+                    return false;
+
+                if (!detachedCrewImage) detachedCrewImage = CreateEscapeImage("Released Net Crew");
+                if (!detachedNetImage) detachedNetImage = CreateEscapeImage("Detached Net");
+                if (!detachedCrewSprite) detachedCrewSprite = CropEscapeSprite(tornNetPullingFrame, TornCrewCrop);
+                if (!detachedTornSprite) detachedTornSprite = CropEscapeSprite(tornNetPullingFrame, TornNetCrop);
+                detachedIntactSprite = CropEscapeSprite(intactSource, TornNetCrop);
+                detachedCrewImage.sprite = detachedCrewSprite;
+                detachedCrewImage.gameObject.SetActive(true);
+                detachedNetImage.gameObject.SetActive(true);
+                pullingCrewImage.enabled = false;
+                pullingNet.gameObject.SetActive(false);
+                tornEscapeActive = true;
+                HideTornEscapeHUD();
+            }
+
+            var panel = (RectTransform)pullingCrew.parent;
+            var sourceSize = tornNetPullingFrame.rect.size;
+            Vector2 pixelsToUI = new Vector2(pullingCrew.rect.width / sourceSize.x, pullingCrew.rect.height / sourceSize.y);
+            Vector2 crewCenter = pullingCrew.rect.min + Vector2.Scale(TornCrewCrop.center, pixelsToUI);
+            Vector2 netCenter = pullingCrew.rect.min + Vector2.Scale(TornNetCrop.center, pixelsToUI);
+            float release = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, .16f, progress));
+            float zoom = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.10f, .49f, progress));
+            var crewRect = detachedCrewImage.rectTransform;
+            crewRect.sizeDelta = Vector2.Scale(TornCrewCrop.size, pixelsToUI);
+            crewRect.position = pullingCrew.TransformPoint(crewCenter)
+                - panel.TransformVector(Vector3.right * (90f * zoom));
+            crewRect.rotation = panel.rotation;
+            crewRect.SetAsLastSibling();
+
+            Vector2 initialNetSize = Vector2.Scale(TornNetCrop.size, pixelsToUI);
+            float zoomFactor = Mathf.Max(1, Mathf.Min(panel.rect.width * .48f / initialNetSize.x,
+                panel.rect.height * .60f / initialNetSize.y));
+            Vector2 netSize = initialNetSize * Mathf.Lerp(1, zoomFactor, zoom);
+            Vector3 releasedPosition = pullingCrew.TransformPoint(netCenter) + panel.TransformVector(new Vector3(26 * release, -12 * release));
+            Vector3 center = panel.TransformPoint(panel.rect.center);
+            var netRect = detachedNetImage.rectTransform;
+            netRect.position = Vector3.Lerp(releasedPosition, center, zoom);
+            netRect.sizeDelta = netSize;
+            netRect.rotation = panel.rotation;
+            detachedNetImage.sprite = progress < .49f ? detachedIntactSprite : detachedTornSprite;
+
+            ShowFishInNet(progress);
+            if (!caughtFishInNet || !CurrentFish) return true;
+            var fish = caughtFishInNet.rectTransform;
+            Vector2 fishStart = new Vector2((caughtFishNetPosition.x * sourceSize.x - TornNetCrop.x) / TornNetCrop.width,
+                (caughtFishNetPosition.y * sourceSize.y - TornNetCrop.y) / TornNetCrop.height);
+            float through = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.49f, .70f, progress));
+            float swim = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.70f, 1, progress));
+            Vector2 local = Vector2.Lerp(fishStart, tornNetGapPosition, through);
+            Vector2 netLocal = netRect.rect.min + Vector2.Scale(netRect.rect.size, local);
+            Vector3 gapPosition = netRect.TransformPoint(netLocal);
+            Vector2 fishSize = Vector2.Lerp(fishInNetSize, netSize * new Vector2(.43f, .43f), zoom);
+            fish.sizeDelta = fishSize;
+            Vector3 exit = panel.TransformPoint(new Vector2(panel.rect.xMax + fishSize.x, panel.InverseTransformPoint(gapPosition).y));
+            fish.position = Vector3.Lerp(gapPosition, exit, swim)
+                + panel.TransformVector(Vector3.up * Mathf.Sin(swim * Mathf.PI * 5) * 12);
+            fish.rotation = panel.rotation * Quaternion.Euler(0, 0, Mathf.Sin(progress * 32) * 7);
+            caughtFishInNet.color = Color.white;
+            fish.SetAsLastSibling();
+            if (progress < .70f) netRect.SetAsLastSibling();
+            return true;
+        }
+
         void ShowFishEscape(bool torn)
         {
             float duration = torn ? settings.tornNetEscapeSeconds : settings.fishEscapeSeconds;
             float progress = Mathf.Clamp01(Session.PhaseTime / Mathf.Max(.1f, duration));
             pullingCrew.anchoredPosition = (Vector2)pullRest;
             pullingCrew.localRotation = Quaternion.identity;
+            if (torn && ShowTornNetEscape(progress)) return;
             if (pullingCrewImage && torn && tornNetPullingFrame)
             {
                 pullingCrewImage.sprite = tornNetPullingFrame;
@@ -776,7 +926,10 @@ namespace CrossTheLine.Minigames.Fishing
             if (!torn) local += Vector2.up * (Mathf.Sin(through * Mathf.PI) * 30f);
             fish.position = pullingCrew.TransformPoint(local);
             fish.sizeDelta = Vector2.Lerp(fishInNetSize, fishInNetSize * .42f, Mathf.SmoothStep(0, 1, progress));
-            fish.localRotation = Quaternion.Euler(0, 0, 145 + Mathf.Sin(progress * 24) * 14);
+            float escapeAngle = Mathf.Atan2(-100f, -110f) * Mathf.Rad2Deg;
+            float angle = torn ? 145f : escapeAngle;
+            fish.localRotation = Quaternion.Euler(0, 0, angle + Mathf.Sin(progress * 24) * (torn ? 14f : 8f));
+            fish.localScale = torn ? Vector3.one : new Vector3(1f, -1f, 1f);
             if (swim > 0 || (!torn && through > .2f)) fish.SetAsLastSibling();
             caughtFishInNet.color = new Color(1, 1, 1, 1 - Mathf.InverseLerp(.7f, 1, progress));
         }
@@ -784,6 +937,11 @@ namespace CrossTheLine.Minigames.Fishing
         {
             if(Session==null)return;
             for(int i=0;i<spotBubbles.Length;i++)if(spotBubbles[i]){bool active=i==ActiveSpot&&Session.State!=NetFishingSession.Phase.Complete;spotBubbles[i].gameObject.SetActive(active);if(active){float wave=Mathf.Sin(Time.time*3)*.12f;spotBubbles[i].transform.localScale=Vector3.one*(1+wave);spotBubbles[i].color=new Color(.75f,.96f,1,.7f+wave);}}
+            bool netInWater = Session.State is NetFishingSession.Phase.Waiting or NetFishingSession.Phase.Bite;
+            if (bubbleSortingOrders != null)
+                for (int i = 0; i < spotBubbles.Length; i++)
+                    if (spotBubbles[i]) spotBubbles[i].sortingOrder = netInWater && i == ActiveSpot && crewBody
+                        ? crewBody.sortingOrder + 1 : bubbleSortingOrders[i];
             if(bubbleFrames!=null&&bubbleFrames.Length>0&&ActiveSpot<spotBubbles.Length&&spotBubbles[ActiveSpot])
                 spotBubbles[ActiveSpot].sprite=bubbleFrames[Mathf.FloorToInt(Time.time*9)%bubbleFrames.Length];
             if (Session.State is NetFishingSession.Phase.TornNetEscape or NetFishingSession.Phase.FishEscape)
