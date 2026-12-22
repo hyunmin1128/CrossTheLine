@@ -213,16 +213,16 @@ ScriptedImporter:
     uvTransform: {x: 332, y: 68}
   - name: JesusSleep
     originalName: 
-    pivot: {x: 3.2727275, y: -4.666667}
+    pivot: {x: 1.909091, y: -2.8000002}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 462
-      y: 232
-      width: 33
-      height: 6
+      x: 332
+      y: 192
+      width: 55
+      height: 10
     spriteID: a8b211d3914f0480fb1f9c70dc8274a4
     spriteBone: []
     spriteOutline: []
@@ -231,10 +231,10 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 462, y: 232}
+    uvTransform: {x: 332, y: 192}
   - name: JesusWake
     originalName: 
-    pivot: {x: 4, y: -0.51785713}
+    pivot: {x: 1.5925926, y: -0.51785713}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -393,10 +393,10 @@ ScriptedImporter:
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
-        x: 52
+        x: 55
         y: 28
-        width: 33
-        height: 6
+        width: 55
+        height: 10
       spriteId: a8b211d3914f0480fb1f9c70dc8274a4
     linkedCells: []
     tileCells: []
@@ -418,7 +418,7 @@ ScriptedImporter:
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
-        x: 52
+        x: 117
         y: 29
         width: 27
         height: 56

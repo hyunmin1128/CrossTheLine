@@ -8,6 +8,7 @@ public sealed class StormBoatStaging : MonoBehaviour
     [SerializeField] SpriteRenderer[] disciples;
     [SerializeField] Transform[] restlessCrew;
     [SerializeField] SpriteRenderer peter;
+    [SerializeField] SpriteRenderer james;
     [SerializeField] Transform peterWakeMark;
     [SerializeField] Sprite[] peterWalkFrames;
     [SerializeField] GameObject sleepingJesus;
@@ -17,11 +18,13 @@ public sealed class StormBoatStaging : MonoBehaviour
     [SerializeField, Min(.01f)] float wakeFrameSeconds = .16f;
     [SerializeField, Min(1)] int pixelsPerUnit = 16;
     [SerializeField] int speakingOrder = 45;
+    [SerializeField] Color32 speakerOutlineColor = SpriteDialogueOutline.DefaultColor;
 
     Vector3[] restingPositions;
     SpriteRenderer speaker;
     int originalSpeakerOrder;
     bool calmed;
+    SpriteDialogueOutline speakerOutline;
 
     void Awake()
     {
@@ -36,6 +39,21 @@ public sealed class StormBoatStaging : MonoBehaviour
     {
         dialogue.LineStarted -= ShowSpeaker;
         RestoreSpeakerOrder();
+        speakerOutline?.Hide();
+    }
+
+    void OnDestroy() => speakerOutline?.Dispose();
+
+    void LateUpdate()
+    {
+        if (!dialogue.IsOpen || !dialogue.panel.activeInHierarchy || speaker == wakingJesus)
+        {
+            speakerOutline?.Hide();
+            return;
+        }
+
+        speakerOutline ??= new SpriteDialogueOutline(transform, speakerOutlineColor);
+        speakerOutline.Show(speaker);
     }
 
     void Update()
@@ -73,6 +91,11 @@ public sealed class StormBoatStaging : MonoBehaviour
     {
         if (speaker) speaker.sortingOrder = originalSpeakerOrder;
         speaker = null;
+    }
+
+    public void JamesLookAtJesus()
+    {
+        james.flipX = sleepingJesus.transform.position.x < james.transform.position.x;
     }
 
     public void RushPeter()

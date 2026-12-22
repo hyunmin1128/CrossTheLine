@@ -68,6 +68,17 @@ public class HomeDialogueUI : MonoBehaviour
     public bool IsSuspended { get; private set; }
     public bool IsOpen { get; private set; }
     public event System.Action<HomeDialogueLine> LineStarted;
+    [System.Serializable]
+    struct SpeakerOutlineBinding
+    {
+        public string speakerName;
+        public SpriteRenderer artwork;
+    }
+
+    [Header("World Speaker Outline")]
+    [SerializeField] SpeakerOutlineBinding[] speakerOutlines;
+    SpeakerOutlineBinding currentSpeakerOutline;
+    SpriteDialogueOutline worldOutline;
     UnityEngine.UI.Image dialogueBackground, pointerImage;
     float arrowElapsed;
     bool wasComplete;
@@ -197,6 +208,14 @@ public class HomeDialogueUI : MonoBehaviour
         dialogueText.ForceMeshUpdate();
         if (continueArrow) continueArrow.gameObject.SetActive(false);
         ResetTextBlip();
+        currentSpeakerOutline = default;
+        if (line.speakerName != "Jesus" && speakerOutlines != null)
+            foreach (var binding in speakerOutlines)
+                if (binding.speakerName == line.speakerName)
+                {
+                    currentSpeakerOutline = binding;
+                    break;
+                }
         LineStarted?.Invoke(line);
         line.onStarted?.Invoke();
     }
@@ -274,9 +293,29 @@ public class HomeDialogueUI : MonoBehaviour
         lines = null;
         ResetTextBlip();
         IsSuspended = false; completed = null; IsOpen = false;
+        currentSpeakerOutline = default;
         if (panel) panel.SetActive(false);
     }
-    void OnDisable() => ResetTextBlip();
+    void OnDisable()
+    {
+        ResetTextBlip();
+        worldOutline?.Hide();
+    }
+
+    void OnDestroy() => worldOutline?.Dispose();
+
+    void LateUpdate()
+    {
+        if (!IsOpen || !panel.activeInHierarchy || !currentSpeakerOutline.artwork)
+        {
+            worldOutline?.Hide();
+            return;
+        }
+
+        worldOutline ??= new SpriteDialogueOutline(transform, SpriteDialogueOutline.DefaultColor);
+        worldOutline.Show(currentSpeakerOutline.artwork);
+    }
+
     void Update()
     {
         if (!IsOpen || IsSuspended || lines == null) return;

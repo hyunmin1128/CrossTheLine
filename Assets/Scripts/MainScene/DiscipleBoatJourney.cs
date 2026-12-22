@@ -36,6 +36,8 @@ public sealed class DiscipleBoatJourney : MonoBehaviour
     readonly Dictionary<string, SpriteRenderer> speakers = new();
     readonly List<SpriteRenderer> speakingHistory = new();
     SpriteRenderer jesus;
+    SpriteRenderer currentSpeaker;
+    SpriteDialogueOutline speakerOutline;
     int nextStop;
     int occupiedSeats;
     bool readyToSail;
@@ -97,6 +99,15 @@ public sealed class DiscipleBoatJourney : MonoBehaviour
         Vector3 position = cameraRig.position;
         float x = Mathf.Clamp(boat.position.x, cameraLimits.x, cameraLimits.y);
         cameraRig.position = new Vector3(Mathf.Round(x / artPixelSize) * artPixelSize, position.y, position.z);
+
+        if (!dialogue.IsOpen || !dialogue.panel.activeInHierarchy || !currentSpeaker)
+        {
+            speakerOutline?.Hide();
+            return;
+        }
+
+        speakerOutline ??= new SpriteDialogueOutline(transform, SpriteDialogueOutline.DefaultColor);
+        speakerOutline.Show(currentSpeaker);
     }
 
     IEnumerator PlayDialogue(HomeDialogueLine[] lines)
@@ -109,19 +120,26 @@ public sealed class DiscipleBoatJourney : MonoBehaviour
             if (InteractionInput.ConfirmPressed(Keyboard.current)) dialogue.Advance();
         }
         dialogue.LineStarted -= BringSpeakerForward;
+        currentSpeaker = null;
     }
 
     void OnDisable()
     {
         if (dialogue) dialogue.LineStarted -= BringSpeakerForward;
+        currentSpeaker = null;
+        speakerOutline?.Hide();
     }
+
+    void OnDestroy() => speakerOutline?.Dispose();
 
     void BringSpeakerForward(HomeDialogueLine line)
     {
+        currentSpeaker = null;
         if (string.IsNullOrEmpty(line.speakerName) ||
             !speakers.TryGetValue(line.speakerName, out var speaker) || speaker == jesus)
             return;
 
+        currentSpeaker = speaker;
         speakingHistory.Remove(speaker);
         speakingHistory.Insert(0, speaker);
         for (int i = 0; i < speakingHistory.Count; i++)

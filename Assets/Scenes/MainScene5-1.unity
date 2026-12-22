@@ -319,7 +319,7 @@ Transform:
   m_GameObject: {fileID: 213128500}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.8125, y: -3.5625, z: 0}
+  m_LocalPosition: {x: -3.6875, y: -3.625, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -507,7 +507,7 @@ Transform:
   m_GameObject: {fileID: 476789771}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.6875, y: -3.625, z: 0}
+  m_LocalPosition: {x: 3.8125, y: -3.5625, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1477,7 +1477,19 @@ MonoBehaviour:
     content: Wait...
   - onStarted:
       m_PersistentCalls:
-        m_Calls: []
+        m_Calls:
+        - m_Target: {fileID: 1196631808}
+          m_TargetAssemblyTypeName: StormBoatStaging, Assembly-CSharp
+          m_MethodName: JamesLookAtJesus
+          m_Mode: 0
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: 
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
     onFinished:
       m_PersistentCalls:
         m_Calls: []
@@ -1668,7 +1680,7 @@ MonoBehaviour:
     content: It's Jesus's might, you idiot...
   dialogueArtwork: {fileID: 0}
   idleArtwork: {fileID: 0}
-  nextScene: 
+  nextScene: MainScene6
   fadeSeconds: 0.7
 --- !u!114 &1196631808
 MonoBehaviour:
@@ -1710,6 +1722,7 @@ MonoBehaviour:
   - {fileID: 967375372}
   - {fileID: 1634603396}
   peter: {fileID: 1607384823}
+  james: {fileID: 828505719}
   peterWakeMark: {fileID: 1483938977}
   peterWalkFrames:
   - {fileID: 553528832043990504, guid: b380e9eb58d75464fae897c47bcfbaad, type: 3}
@@ -1727,6 +1740,9 @@ MonoBehaviour:
   wakeFrameSeconds: 0.16
   pixelsPerUnit: 16
   speakingOrder: 45
+  speakerOutlineColor:
+    serializedVersion: 2
+    rgba: 4289059058
 --- !u!4 &1196631809
 Transform:
   m_ObjectHideFlags: 0
@@ -1891,7 +1907,7 @@ Transform:
   m_GameObject: {fileID: 1402507595}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2064,7 +2080,7 @@ Transform:
   m_GameObject: {fileID: 1483938976}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.25, y: -3.875, z: 0}
+  m_LocalPosition: {x: -4.25, y: -4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
