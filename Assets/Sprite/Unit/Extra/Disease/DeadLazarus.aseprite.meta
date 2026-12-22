@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: ecc7cd5530a28a54e8ef9dc69bb6d7b2
+guid: 58eb62b58974a6a43ac2bcd17d082263
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -127,9 +127,9 @@ ScriptedImporter:
     tessellationDetail: 0
     uvTransform: {x: 0, y: 0}
   animatedSpriteImportData:
-  - name: BlindManOfBethsaida
+  - name: DeadLazarus
     originalName: 
-    pivot: {x: 0.46428573, y: -0.05263158}
+    pivot: {x: 0.5, y: -1.5000001}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,9 +137,9 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 28
-      height: 57
-    spriteID: 7a2d6ab21001f7c49857a8b1b8c93af6
+      width: 54
+      height: 14
+    spriteID: 77b7e04723e68874097bc31118f578c1
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -153,25 +153,25 @@ ScriptedImporter:
   asepriteLayers:
   - layerIndex: 0
     uuid:
-      value0: 3264427131
+      value0: 2794465708
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: BlindManOfBethsaida
+    name: DeadLazarus
     layerFlags: 0
     layerType: 0
     blendMode: 0
     cells:
-    - name: BlindManOfBethsaida
+    - name: DeadLazarus
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
-        x: 19
-        y: 3
-        width: 28
-        height: 57
-      spriteId: 7a2d6ab21001f7c49857a8b1b8c93af6
+        x: 5
+        y: 21
+        width: 54
+        height: 14
+      spriteId: 77b7e04723e68874097bc31118f578c1
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -180,5 +180,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 64, y: 128}
+  previousTextureSize: {x: 64, y: 32}
   canvasSize: {x: 64, y: 64}

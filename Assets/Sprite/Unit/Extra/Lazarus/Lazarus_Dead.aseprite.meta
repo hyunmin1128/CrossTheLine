@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 3f7280bbf589d6243955306914c5e5e1
+guid: 869683eb2730bb24bb9fbe2cc370a262
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -127,9 +127,9 @@ ScriptedImporter:
     tessellationDetail: 0
     uvTransform: {x: 0, y: 0}
   animatedSpriteImportData:
-  - name: ParalyticOnMat
+  - name: Lazarus_Dead
     originalName: 
-    pivot: {x: 0.5, y: -0.48387095}
+    pivot: {x: 0.49090907, y: -1.3333334}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,9 +137,9 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 62
-      height: 31
-    spriteID: fa46ffc7459e6564eac70545d1a85ecf
+      width: 55
+      height: 15
+    spriteID: 9b0e9903da46fdb4cb80182cd46c89de
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -147,23 +147,23 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 3, y: -11}
+    uvTransform: {x: -1, y: -16}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
   - layerIndex: 0
     uuid:
-      value0: 2450439682
+      value0: 2983598877
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: ParalyticOnMat
+    name: Lazarus_Dead
     layerFlags: 0
     layerType: 0
     blendMode: 0
     cells:
-    - name: ParalyticOnMat
+    - name: Lazarus_Dead
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
@@ -171,7 +171,7 @@ ScriptedImporter:
         y: 0
         width: 64
         height: 64
-      spriteId: fa46ffc7459e6564eac70545d1a85ecf
+      spriteId: 9b0e9903da46fdb4cb80182cd46c89de
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -180,5 +180,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 128, y: 64}
+  previousTextureSize: {x: 64, y: 32}
   canvasSize: {x: 64, y: 64}

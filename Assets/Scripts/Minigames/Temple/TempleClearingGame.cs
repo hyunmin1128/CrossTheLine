@@ -66,7 +66,7 @@ namespace CrossTheLine.Minigames.Temple
         float playerWalkElapsed;
         public Sprite whipSprite;
         [SerializeField] Sprite guardPaymentCoin;
-        [SerializeField] Sprite scribePaper, highPriestBarrier;
+        [SerializeField] Sprite scribePaper, highPriestBarrier, waitingBarrier;
         [Header("Hit Drops")]
         [SerializeField] Sprite featherDrop, cowSkinDrop, woolDrop, silverDrop, goldDrop, goldPouchDrop, paperDrop;
         [SerializeField] Sprite[] jewelDrops;
@@ -1116,7 +1116,7 @@ namespace CrossTheLine.Minigames.Temple
 
         SpriteRenderer CreateWaitingShield(TempleCrowdActor actor)
         {
-            var shield = CreateSpecialSprite("Waiting Invulnerability", highPriestBarrier, 1.45f);
+            var shield = CreateSpecialSprite("Waiting Invulnerability", waitingBarrier ? waitingBarrier : highPriestBarrier, 1.45f);
             UpdateWaitingShield(shield, actor);
             return shield;
         }
@@ -1124,16 +1124,28 @@ namespace CrossTheLine.Minigames.Temple
         void UpdateWaitingShield(SpriteRenderer shield, TempleCrowdActor actor)
         {
             if (!shield) return;
-            Bounds bounds = actor.artwork.bounds;
-            Vector2 spriteSize = shield.sprite.bounds.size;
-            Vector3 effectScale = shield.transform.parent.lossyScale;
-            shield.transform.localScale = new Vector3(
-                (bounds.size.x + .42f) / (spriteSize.x * Mathf.Abs(effectScale.x)),
-                (bounds.size.y + .5f) / (spriteSize.y * Mathf.Abs(effectScale.y)), 1f);
-            shield.transform.position = bounds.center -
-                Vector3.Scale(shield.sprite.bounds.center, shield.transform.lossyScale);
-            float alpha = .66f + .17f * Mathf.Sin(WaveElapsed * 13f);
-            shield.color = new Color(.48f, .87f, 1f, alpha);
+            AlignBarrierArtwork(shield, actor);
+            shield.color = Color.white;
+        }
+
+        void AlignBarrierArtwork(SpriteRenderer barrier, TempleCrowdActor actor)
+        {
+            Bounds actorBounds = actor.artwork.bounds;
+            Bounds spriteBounds = barrier.sprite.bounds;
+            float pixel = WorldPixelSize;
+            float nativeScale = barrier.sprite.pixelsPerUnit * pixel;
+            Vector2 nativeSize = (Vector2)spriteBounds.size * nativeScale;
+            float fit = Mathf.Max((actorBounds.size.x + pixel * 2f) / nativeSize.x,
+                (actorBounds.size.y + pixel * 2f) / nativeSize.y);
+            float scale = nativeScale * Mathf.Max(1, Mathf.CeilToInt(fit));
+            Vector3 parentScale = barrier.transform.parent.lossyScale;
+            barrier.transform.localScale = new Vector3(scale / Mathf.Abs(parentScale.x), scale / Mathf.Abs(parentScale.y), 1f);
+            Vector3 min = actorBounds.center - spriteBounds.extents * scale;
+            Vector3 origin = sceneCamera.transform.position;
+            min.x = origin.x + Mathf.Round((min.x - origin.x) / pixel) * pixel;
+            min.y = origin.y + Mathf.Round((min.y - origin.y) / pixel) * pixel;
+            barrier.transform.position = new Vector3(min.x - spriteBounds.min.x * scale,
+                min.y - spriteBounds.min.y * scale, actorBounds.center.z);
         }
 
         bool RaisePriestBarrier(TempleCrowdActor priest)
@@ -1147,8 +1159,8 @@ namespace CrossTheLine.Minigames.Temple
             };
             if (barrier.Art)
             {
-                barrier.Art.color = new Color(1f, .89f, .53f, .84f);
-                barrier.Art.transform.position = priest.artwork.bounds.center;
+                barrier.Art.color = Color.white;
+                AlignBarrierArtwork(barrier.Art, priest);
             }
             priestBarriers.Add(barrier);
             return true;
@@ -1168,7 +1180,7 @@ namespace CrossTheLine.Minigames.Temple
             for (int i = 0; i < burst.Sparks.Length; i++)
             {
                 var spark = CreateSpecialSprite("Barrier Spark", EffectPixelSprite(), WorldPixelSize * 2);
-                spark.color = new Color(1f, .78f, .32f);
+                spark.color = new Color(1f, .88f, .25f);
                 spark.transform.position = center;
                 burst.Sparks[i] = spark;
             }
@@ -1318,7 +1330,7 @@ namespace CrossTheLine.Minigames.Temple
                 var barrier = priestBarriers[i];
                 if (barrier.Priest && WaveElapsed < barrier.ExpiresAt)
                 {
-                    if (barrier.Art) barrier.Art.transform.position = barrier.Priest.artwork.bounds.center;
+                    if (barrier.Art) AlignBarrierArtwork(barrier.Art, barrier.Priest);
                     continue;
                 }
                 RemoveSpecialSprite(ref barrier.Art);
@@ -1702,7 +1714,7 @@ namespace CrossTheLine.Minigames.Temple
         void Refresh()
         {
             heading.text = State == Phase.Introduction ? "Temple Courtyard" : $"Wave {WaveIndex + 1} / {waves.Length}";
-            status.text = State == Phase.Active ? $"Remaining: {InCourtyard + Incoming}     Time: {Mathf.CeilToInt(Mathf.Max(0, waves[WaveIndex].timeLimit - WaveElapsed))}s" : "";
+            status.text = State == Phase.Active ? $"Time: {Mathf.CeilToInt(Mathf.Max(0, waves[WaveIndex].timeLimit - WaveElapsed))}s" : "";
             message.text = State switch
             {
                 Phase.Introduction => "Move: WASD / Arrow Keys    Pressure: Space    Start: Enter",
