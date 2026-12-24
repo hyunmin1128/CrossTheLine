@@ -129,15 +129,15 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: BleedingDisease
     originalName: 
-    pivot: {x: 0.50980395, y: -0.16666667}
+    pivot: {x: 0.65000004, y: -0.16666667}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 4
-      width: 51
+      x: 63
+      y: 60
+      width: 40
       height: 48
     spriteID: bcf3b72d00352d74a9337c4cd06d684c
     spriteBone: []
@@ -147,10 +147,10 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 4}
+    uvTransform: {x: 63, y: 60}
   - name: Frame_1
     originalName: 
-    pivot: {x: 0.50980395, y: -0.16666667}
+    pivot: {x: 0.5416667, y: -0.16666667}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -158,7 +158,7 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 60
-      width: 51
+      width: 48
       height: 48
     spriteID: 639df5b0061414d4695e26f4a95f2500
     spriteBone: []
@@ -169,6 +169,90 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 4, y: 60}
+  - name: Frame_2
+    originalName: 
+    pivot: {x: 0.5416667, y: -0.16666667}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 116
+      width: 48
+      height: 48
+    spriteID: 7b5f3f1ee35e9b24b92720a03b485ae3
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 116}
+  - name: Frame_3
+    originalName: 
+    pivot: {x: 0.5416667, y: -0.16666667}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 172
+      width: 48
+      height: 48
+    spriteID: 86277f9cb6340094b81dbc0405de68b1
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 172}
+  - name: Frame_4
+    originalName: 
+    pivot: {x: 0.5416667, y: -0.16666667}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 63
+      y: 4
+      width: 48
+      height: 48
+    spriteID: 531e453bc13b96d43ab9e7dec047358c
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 63, y: 4}
+  - name: Frame_5
+    originalName: 
+    pivot: {x: 0.50980395, y: -0.16666667}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 4
+      width: 51
+      height: 48
+    spriteID: 60718eecd4aaec04a928a053fdcab322
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 4}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -190,7 +274,7 @@ ScriptedImporter:
       cellRect:
         x: 6
         y: 8
-        width: 51
+        width: 40
         height: 48
       spriteId: bcf3b72d00352d74a9337c4cd06d684c
     - name: Frame_1
@@ -199,9 +283,45 @@ ScriptedImporter:
       cellRect:
         x: 6
         y: 8
-        width: 51
+        width: 48
         height: 48
       spriteId: 639df5b0061414d4695e26f4a95f2500
+    - name: Frame_2
+      frameIndex: 2
+      additiveSortOrder: 0
+      cellRect:
+        x: 6
+        y: 8
+        width: 48
+        height: 48
+      spriteId: 7b5f3f1ee35e9b24b92720a03b485ae3
+    - name: Frame_3
+      frameIndex: 3
+      additiveSortOrder: 0
+      cellRect:
+        x: 6
+        y: 8
+        width: 48
+        height: 48
+      spriteId: 86277f9cb6340094b81dbc0405de68b1
+    - name: Frame_4
+      frameIndex: 4
+      additiveSortOrder: 0
+      cellRect:
+        x: 6
+        y: 8
+        width: 48
+        height: 48
+      spriteId: 531e453bc13b96d43ab9e7dec047358c
+    - name: Frame_5
+      frameIndex: 5
+      additiveSortOrder: 0
+      cellRect:
+        x: 6
+        y: 8
+        width: 51
+        height: 48
+      spriteId: 60718eecd4aaec04a928a053fdcab322
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -210,5 +330,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 64, y: 128}
+  previousTextureSize: {x: 128, y: 256}
   canvasSize: {x: 64, y: 64}

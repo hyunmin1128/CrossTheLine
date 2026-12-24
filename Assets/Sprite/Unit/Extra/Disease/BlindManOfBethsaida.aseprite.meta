@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: BlindManOfBethsaida
     originalName: 
-    pivot: {x: 0.46428573, y: -0.05263158}
+    pivot: {x: 0.4615385, y: -0.071428575}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,8 +137,8 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 28
-      height: 57
+      width: 26
+      height: 56
     spriteID: 7a2d6ab21001f7c49857a8b1b8c93af6
     spriteBone: []
     spriteOutline: []
@@ -150,16 +150,16 @@ ScriptedImporter:
     uvTransform: {x: 4, y: 4}
   - name: Frame_1
     originalName: 
-    pivot: {x: 0.46428573, y: -0.053571433}
+    pivot: {x: 0.4615385, y: -0.07272727}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 40
+      x: 38
       y: 4
-      width: 28
-      height: 56
+      width: 26
+      height: 55
     spriteID: 72df8070b97575b468190af2f60aa822
     spriteBone: []
     spriteOutline: []
@@ -168,19 +168,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 40, y: 4}
+    uvTransform: {x: 38, y: 4}
   - name: Frame_2
     originalName: 
-    pivot: {x: 0.46428573, y: -0.054545455}
+    pivot: {x: 0.4615385, y: -0.074074075}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
       x: 4
-      y: 69
-      width: 28
-      height: 55
+      y: 68
+      width: 26
+      height: 54
     spriteID: 07767ea867a040543a7c73b89d41bebd
     spriteBone: []
     spriteOutline: []
@@ -189,19 +189,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 69}
+    uvTransform: {x: 4, y: 68}
   - name: Frame_3
     originalName: 
-    pivot: {x: 0.46428573, y: -0.053571433}
+    pivot: {x: 0.4615385, y: -0.07272727}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 40
-      y: 68
-      width: 28
-      height: 56
+      x: 72
+      y: 4
+      width: 26
+      height: 55
     spriteID: 5c5c5a4aa458c92428d8c9a9e57ced47
     spriteBone: []
     spriteOutline: []
@@ -210,7 +210,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 40, y: 68}
+    uvTransform: {x: 72, y: 4}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -230,37 +230,37 @@ ScriptedImporter:
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
-        x: 19
-        y: 3
-        width: 28
-        height: 57
+        x: 20
+        y: 4
+        width: 26
+        height: 56
       spriteId: 7a2d6ab21001f7c49857a8b1b8c93af6
     - name: Frame_1
       frameIndex: 1
       additiveSortOrder: 0
       cellRect:
-        x: 19
-        y: 3
-        width: 28
-        height: 56
+        x: 20
+        y: 4
+        width: 26
+        height: 55
       spriteId: 72df8070b97575b468190af2f60aa822
     - name: Frame_2
       frameIndex: 2
       additiveSortOrder: 0
       cellRect:
-        x: 19
-        y: 3
-        width: 28
-        height: 55
+        x: 20
+        y: 4
+        width: 26
+        height: 54
       spriteId: 07767ea867a040543a7c73b89d41bebd
     - name: Frame_3
       frameIndex: 3
       additiveSortOrder: 0
       cellRect:
-        x: 19
-        y: 3
-        width: 28
-        height: 56
+        x: 20
+        y: 4
+        width: 26
+        height: 55
       spriteId: 5c5c5a4aa458c92428d8c9a9e57ced47
     linkedCells: []
     tileCells: []
