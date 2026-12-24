@@ -144,7 +144,7 @@ Transform:
   m_GameObject: {fileID: 41724241}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.8125, y: -3.8125, z: 0}
+  m_LocalPosition: {x: 2.8125, y: -4.125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -261,6 +261,7 @@ MonoBehaviour:
   calmCyclesPerSecond: 0.28
   boatDriftPixels: 3
   boatSurgePixels: 3
+  initialSwell: 1
   stormHeaveMultiplier: 1.65
   stormTempoRange: {x: 0.6, y: 1.5}
   waterCalmSeconds: 3.2
@@ -319,7 +320,7 @@ Transform:
   m_GameObject: {fileID: 213128500}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.6875, y: -3.625, z: 0}
+  m_LocalPosition: {x: -3.6875, y: -4.0625, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -351,7 +352,7 @@ Transform:
   m_GameObject: {fileID: 220340935}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2, y: -3.75, z: 0}
+  m_LocalPosition: {x: 2, y: -4.125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -383,7 +384,7 @@ Transform:
   m_GameObject: {fileID: 297742727}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.375, y: -3.8125, z: 0}
+  m_LocalPosition: {x: -0.375, y: -4.125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -492,7 +493,7 @@ GameObject:
   m_Component:
   - component: {fileID: 476789772}
   m_Layer: 0
-  m_Name: James the Greater Position
+  m_Name: James Position
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -507,7 +508,7 @@ Transform:
   m_GameObject: {fileID: 476789771}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.8125, y: -3.5625, z: 0}
+  m_LocalPosition: {x: 3.8125, y: -4.0625, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -539,7 +540,7 @@ Transform:
   m_GameObject: {fileID: 761424669}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.9375, y: -3.8125, z: 0}
+  m_LocalPosition: {x: -2.9375, y: -4.125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -717,7 +718,7 @@ GameObject:
   m_Component:
   - component: {fileID: 814589583}
   m_Layer: 0
-  m_Name: James the Less Position
+  m_Name: James 2 Position
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -732,7 +733,7 @@ Transform:
   m_GameObject: {fileID: 814589582}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.1875, y: -3.5, z: 0}
+  m_LocalPosition: {x: -1.1875, y: -4.0625, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -882,7 +883,7 @@ GameObject:
   - component: {fileID: 828505718}
   - component: {fileID: 828505717}
   m_Layer: 0
-  m_Name: James the Greater
+  m_Name: James
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1154,7 +1155,7 @@ Transform:
   m_GameObject: {fileID: 967375371}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.625, y: -3.5, z: 0}
+  m_LocalPosition: {x: 6, y: -4.0625, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1400,7 +1401,19 @@ MonoBehaviour:
     content: We don't even have a sail...?
   - onStarted:
       m_PersistentCalls:
-        m_Calls: []
+        m_Calls:
+        - m_Target: {fileID: 2046721933}
+          m_TargetAssemblyTypeName: SimonSwordStaging, Assembly-CSharp
+          m_MethodName: DrawSword
+          m_Mode: 0
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: 
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
     onFinished:
       m_PersistentCalls:
         m_Calls: []
@@ -1719,10 +1732,9 @@ MonoBehaviour:
   - {fileID: 41724242}
   - {fileID: 213128501}
   - {fileID: 2025513852}
-  - {fileID: 967375372}
   - {fileID: 1634603396}
   peter: {fileID: 1607384823}
-  james: {fileID: 828505719}
+  simonSword: {fileID: 2046721933}
   peterWakeMark: {fileID: 1483938977}
   peterWalkFrames:
   - {fileID: 553528832043990504, guid: b380e9eb58d75464fae897c47bcfbaad, type: 3}
@@ -1740,9 +1752,6 @@ MonoBehaviour:
   wakeFrameSeconds: 0.16
   pixelsPerUnit: 16
   speakingOrder: 45
-  speakerOutlineColor:
-    serializedVersion: 2
-    rgba: 4289059058
 --- !u!4 &1196631809
 Transform:
   m_ObjectHideFlags: 0
@@ -1783,7 +1792,7 @@ Transform:
   m_GameObject: {fileID: 1251293321}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.5625, y: -3.5, z: 0}
+  m_LocalPosition: {x: 0.5625, y: -4.0625, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1938,7 +1947,7 @@ GameObject:
   - component: {fileID: 1405062403}
   - component: {fileID: 1405062402}
   m_Layer: 0
-  m_Name: James the Less
+  m_Name: James 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2080,7 +2089,7 @@ Transform:
   m_GameObject: {fileID: 1483938976}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.25, y: -4, z: 0}
+  m_LocalPosition: {x: -4.25, y: -4.25, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2496,7 +2505,7 @@ Transform:
   m_GameObject: {fileID: 1610500903}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.125, y: -3.6875, z: 0}
+  m_LocalPosition: {x: -2.125, y: -4.125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2528,7 +2537,7 @@ Transform:
   m_GameObject: {fileID: 1634603395}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6, y: -3.875, z: 0}
+  m_LocalPosition: {x: 5.625, y: -4.125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3565,7 +3574,7 @@ Transform:
   m_GameObject: {fileID: 2025513851}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.6875, y: -3.8125, z: 0}
+  m_LocalPosition: {x: 4.6875, y: -4.125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3584,6 +3593,7 @@ GameObject:
   - component: {fileID: 2046721932}
   - component: {fileID: 2046721931}
   - component: {fileID: 2046721930}
+  - component: {fileID: 2046721933}
   m_Layer: 0
   m_Name: Simon
   m_TagString: Untagged
@@ -3689,7 +3699,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 27
+  m_SortingOrder: 40
   m_MaskInteraction: 0
   m_Sprite: {fileID: -747378875551157331, guid: c823960a9d7ea4588bebcae5d73eb1d3, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3702,6 +3712,36 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &2046721933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2046721928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4e7eff705036407ebccf8c5fbdccac7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SimonSwordStaging
+  drawPoses:
+  - frame: {fileID: -6987500706284761509, guid: 46abd4e4c44f74d9dab9b4d7915f31e5, type: 3}
+    seconds: 0.11
+  - frame: {fileID: -9017053192193774470, guid: 46abd4e4c44f74d9dab9b4d7915f31e5, type: 3}
+    seconds: 0.085
+  - frame: {fileID: -3165538635035508905, guid: 46abd4e4c44f74d9dab9b4d7915f31e5, type: 3}
+    seconds: 0.08
+  - frame: {fileID: -3042934536671883218, guid: 46abd4e4c44f74d9dab9b4d7915f31e5, type: 3}
+    seconds: 0.07
+  swordPoses:
+  - frame: {fileID: -4331593928514580746, guid: 60296cadf45ea469488854ac17120db4, type: 3}
+    seconds: 0.07
+  - frame: {fileID: -898818858895666629, guid: 60296cadf45ea469488854ac17120db4, type: 3}
+    seconds: 0.07
+  - frame: {fileID: -7415877056101109263, guid: 60296cadf45ea469488854ac17120db4, type: 3}
+    seconds: 0.07
+  - frame: {fileID: -3645562012439211825, guid: 60296cadf45ea469488854ac17120db4, type: 3}
+    seconds: 0.07
 --- !u!1 &2111998081
 GameObject:
   m_ObjectHideFlags: 0

@@ -50,8 +50,6 @@ public sealed class DiscipleBoatJourney : MonoBehaviour
         foreach (ShoreStop stop in stops)
             foreach (SpriteRenderer disciple in stop.disciples)
                 speakers.Add(disciple.name, disciple);
-        if (speakers.TryGetValue("James the Greater", out var james))
-            speakers.Add("James", james);
         if (speakers.TryGetValue("Jesus", out jesus))
             jesus.sortingOrder = speakingOrder + 1;
 

@@ -8,7 +8,7 @@ public sealed class StormBoatStaging : MonoBehaviour
     [SerializeField] SpriteRenderer[] disciples;
     [SerializeField] Transform[] restlessCrew;
     [SerializeField] SpriteRenderer peter;
-    [SerializeField] SpriteRenderer james;
+    [SerializeField] SimonSwordStaging simonSword;
     [SerializeField] Transform peterWakeMark;
     [SerializeField] Sprite[] peterWalkFrames;
     [SerializeField] GameObject sleepingJesus;
@@ -18,7 +18,6 @@ public sealed class StormBoatStaging : MonoBehaviour
     [SerializeField, Min(.01f)] float wakeFrameSeconds = .16f;
     [SerializeField, Min(1)] int pixelsPerUnit = 16;
     [SerializeField] int speakingOrder = 45;
-    [SerializeField] Color32 speakerOutlineColor = SpriteDialogueOutline.DefaultColor;
 
     Vector3[] restingPositions;
     SpriteRenderer speaker;
@@ -52,7 +51,7 @@ public sealed class StormBoatStaging : MonoBehaviour
             return;
         }
 
-        speakerOutline ??= new SpriteDialogueOutline(transform, speakerOutlineColor);
+        speakerOutline ??= new SpriteDialogueOutline(transform, SpriteDialogueOutline.DefaultColor);
         speakerOutline.Show(speaker);
     }
 
@@ -69,9 +68,8 @@ public sealed class StormBoatStaging : MonoBehaviour
 
     void ShowSpeaker(HomeDialogueLine line)
     {
-        string name = line.speakerName == "James" ? "James the Greater" : line.speakerName;
         foreach (var disciple in disciples)
-            if (disciple.name == name)
+            if (disciple.name == line.speakerName)
             {
                 BringForward(disciple);
                 return;
@@ -95,7 +93,8 @@ public sealed class StormBoatStaging : MonoBehaviour
 
     public void JamesLookAtJesus()
     {
-        james.flipX = sleepingJesus.transform.position.x < james.transform.position.x;
+        simonSword.ReturnToNormal();
+        foreach (var disciple in disciples) disciple.flipX = true;
     }
 
     public void RushPeter()

@@ -14,6 +14,7 @@ public sealed class StormBoatWeather : MonoBehaviour
     [SerializeField, Min(.01f)] float calmCyclesPerSecond = .28f;
     [SerializeField, Min(0)] int boatDriftPixels = 3;
     [SerializeField, Min(0)] int boatSurgePixels = 3;
+    [SerializeField, Range(0, 1)] float initialSwell = 1;
     [SerializeField, Min(1)] float stormHeaveMultiplier = 1.65f;
     [SerializeField] Vector2 stormTempoRange = new(.6f, 1.5f);
     [SerializeField, Min(.01f)] float waterCalmSeconds = 3.2f;
@@ -77,6 +78,7 @@ public sealed class StormBoatWeather : MonoBehaviour
 
     public void Calm() => calming = true;
     public bool IsCalm => calming && timeSinceCalm >= Mathf.Max(waterCalmSeconds, rainStopSeconds);
+    public int WaveFrame { get; private set; }
 
     void Update() => ApplyWeather(Time.deltaTime);
 
@@ -84,13 +86,14 @@ public sealed class StormBoatWeather : MonoBehaviour
     {
         weatherTime += deltaTime;
         if (calming) timeSinceCalm += deltaTime;
-        float swell = 1 - Mathf.SmoothStep(0, 1, timeSinceCalm / waterCalmSeconds);
+        float swell = initialSwell * (1 - Mathf.SmoothStep(0, 1, timeSinceCalm / waterCalmSeconds));
         float rain = 1 - Mathf.SmoothStep(0, 1, timeSinceCalm / rainStopSeconds);
         float tempo = Mathf.Lerp(stormTempoRange.x, stormTempoRange.y, Mathf.PerlinNoise(6.75f, weatherTime * .85f));
         phase = Mathf.Repeat(phase + Mathf.Lerp(calmCyclesPerSecond, stormCyclesPerSecond * tempo, swell) * deltaTime, 1);
 
         int level = Mathf.RoundToInt(swell * (waveFrames.Length / framesPerCycle - 1));
         int frame = level * framesPerCycle + Mathf.FloorToInt(phase * framesPerCycle);
+        WaveFrame = frame;
         Sprite wave = waveFrames[frame];
         if (water.sprite != wave)
         {

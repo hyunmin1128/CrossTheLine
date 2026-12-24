@@ -150,10 +150,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrossTheLine.Minigames.PuzzleCompletion
   silverFont: {fileID: 11400000, guid: b6111c28c66934b97aee73d8a058aae7, type: 2}
   clearSound: {fileID: 8300000, guid: 7cba995a72a5f4cd4a0398059ccbe7e6, type: 3}
-  nextScene: minigame4-1
-  slidingPlaceholder: 0
+  nextScene: MainScene7
   fadeSeconds: 0.25
   growSeconds: 0.55
+  artworkStartScale: 0.55
 --- !u!4 &202857987
 Transform:
   m_ObjectHideFlags: 0
@@ -413,10 +413,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0.06979866
-    y: 0.069212414
-    width: 0.8590604
-    height: 0.85918856
+    x: 0.06822917
+    y: 0.4074074
+    width: 0.16666667
+    height: 0.16666666
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60

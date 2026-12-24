@@ -2,7 +2,7 @@ using UnityEngine;
 
 sealed class SpriteDialogueOutline
 {
-    public static readonly Color32 DefaultColor = new(242, 216, 165, 255);
+    public static readonly Color32 DefaultColor = new(219, 57, 223, 255);
     static readonly int MainTexture = Shader.PropertyToID("_MainTex");
     static readonly int SpriteUV = Shader.PropertyToID("_SpriteUV");
     static readonly int OutlineColor = Shader.PropertyToID("_OutlineColor");

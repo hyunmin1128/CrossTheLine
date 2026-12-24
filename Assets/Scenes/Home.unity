@@ -267,6 +267,7 @@ GameObject:
   - component: {fileID: 72214405}
   - component: {fileID: 72214407}
   - component: {fileID: 72214406}
+  - component: {fileID: 72214408}
   m_Layer: 0
   m_Name: Panel
   m_TagString: Untagged
@@ -334,6 +335,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 72214404}
   m_CullTransparentMesh: 1
+--- !u!114 &72214408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 72214404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c91e5e58627554055b741d3442468d6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PixelAlignedDialoguePanel
 --- !u!1 &98785779
 GameObject:
   m_ObjectHideFlags: 0
@@ -862,6 +875,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HomeInteractable
   action: 0
+  startOnApproach: 0
   prompt: '[E]
 
     Talk'
@@ -1102,6 +1116,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HomeInteractable
   action: 1
+  startOnApproach: 0
   prompt: '[E]
 
     Enter'
@@ -2560,6 +2575,8 @@ MonoBehaviour:
   arrowBobPixels: 2
   bubbleTexture: {fileID: 2800000, guid: 256ae1c9964af4c88b744f0b99c83a62, type: 3}
   monologueFontSize: 12.44449
+  speakerOutlines: []
+  foregroundSpeakerOrder: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

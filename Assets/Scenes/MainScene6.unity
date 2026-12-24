@@ -768,10 +768,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
+    x: 0.06822917
+    y: 0.4074074
+    width: 0.16666667
+    height: 0.16666666
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -2131,7 +2131,7 @@ GameObject:
   - component: {fileID: 1280782875}
   - component: {fileID: 1280782878}
   m_Layer: 0
-  m_Name: James the Greater
+  m_Name: James
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4159,7 +4159,7 @@ GameObject:
   - component: {fileID: 1866411372}
   - component: {fileID: 1866411375}
   m_Layer: 0
-  m_Name: James the Less
+  m_Name: James 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

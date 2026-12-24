@@ -77,9 +77,13 @@ public class HomeDialogueUI : MonoBehaviour
 
     [Header("World Speaker Outline")]
     [SerializeField] SpeakerOutlineBinding[] speakerOutlines;
+    [SerializeField, Min(0), Tooltip("Optional draw order for the current speaker. Use 0 to retain the actor's normal order.")]
+    int foregroundSpeakerOrder;
     SpeakerOutlineBinding currentSpeakerOutline;
+    int previousSpeakerOrder;
     SpriteDialogueOutline worldOutline;
     UnityEngine.UI.Image dialogueBackground, pointerImage;
+    PixelAlignedDialoguePanel pixelPanel;
     float arrowElapsed;
     bool wasComplete;
     HomeDialogueLine[] lines;
@@ -96,7 +100,11 @@ public class HomeDialogueUI : MonoBehaviour
     float visible;
     void Awake()
     {
-        if (panel) dialogueBackground = panel.GetComponent<UnityEngine.UI.Image>();
+        if (panel)
+        {
+            dialogueBackground = panel.GetComponent<UnityEngine.UI.Image>();
+            pixelPanel = panel.GetComponent<PixelAlignedDialoguePanel>();
+        }
         if (continueArrow) pointerImage = continueArrow.GetComponent<UnityEngine.UI.Image>();
         if (dialogueText && !dialogueText.GetComponent<BitmapTextPixelScale>()) dialogueText.gameObject.AddComponent<BitmapTextPixelScale>();
         if (speakerText && !speakerText.GetComponent<BitmapTextPixelScale>()) speakerText.gameObject.AddComponent<BitmapTextPixelScale>();
@@ -208,12 +216,18 @@ public class HomeDialogueUI : MonoBehaviour
         dialogueText.ForceMeshUpdate();
         if (continueArrow) continueArrow.gameObject.SetActive(false);
         ResetTextBlip();
-        currentSpeakerOutline = default;
+        RestoreSpeakerOrder();
         if (line.speakerName != "Jesus" && speakerOutlines != null)
             foreach (var binding in speakerOutlines)
                 if (binding.speakerName == line.speakerName)
                 {
                     currentSpeakerOutline = binding;
+                    if (binding.artwork)
+                    {
+                        previousSpeakerOrder = binding.artwork.sortingOrder;
+                        if (foregroundSpeakerOrder > 0 && foregroundSpeakerOrder > previousSpeakerOrder)
+                            binding.artwork.sortingOrder = foregroundSpeakerOrder;
+                    }
                     break;
                 }
         LineStarted?.Invoke(line);
@@ -293,20 +307,29 @@ public class HomeDialogueUI : MonoBehaviour
         lines = null;
         ResetTextBlip();
         IsSuspended = false; completed = null; IsOpen = false;
-        currentSpeakerOutline = default;
+        RestoreSpeakerOrder();
         if (panel) panel.SetActive(false);
     }
     void OnDisable()
     {
         ResetTextBlip();
+        RestoreSpeakerOrder();
         worldOutline?.Hide();
+    }
+
+    void RestoreSpeakerOrder()
+    {
+        if (currentSpeakerOutline.artwork && foregroundSpeakerOrder > 0 && foregroundSpeakerOrder > previousSpeakerOrder)
+            currentSpeakerOutline.artwork.sortingOrder = previousSpeakerOrder;
+        currentSpeakerOutline = default;
     }
 
     void OnDestroy() => worldOutline?.Dispose();
 
     void LateUpdate()
     {
-        if (!IsOpen || !panel.activeInHierarchy || !currentSpeakerOutline.artwork)
+        if (!IsOpen || !panel.activeInHierarchy || !currentSpeakerOutline.artwork ||
+            currentSpeakerOutline.artwork.maskInteraction != SpriteMaskInteraction.None)
         {
             worldOutline?.Hide();
             return;
@@ -337,17 +360,14 @@ public class HomeDialogueUI : MonoBehaviour
     void PositionContinueArrow()
     {
         if (!dialogueBackground || !dialogueBackground.sprite || !pointerImage || !pointerImage.sprite) return;
-        var background = dialogueBackground.GetPixelAdjustedRect();
-        Vector2 sourceSize = dialogueBackground.sprite.rect.size;
-        Vector2 artSize = background.size;
-        if (dialogueBackground.preserveAspect)
-            artSize = sourceSize * Mathf.Min(artSize.x / sourceSize.x, artSize.y / sourceSize.y);
-        Vector2 artMin = background.min + (background.size - artSize) * dialogueBackground.rectTransform.pivot;
-        Vector2 sourcePixel = artSize / sourceSize;
+        Rect artwork = pixelPanel && pixelPanel.isActiveAndEnabled
+            ? pixelPanel.GetArtworkRect()
+            : PixelAlignedDialoguePanel.GetAspectRect(dialogueBackground);
+        Vector2 sourcePixel = artwork.size / dialogueBackground.sprite.rect.size;
         float swing = (1f - Mathf.Cos(arrowElapsed * (2f * Mathf.PI / Mathf.Max(.05f, arrowBobPeriod)))) * .5f;
         float bob = Mathf.Round(swing * arrowBobPixels);
-        Vector3 target = dialogueBackground.rectTransform.TransformPoint(artMin + new Vector2(
-            artSize.x - PointerRightInset * sourcePixel.x, (PointerBottomInset + bob) * sourcePixel.y));
+        Vector3 target = dialogueBackground.rectTransform.TransformPoint(new Vector2(
+            artwork.xMax - PointerRightInset * sourcePixel.x, artwork.yMin + (PointerBottomInset + bob) * sourcePixel.y));
 
         var canvas = dialogueBackground.canvas;
         if (canvas && canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay)
