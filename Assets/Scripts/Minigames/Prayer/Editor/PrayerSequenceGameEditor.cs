@@ -71,6 +71,8 @@ public sealed class PrayerSequenceGameEditor : Editor
                 Control(game.sky, "m_Sprite", "시작 배경");
                 Field("endingSky", "엔딩 배경");
                 Field("cloudSprite", "공통 구름");
+                Field("reachedColor", "현재까지의 마름모");
+                Field("upcomingColor", "남은 마름모");
                 Field("verseColor", "기본 글자색");
                 Field("selectedColor", "정답 글자색");
                 Field("glowColor", "구름 강조색");
@@ -88,7 +90,7 @@ public sealed class PrayerSequenceGameEditor : Editor
             }
             if (Section(ref wiring, "씬 연결 · References"))
                 DrawPropertiesExcluding(serializedObject, "m_Script", "verses", "rounds", "prompts",
-                    "cloudSprite", "verseColor", "selectedColor", "glowColor", "topCloud", "bottomCloud",
+                    "cloudSprite", "reachedColor", "upcomingColor", "verseColor", "selectedColor", "glowColor", "topCloud", "bottomCloud",
                     "solvedSeconds", "fadeSeconds", "readingSeconds", "hintDelay", "endingSky", "nextSceneName");
         }
         serializedObject.ApplyModifiedProperties();

@@ -58,6 +58,9 @@ namespace CrossTheLine.Minigames
         public Button begin, review, replay, restart, next;
         public Text titleText, helpText, endingTitle;
         public Text roundLabel, instruction, answer, subtitle;
+        public Image[] progressDiamonds;
+        public Color reachedColor = new Color32(255, 211, 109, 255);
+        public Color upcomingColor = new Color32(91, 131, 169, 255);
         public Button[] clouds;
         public Text[] labels;
         public Image[] highlights;
@@ -90,7 +93,13 @@ namespace CrossTheLine.Minigames
                     clouds[i].image.sprite = cloudSprite;
                     highlights[i].sprite = cloudSprite;
                 }
-                highlights[i].color = glowColor;
+                // Tint the artwork below its text, keeping the ink on the same pixel grid.
+                var tint = highlights[i].rectTransform;
+                tint.SetParent(clouds[i].transform, false);
+                tint.SetAsFirstSibling();
+                tint.sizeDelta = clouds[i].image.rectTransform.sizeDelta;
+                tint.anchoredPosition = Vector2.zero;
+                highlights[i].color = new Color(glowColor.r, glowColor.g, glowColor.b, glowColor.a * .55f);
                 home[i] = clouds[i].image.rectTransform.anchoredPosition;
                 clouds[i].onClick.AddListener(() => Choose(index));
                 clouds[i].GetComponent<PrayerCloudDrag>().dropped = () => Choose(index);
@@ -147,6 +156,17 @@ namespace CrossTheLine.Minigames
         {
             filled = 0;
             roundLabel.text = $"{round + 1} / {rounds.Length}";
+            bool showDiamonds = progressDiamonds != null && progressDiamonds.Length == rounds.Length;
+            roundLabel.enabled = !showDiamonds;
+            if (progressDiamonds != null)
+            {
+                for (int i = 0; i < progressDiamonds.Length; i++)
+                {
+                    var diamond = progressDiamonds[i];
+                    diamond.enabled = showDiamonds;
+                    diamond.color = i <= round ? reachedColor : upcomingColor;
+                }
+            }
             sky.sprite = Current.sky ? Current.sky : titleSky;
             ShowSequence(false);
         }
@@ -173,7 +193,6 @@ namespace CrossTheLine.Minigames
             if (Current.count == 2 && (!interactive || Current.extra < 0))
                 pos = slot == 0 ? topCloud : bottomCloud;
             button.image.rectTransform.anchoredPosition = pos;
-            highlights[slot].rectTransform.anchoredPosition = pos;
             labels[slot].color = verseColor;
             highlights[slot].enabled = false;
             labels[slot].text = verse >= 0 ? verses[verse].words : "";
