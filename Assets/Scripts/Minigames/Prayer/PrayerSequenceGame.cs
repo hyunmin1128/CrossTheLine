@@ -48,12 +48,16 @@ namespace CrossTheLine.Minigames
         [Min(.1f)] public float fadeSeconds = 2f;
         public Verse[] verses;
         public Round[] rounds;
+        public AudioClip fullPrayer;
         AudioSource narration;
         [Min(.5f)] public float readingSeconds = 3;
         [Min(0)] public float hintDelay = 12;
         [Header("Sky")]
         public Image sky, fade;
         public Sprite endingSky;
+        [Min(0)] public float skyBlendSeconds = 1.25f;
+        [Min(.2f)] public float descentSeconds = 1.55f;
+        Vector2 restingPosition;
         public GameObject welcome, puzzle, ending;
         public Button begin, review, replay, restart, next;
         public Text titleText, helpText, endingTitle;
@@ -76,10 +80,12 @@ namespace CrossTheLine.Minigames
         Round Current => rounds[round];
 
         Sprite titleSky;
+        Coroutine skyBlend;
 
         void Awake()
         {
             titleSky = sky.sprite;
+            restingPosition = subtitle.rectTransform.parent.GetComponent<RectTransform>().anchoredPosition;
             begin.onClick.AddListener(Begin);
             review.onClick.AddListener(Review);
             replay.onClick.AddListener(Recite);
@@ -110,6 +116,7 @@ namespace CrossTheLine.Minigames
         void Title()
         {
             StopAllCoroutines();
+            skyBlend = null;
             if (narration) narration.Stop();
             sky.sprite = titleSky;
             phase = Phase.Title;
@@ -167,8 +174,24 @@ namespace CrossTheLine.Minigames
                     diamond.color = i <= round ? reachedColor : upcomingColor;
                 }
             }
+            var previous = sky.sprite;
+            if (skyBlend != null) StopCoroutine(skyBlend);
+            fade.color = Color.clear;
             sky.sprite = Current.sky ? Current.sky : titleSky;
+            if (previous && previous != sky.sprite && skyBlendSeconds > 0)
+                skyBlend = StartCoroutine(BlendSky(previous));
             ShowSequence(false);
+        }
+
+        IEnumerator BlendSky(Sprite previous)
+        {
+            fade.sprite = previous;
+            for (float t = 0; t < skyBlendSeconds; t += Time.unscaledDeltaTime)
+            {
+                fade.color = new Color(1, 1, 1, Mathf.SmoothStep(1, 0, t / skyBlendSeconds));
+                yield return null;
+            }
+            fade.color = Color.clear;
         }
 
         void Review()
@@ -242,6 +265,12 @@ namespace CrossTheLine.Minigames
                 yield break;
             }
 
+            PlayVoice(clip);
+            while (narration.isPlaying) yield return null;
+        }
+
+        void PlayVoice(AudioClip clip)
+        {
             if (!narration)
             {
                 narration = gameObject.AddComponent<AudioSource>();
@@ -249,7 +278,6 @@ namespace CrossTheLine.Minigames
             }
             narration.clip = clip;
             narration.Play();
-            while (narration.isPlaying) yield return null;
         }
 
         void DisplayAnswer()
@@ -305,36 +333,120 @@ namespace CrossTheLine.Minigames
             StartRound();
         }
 
+        Text[] recitalLines;
+
+        void PrepareRecital()
+        {
+            if (recitalLines == null)
+            {
+                recitalLines = new Text[verses.Length];
+                float step = subtitle.rectTransform.rect.height / verses.Length;
+                for (int i = 0; i < verses.Length; i++)
+                {
+                    var row = Instantiate(subtitle, subtitle.transform.parent);
+                    row.name = $"Prayer line {i + 1}";
+                    row.rectTransform.sizeDelta = new Vector2(subtitle.rectTransform.rect.width, step);
+                    row.rectTransform.anchoredPosition += Vector2.up * ((verses.Length - 1) * .5f - i) * step;
+                    row.text = verses[i].words;
+                    row.gameObject.SetActive(true);
+                    recitalLines[i] = row;
+                }
+                subtitle.gameObject.SetActive(false);
+            }
+            foreach (var row in recitalLines) row.canvasRenderer.SetAlpha(0);
+        }
+
+        void RevealLine(int index)
+        {
+            recitalLines[index].CrossFadeAlpha(1, .28f, true);
+        }
+
         void Recite()
         {
+            if (skyBlend != null) StopCoroutine(skyBlend);
+            skyBlend = null;
             phase = Phase.Recital;
             puzzle.SetActive(false);
             ending.SetActive(true);
             next.gameObject.SetActive(false);
             replay.gameObject.SetActive(false);
             restart.gameObject.SetActive(false);
-            subtitle.text = "";
+            PrepareRecital();
             StartCoroutine(Ending());
+        }
+
+        IEnumerator OpenSky()
+        {
+            var paper = (RectTransform)subtitle.transform.parent;
+            var start = new Vector2(restingPosition.x, (((RectTransform)ending.transform).rect.height + paper.rect.height) * .5f + 6);
+            paper.anchoredPosition = start;
+            fade.sprite = endingSky ? endingSky : sky.sprite;
+            float blend = Mathf.Max(.1f, fadeSeconds);
+            if (fade.color.a < 1f)
+            {
+                for (float t = 0; t < blend; t += Time.unscaledDeltaTime)
+                {
+                    fade.color = new Color(1, 1, 1, Mathf.SmoothStep(0, 1, t / blend));
+                    yield return null;
+                }
+            }
+            fade.color = Color.white;
+
+            float drop = Mathf.Max(.2f, descentSeconds);
+            for (float t = 0; t < drop; t += Time.unscaledDeltaTime)
+            {
+                paper.anchoredPosition = Vector2.Lerp(start, restingPosition, Mathf.SmoothStep(0, 1, t / drop));
+                yield return null;
+            }
+            paper.anchoredPosition = restingPosition;
         }
 
         IEnumerator Ending()
         {
-            fade.sprite = endingSky ? endingSky : sky.sprite;
-            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / fadeSeconds)
+
+            yield return OpenSky();
+            // The verse files are consecutive cuts of the original recording.
+            float duration = 0f;
+            foreach (var verse in verses)
             {
-                fade.color = new Color(1, 1, 1, Mathf.SmoothStep(0, 1, t));
-                yield return null;
+                if (!verse.voice) { duration = 0f; break; }
+                duration += verse.voice.length;
             }
-            fade.color = Color.white;
-            for (int i = 0; i < verses.Length; i++)
+            if (fullPrayer && duration > 0 && Mathf.Abs(duration - fullPrayer.length) < .15f)
             {
-                subtitle.text = verses[i].words;
-                yield return ShowVerse(i);
+                PlayVoice(fullPrayer);
+                int line = 0;
+                float boundary = verses[0].voice.length;
+                RevealLine(0);
+                while (narration.isPlaying)
+                {
+                    while (line + 1 < verses.Length && narration.time >= boundary)
+                    {
+                        line++;
+                        RevealLine(line);
+                        boundary += verses[line].voice.length;
+                    }
+                    yield return null;
+                }
+            }
+            else
+            {
+                for (int i = 0; i < verses.Length; i++)
+                {
+                    RevealLine(i);
+                    yield return ShowVerse(i);
+                }
             }
             phase = Phase.Finished;
             replay.gameObject.SetActive(true);
             restart.gameObject.SetActive(true);
             next.gameObject.SetActive(!string.IsNullOrWhiteSpace(nextSceneName) && Application.CanStreamedLevelBeLoaded(nextSceneName));
+            if (!next.gameObject.activeSelf)
+            {
+                var slot = ((RectTransform)next.transform).anchoredPosition;
+                ((RectTransform)replay.transform).anchoredPosition = new Vector2(-slot.x * .5f, slot.y);
+                ((RectTransform)restart.transform).anchoredPosition = new Vector2(slot.x * .5f, slot.y);
+            }
         }
 
         void Continue()

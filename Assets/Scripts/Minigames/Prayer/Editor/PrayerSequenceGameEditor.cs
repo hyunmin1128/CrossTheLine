@@ -48,6 +48,7 @@ public sealed class PrayerSequenceGameEditor : Editor
             {
                 EditorGUILayout.HelpBox("구절 번호는 0부터 시작합니다. Words는 퍼즐과 엔딩에 함께 쓰입니다. Voice에 해당 구절의 녹음을 넣으면 그 길이에 맞춰 표시합니다.", MessageType.Info);
                 Field("verses", "Verses");
+                Field("fullPrayer", "엔딩 전체 낭독 · Full Prayer");
             }
             if (Section(ref words, "화면 문구 · Text"))
             {
@@ -85,13 +86,16 @@ public sealed class PrayerSequenceGameEditor : Editor
                 Field("readingSeconds", "무음 구절 표시 시간 (초)");
                 Field("hintDelay", "힌트 대기 (초)");
                 Field("solvedSeconds", "정답 후 대기 (초)");
-                Field("fadeSeconds", "엔딩 전환 (초)");
+                Field("skyBlendSeconds", "라운드 배경 전환 (초)");
+                Field("fadeSeconds", "엔딩 배경 전환 (초)");
+                Field("descentSeconds", "두루마리 하강 시간 (초)");
                 Field("nextSceneName", "다음 씬 이름");
             }
             if (Section(ref wiring, "씬 연결 · References"))
                 DrawPropertiesExcluding(serializedObject, "m_Script", "verses", "rounds", "prompts",
                     "cloudSprite", "reachedColor", "upcomingColor", "verseColor", "selectedColor", "glowColor", "topCloud", "bottomCloud",
-                    "solvedSeconds", "fadeSeconds", "readingSeconds", "hintDelay", "endingSky", "nextSceneName");
+                    "fullPrayer", "solvedSeconds", "skyBlendSeconds", "fadeSeconds", "descentSeconds",
+                    "readingSeconds", "hintDelay", "endingSky", "nextSceneName");
         }
         serializedObject.ApplyModifiedProperties();
         string issue = game.ConfigurationIssue();

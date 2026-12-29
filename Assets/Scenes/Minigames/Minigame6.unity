@@ -153,7 +153,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 39}
+  m_AnchoredPosition: {x: 0, y: 164}
   m_SizeDelta: {x: 660, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &38592386
@@ -169,7 +169,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.84313726, b: 0.4392157, a: 1}
+  m_Color: {r: 0.48235294, g: 0.21960784, b: 0.09803922, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -178,7 +178,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: 92551926db02c4e278979d60fb0a1945, type: 3}
-    m_FontSize: 42
+    m_FontSize: 34
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -483,7 +483,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -204, y: 0}
+  m_AnchoredPosition: {x: -195, y: 0}
   m_SizeDelta: {x: 15, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &298337890
@@ -561,7 +561,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -137, y: -140}
+  m_AnchoredPosition: {x: -265, y: -232}
   m_SizeDelta: {x: 251, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &305420733
@@ -950,81 +950,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &455121974
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 455121975}
-  - component: {fileID: 455121976}
-  - component: {fileID: 455121977}
-  m_Layer: 0
-  m_Name: Diamond 7
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &455121975
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 455121974}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 843313603}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -96, y: 0}
-  m_SizeDelta: {x: 15, y: 15}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &455121976
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 455121974}
-  m_CullTransparentMesh: 1
---- !u!114 &455121977
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 455121974}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.35686275, g: 0.5137255, b: 0.6627451, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: -8402761737725529407, guid: 200ef2e21cc82c64c8ec5b75b444254c, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &529310076
 GameObject:
   m_ObjectHideFlags: 0
@@ -1597,7 +1522,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -150, y: 0}
+  m_AnchoredPosition: {x: -141, y: 0}
   m_SizeDelta: {x: 15, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &680211385
@@ -1841,7 +1766,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -114, y: 0}
+  m_AnchoredPosition: {x: -105, y: 0}
   m_SizeDelta: {x: 15, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &840829816
@@ -1921,7 +1846,6 @@ RectTransform:
   - {fileID: 680211384}
   - {fileID: 1171535173}
   - {fileID: 840829815}
-  - {fileID: 455121975}
   m_Father: {fileID: 1447419841}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -2159,7 +2083,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -168, y: 0}
+  m_AnchoredPosition: {x: -159, y: 0}
   m_SizeDelta: {x: 15, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &928373694
@@ -2310,7 +2234,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.25490198, g: 0.15294118, b: 0.11764706, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2319,15 +2243,15 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: 92551926db02c4e278979d60fb0a1945, type: 3}
-    m_FontSize: 40
+    m_FontSize: 32
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
     m_MaxSize: 40
     m_Alignment: 4
-    m_AlignByGeometry: 1
+    m_AlignByGeometry: 0
     m_RichText: 1
-    m_HorizontalOverflow: 0
+    m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Amen.
@@ -2355,8 +2279,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -20}
-  m_SizeDelta: {x: 716, y: 78}
+  m_AnchoredPosition: {x: 0, y: -19}
+  m_SizeDelta: {x: 532, y: 325}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1082004764
 GameObject:
@@ -2433,8 +2357,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 756, y: 144}
+  m_AnchoredPosition: {x: 0, y: 30}
+  m_SizeDelta: {x: 654, y: 456}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1107242113
 MonoBehaviour:
@@ -2449,14 +2373,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07450981, g: 0.18431373, b: 0.34117648, a: 0.92156863}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -4065849258540292507, guid: a65894b8d211e63429f519999819e9fb, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2583,7 +2507,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -132, y: 0}
+  m_AnchoredPosition: {x: -123, y: 0}
   m_SizeDelta: {x: 15, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1171535174
@@ -3456,33 +3380,33 @@ MonoBehaviour:
   fadeSeconds: 2
   verses:
   - words: Our Father, who art in heaven,
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: a58d8a440cab1414c8561ecc94534eff, type: 3}
   - words: hallowed be thy name.
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 30f435d2faf05c946ad50d2967421d7f, type: 3}
   - words: Thy kingdom come,
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: b567f6ac98764144f8729b9775a7f0f2, type: 3}
   - words: thy will be done,
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 5a2ac03c73fceb1409469d5a2a4cd739, type: 3}
   - words: on earth as it is in heaven.
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 5d5ae52ff53c8504aaa228f6ecbeec99, type: 3}
   - words: Give us this day our daily bread.
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 2dcbfed17e51df94cb688a6a4aeaf4f1, type: 3}
   - words: And forgive us our trespasses,
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 988e50627c36f0e49b521ae80f0d960d, type: 3}
   - words: as we forgive those who trespass against us.
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 88cde43d4c8b4294094f5b5a6602fa82, type: 3}
   - words: And lead us not into temptation,
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: a89e7afd76889ee4e8ab091ce001261d, type: 3}
   - words: but deliver us from evil.
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 4d5f7c758dad0474bba65c5ff9cc887c, type: 3}
   - words: For thine is the kingdom,
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: ad05b22c0e53e6c4ea42df5294ffc4b0, type: 3}
   - words: and the power, and the glory,
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 83a22cd92b932ea44934058845803021, type: 3}
   - words: for ever and ever. Amen.
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 724124151ae8f2a4193658812ef71b62, type: 3}
   rounds:
-  - sky: {fileID: -3374196825262973371, guid: 7ae22686ecc840240aa43f47113b86bd, type: 3}
+  - sky: {fileID: -1673250255651557548, guid: 70b1849f9fabd7e4c81a354638c6f402, type: 3}
     first: 0
     count: 2
     extra: -1
@@ -3490,11 +3414,11 @@ MonoBehaviour:
     first: 2
     count: 2
     extra: -1
-  - sky: {fileID: -1673250255651557548, guid: 70b1849f9fabd7e4c81a354638c6f402, type: 3}
+  - sky: {fileID: -6880105922117638325, guid: 7c93b30eab6157a4b94f5482b7f45e52, type: 3}
     first: 4
     count: 2
     extra: 8
-  - sky: {fileID: 1287343114844078168, guid: ca0ceb6a5dabccf4f9979e3321c80625, type: 3}
+  - sky: {fileID: 8003401484534641625, guid: 5d88b9c448b9e2349802fa1556b8eccf, type: 3}
     first: 6
     count: 2
     extra: 2
@@ -3502,19 +3426,20 @@ MonoBehaviour:
     first: 8
     count: 2
     extra: 4
-  - sky: {fileID: -1673250255651557548, guid: 70b1849f9fabd7e4c81a354638c6f402, type: 3}
-    first: 10
-    count: 2
-    extra: 7
-  - sky: {fileID: -4591636115827088853, guid: 6fc995c90d44e354db3c20935432ae40, type: 3}
+  - sky: {fileID: -5002043653618317957, guid: 4c44b64cb05f5124ab869d0722be7c64, type: 3}
     first: 10
     count: 3
     extra: -1
+  fullPrayer: {fileID: 8300000, guid: ec28a8c04636feb478c3a838a2ff81ff, type: 3}
   readingSeconds: 3
   hintDelay: 12
   sky: {fileID: 707033588}
   fade: {fileID: 440555859}
   endingSky: {fileID: -1256537520207740503, guid: 647e24af8e7b2474db672ba821436800, type: 3}
+  skyBlendSeconds: 1.25
+  leftBank: {fileID: 1111540952337974770, guid: c26323ff229fa89479ae58463bba4cce, type: 3}
+  rightBank: {fileID: 386466113166109194, guid: a1e050cc35d74be408f78938dd952914, type: 3}
+  descentSeconds: 1.55
   welcome: {fileID: 1807455588}
   puzzle: {fileID: 1447419840}
   ending: {fileID: 1082004764}
@@ -3537,7 +3462,6 @@ MonoBehaviour:
   - {fileID: 680211386}
   - {fileID: 1171535175}
   - {fileID: 840829817}
-  - {fileID: 455121977}
   reachedColor: {r: 1, g: 0.827451, b: 0.42745098, a: 1}
   upcomingColor: {r: 0.35686275, g: 0.5137255, b: 0.6627451, a: 1}
   clouds:
@@ -3960,7 +3884,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -204}
+  m_AnchoredPosition: {x: 265, y: -232}
   m_SizeDelta: {x: 251, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1918238002
@@ -4082,7 +4006,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 137, y: -140}
+  m_AnchoredPosition: {x: 0, y: -232}
   m_SizeDelta: {x: 251, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1934386323
@@ -4458,7 +4382,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -186, y: 0}
+  m_AnchoredPosition: {x: -177, y: 0}
   m_SizeDelta: {x: 15, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1968317341
